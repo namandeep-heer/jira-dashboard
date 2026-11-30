@@ -261,8 +261,8 @@ html.sidebar-collapsed .nav-item { width: calc(100% - 8px); margin: 1px 4px; pad
 .ticket-viewer-toggle.is-on { color: var(--text); background: var(--blue-bg); }
 .ticket-viewer-toggle.is-on svg, .ticket-viewer-toggle.is-on .ticket-viewer-state { color: var(--blue); }
 html.sidebar-collapsed .ticket-viewer-state { display: none; }
-#content:has(#page-ticket.active) { padding: 0; background: var(--bg); }
-.ticket-page { max-width: 1120px; margin: 0 auto; padding: 22px 32px 56px; }
+#content:has(#page-ticket.active) { padding: 0; background: var(--bg2); }
+.ticket-page { padding: 14px 20px 36px; }
 .ticket-page ::selection { background: var(--blue-bg); color: var(--text); }
 .ticket-mast-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .ticket-back { display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; color: var(--text2); font: inherit; font-size: 13px; font-weight: 600; padding: 4px 6px 4px 2px; margin-left: -2px; border-radius: 6px; cursor: pointer; }
@@ -270,38 +270,63 @@ html.sidebar-collapsed .ticket-viewer-state { display: none; }
 .ticket-back:hover { color: var(--text); background: var(--bg2); }
 .ticket-back:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .ticket-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.ticket-identity { margin-top: 18px; }
+.ticket-identity { margin-top: 10px; }
 .ticket-id { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ticket-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: var(--blue); font-variant-numeric: tabular-nums; }
 .ticket-pri { font-size: 12px; font-weight: 650; }
 .ticket-live { font-size: 11px; font-weight: 650; color: var(--amber); background: var(--amber-bg); border-radius: 999px; padding: 2px 8px; }
-.ticket-summary { font-size: 28px; font-weight: 650; line-height: 1.22; letter-spacing: -0.03em; max-width: 22em; margin-top: 10px; text-wrap: balance; }
+.ticket-summary { font-size: 24px; font-weight: 650; line-height: 1.25; letter-spacing: -0.03em; margin-top: 6px; text-wrap: balance; }
+.ticket-summary-edit { display: inline; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: inherit; font-weight: inherit; letter-spacing: inherit; line-height: inherit; text-align: left; cursor: pointer; text-wrap: balance; }
+.ticket-summary-edit:hover { color: var(--blue); }
+.ticket-summary-edit:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+.ticket-edit { border: 0; background: none; color: inherit; font: inherit; font-weight: 650; text-align: right; cursor: pointer; padding: 0; border-radius: 4px; max-width: 100%; }
+.ticket-edit:hover { color: var(--blue); }
+.ticket-edit:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ticket-placeholder { color: var(--text2); font-weight: 500; }
+.ticket-id .jw-choice-wrap { display: inline-flex; max-width: 200px; }
+.ticket-id select.jw-choice { width: auto; max-width: 200px; }
+.ticket-dl dd .jw-days { width: 88px; }
+.ticket-compose { margin: 0 0 14px; }
+.ticket-compose-label { display: block; font-size: 12px; font-weight: 650; color: var(--text2); margin-bottom: 6px; }
+.ticket-compose textarea { width: 100%; min-height: 72px; resize: vertical; border: 0.5px solid var(--border2); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px; line-height: 1.45; color: var(--text); background: var(--bg); }
+.ticket-compose textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.ticket-compose-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.ticket-compose-note { font-size: 12px; color: var(--text2); }
+.ticket-compose-error { margin: 8px 0 0; font-size: 13px; color: var(--red); }
 .ticket-alert { margin-top: 16px; padding: 12px 14px; border-radius: var(--radius); background: var(--red-bg); color: var(--red); font-size: 13px; line-height: 1.45; }
 .ticket-alert strong { display: block; font-weight: 650; margin-bottom: 2px; }
-.ticket-layout { display: grid; grid-template-columns: minmax(0, 1fr) 332px; gap: 36px; align-items: start; margin-top: 22px; padding-top: 22px; border-top: 0.5px solid var(--border); }
-.ticket-rail { position: sticky; top: 0; display: flex; flex-direction: column; gap: 16px; }
-.ticket-sheet { background: var(--bg2); border-radius: var(--radius-lg); padding: 14px 14px 6px; }
-.ticket-sheet > h3 { font-size: 13px; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 12px; }
-.ticket-group + .ticket-group { margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--border); }
-.ticket-group h4 { font-size: 12px; font-weight: 650; color: var(--text2); margin-bottom: 8px; }
-.ticket-dl { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); column-gap: 16px; row-gap: 8px; align-items: baseline; margin: 0 0 8px; }
+.ticket-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; margin-top: 14px; }
+.ticket-rail { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.ticket-sheet { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 12px 12px 6px; }
+.ticket-sheet > h3 { font-size: 13px; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 8px; }
+.ticket-group + .ticket-group { margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--border); }
+.ticket-group h4 { font-size: 12px; font-weight: 650; color: var(--text2); margin-bottom: 6px; }
+.ticket-dl { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); column-gap: 12px; row-gap: 5px; align-items: baseline; margin: 0 0 6px; }
 .ticket-dl dt { font-size: 12px; font-weight: 500; color: var(--text2); }
 .ticket-dl dd { margin: 0; font-size: 13px; font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .ticket-person { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; max-width: 100%; text-align: left; font-weight: 600; }
 .ticket-person span:last-child { min-width: 0; }
 .ticket-avatar { width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bg); color: var(--blue); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.ticket-sec { margin: 0 0 32px; }
-.ticket-sec-head { display: flex; align-items: baseline; gap: 8px; margin: 0 0 12px; }
-.ticket-sec h3 { font-size: 15px; font-weight: 650; letter-spacing: -0.015em; }
-.ticket-count { font-size: 12px; font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; }
-.ticket-prose { font-size: 15px; line-height: 1.6; color: var(--text); max-width: 68ch; }
-.ticket-prose p { margin: 0 0 12px; }
+.ticket-sec { margin: 0 0 12px; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); }
+.ticket-sec-head { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 10px 12px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--radius-lg); }
+.ticket-sec-head:hover { background: var(--bg2); }
+.ticket-sec-head:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.ticket-sec-head h3 { margin: 0; font-size: 13px; font-weight: 650; letter-spacing: -0.01em; }
+.ticket-chevron { width: 14px; height: 14px; color: var(--text2); flex-shrink: 0; transition: transform .15s ease; }
+.ticket-sec.is-collapsed .ticket-chevron { transform: rotate(-90deg); }
+.ticket-sec-body { padding: 0 14px 12px; }
+.ticket-count { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; }
+.ticket-prose { font-size: 14px; line-height: 1.55; color: var(--text); }
+.ticket-prose p { margin: 0 0 8px; }
+.ticket-clamp { position: relative; }
+.ticket-clamp.is-clamped { max-height: 220px; overflow: hidden; }
+.ticket-clamp.is-clamped::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
 .ticket-prose h3, .ticket-prose h4 { letter-spacing: -0.015em; text-transform: none; color: var(--text); }
-.ticket-prose h3 { font-size: 16px; font-weight: 650; margin: 20px 0 8px; }
-.ticket-prose h4 { font-size: 14px; font-weight: 650; margin: 16px 0 6px; }
+.ticket-prose h3 { font-size: 15px; font-weight: 650; margin: 14px 0 4px; }
+.ticket-prose h4 { font-size: 14px; font-weight: 650; margin: 12px 0 4px; }
 .ticket-prose > h3:first-child, .ticket-prose > h4:first-child { margin-top: 0; }
-.ticket-prose ul, .ticket-prose ol { margin: 0 0 12px 1.2em; }
-.ticket-prose li { margin: 0 0 6px; }
+.ticket-prose ul, .ticket-prose ol { margin: 0 0 8px 1.15em; }
+.ticket-prose li { margin: 0 0 3px; }
 .ticket-prose li > p { margin: 0; }
 .ticket-prose li > p + p { margin-top: 4px; }
 .ticket-prose ol ol { list-style: lower-alpha; margin-top: 4px; }
@@ -328,7 +353,10 @@ html.sidebar-collapsed .ticket-viewer-state { display: none; }
 .ticket-rel-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ticket-rel-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ticket-rel-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 600; color: var(--blue); }
-.ticket-rel-sum { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ticket-rel-sum { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; font-weight: 500; overflow: hidden; }
+.ticket-more { display: inline-flex; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+.ticket-more:hover { text-decoration: underline; }
+.ticket-more:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .ticket-timeline { list-style: none; }
 .ticket-act { display: grid; grid-template-columns: 156px minmax(0, 1fr); gap: 16px; padding: 11px 0; border-top: 0.5px solid var(--border); font-size: 13px; }
 .ticket-act:first-child { border-top: 0; padding-top: 0; }
@@ -355,10 +383,10 @@ html.sidebar-collapsed .ticket-viewer-state { display: none; }
 @keyframes ticket-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .ticket-skel { animation: none; } }
 @media (max-width: 980px) {
-  .ticket-page { padding: 16px 16px 40px; }
-  .ticket-layout { grid-template-columns: 1fr; gap: 24px; }
+  .ticket-page { padding: 12px 14px 28px; }
+  .ticket-layout { grid-template-columns: 1fr; gap: 16px; }
   .ticket-rail { position: static; }
-  .ticket-summary { font-size: 22px; }
+  .ticket-summary { font-size: 20px; }
   .ticket-act { grid-template-columns: 1fr; gap: 4px; }
   .ticket-dl { grid-template-columns: 1fr; row-gap: 2px; }
   .ticket-dl dt { margin-top: 10px; }
@@ -25417,7 +25445,7 @@ function issueDescriptionText(issue) {
 }
 
 function ticketViewerFieldIds() {
-  const ids = ['summary', 'description', 'comment', 'issuelinks', 'subtasks', 'status', 'issuetype', 'priority', 'assignee', 'reporter', 'parent', 'fixVersions', 'updated', 'created'];
+  const ids = ['summary', 'description', 'issuelinks', 'subtasks', 'status', 'issuetype', 'priority', 'assignee', 'reporter', 'parent', 'fixVersions', 'updated', 'created'];
   ALL_FIELDS.forEach(field => {
     if (field.custom) ids.push(jiraId(field));
   });
@@ -25571,6 +25599,23 @@ function ticketPersonHtml(name) {
   return `<span class="ticket-person"><span class="ticket-avatar" aria-hidden="true">${esc(ticketInitials(name))}</span><span>${esc(name)}</span></span>`;
 }
 
+function ticketLoadedForEdit() {
+  return !!(window.JiraWrite && S._ticketIssue && S._ticketKey);
+}
+
+function ticketEditor(id, valueHtml) {
+  if (!ticketLoadedForEdit() || !JiraWrite.canEdit(id)) return '';
+  const kind = JiraWrite.fieldKind(id);
+  if (kind === 'option' || kind === 'priority' || kind === 'transition') return JiraWrite.choiceField(S._ticketKey, id);
+  if (kind === 'number') {
+    const field = ALL_FIELDS.find(item => item.id === id);
+    const raw = field ? getCellValue(S._ticketIssue, field) : '';
+    return JiraWrite.daysField(S._ticketKey, id, raw == null ? '' : raw);
+  }
+  const inner = valueHtml || '<span class="ticket-placeholder">Add</span>';
+  return `<button type="button" class="ticket-edit" data-key="${esc(S._ticketKey)}" data-field="${esc(id)}" onclick="JiraWrite.open(event, this.dataset.key, this.dataset.field)">${inner}</button>`;
+}
+
 function ticketFactRows(ids, extra, person) {
   const issue = S._ticketIssue || S._ticketSeed;
   const rows = [];
@@ -25586,11 +25631,20 @@ function ticketFactRows(ids, extra, person) {
       return;
     }
     const fact = ticketFact(id);
-    if (fact) rows.push(fact);
+    if (!fact) {
+      if (ticketLoadedForEdit() && JiraWrite.canEdit(id)) {
+        const field = ALL_FIELDS.find(item => item.id === id);
+        rows.push({ label: String(field && field.label || id).replace(/^Assignee: /, ''), editor: ticketEditor(id, '') });
+      }
+      return;
+    }
+    const shown = person ? ticketPersonHtml(fact.value) : (fact.html || '');
+    fact.editor = ticketEditor(id, shown);
+    rows.push(fact);
   });
   (extra || []).forEach(row => { if (row && row.value) rows.push(row); });
   if (!rows.length) return '';
-  return `<dl class="ticket-dl">${rows.map(row => `<dt>${esc(row.label)}</dt><dd>${row.html || (person ? ticketPersonHtml(row.value) : esc(row.value))}</dd>`).join('')}</dl>`;
+  return `<dl class="ticket-dl">${rows.map(row => `<dt>${esc(row.label)}</dt><dd>${row.editor || row.html || (person && row.value ? ticketPersonHtml(row.value) : esc(row.value || ''))}</dd>`).join('')}</dl>`;
 }
 
 function ticketGroup(title, body) {
@@ -25598,11 +25652,66 @@ function ticketGroup(title, body) {
   return `<div class="ticket-group"><h4>${esc(title)}</h4>${body}</div>`;
 }
 
-function ticketSection(title, body, extra) {
-  if (!body) return '';
+function ticketPanels() {
+  if (!S._ticketPanels) S._ticketPanels = { description: true, comments: true, changes: false, notes: true };
+  return S._ticketPanels;
+}
+
+function ticketPanelOpen(id) {
+  const panels = ticketPanels();
+  if (panels[id] == null) return id !== 'changes';
+  return !!panels[id];
+}
+
+function toggleTicketSection(id) {
+  const panels = ticketPanels();
+  panels[id] = !ticketPanelOpen(id);
+  renderTicketPage();
+  if (panels[id] && id === 'comments') ensureTicketComments(false);
+  if (panels[id] && id === 'changes') ensureTicketChanges(false);
+}
+
+function toggleTicketDescription() {
+  S._ticketDescFull = !S._ticketDescFull;
+  renderTicketPage();
+}
+
+function toggleTicketRelated() {
+  S._ticketRelatedAll = !S._ticketRelatedAll;
+  renderTicketPage();
+}
+
+function ticketFeed() {
+  const key = String(S._ticketKey || '');
+  if (!S._ticketFeed || S._ticketFeed.key !== key) {
+    S._ticketFeed = {
+      key,
+      comments: [],
+      commentTotal: null,
+      commentCursor: null,
+      commentsLoading: false,
+      commentsError: '',
+      changes: [],
+      changeTotal: null,
+      changeCursor: null,
+      changesLoading: false,
+      changesError: '',
+      changesDone: false,
+    };
+    S._ticketDescFull = false;
+    S._ticketRelatedAll = false;
+    S._ticketCommentDraft = '';
+    S._ticketCommentError = '';
+  }
+  return S._ticketFeed;
+}
+
+function ticketSection(id, title, body, extra) {
+  const open = ticketPanelOpen(id);
   const count = extra && extra.count != null ? `<span class="ticket-count">${esc(String(extra.count))}</span>` : '';
-  const cls = extra && extra.className ? ' ' + extra.className : '';
-  return `<section class="ticket-sec${cls}"><div class="ticket-sec-head"><h3>${esc(title)}</h3>${count}</div>${body}</section>`;
+  const cls = (extra && extra.className ? ' ' + extra.className : '') + (open ? '' : ' is-collapsed');
+  const chevron = '<svg class="ticket-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  return `<section class="ticket-sec${cls}"><button type="button" class="ticket-sec-head" aria-expanded="${open ? 'true' : 'false'}" onclick="toggleTicketSection('${id}')">${chevron}<h3>${esc(title)}</h3>${count}</button>${open ? `<div class="ticket-sec-body">${body}</div>` : ''}</section>`;
 }
 
 function ticketSkeletonLines() {
@@ -25662,10 +25771,9 @@ function ticketRelations(issue) {
   return rows;
 }
 
-function ticketActivity(issue) {
-  const histories = (issue && issue.changelog && issue.changelog.histories) || [];
+function ticketChangeItems(histories) {
   const rows = [];
-  histories.forEach(history => {
+  (histories || []).forEach(history => {
     (history.items || []).forEach(item => {
       const field = String(item.field || '');
       const id = String(item.fieldId || '');
@@ -25681,17 +25789,137 @@ function ticketActivity(issue) {
       });
     });
   });
-  return rows.slice(-12).reverse();
+  return rows;
 }
 
-function ticketComments(issue) {
-  const list = issue && issue.fields && issue.fields.comment && issue.fields.comment.comments || [];
-  return list.slice(-8).reverse();
+function ticketChangeHtml(row) {
+  const arrow = '<svg class="ticket-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const shift = row.from
+    ? `<span class="ticket-shift"><span class="ticket-from">${esc(row.from)}</span>${arrow}<span class="ticket-to">${esc(row.to || 'Empty')}</span></span>`
+    : `<span class="ticket-shift"><span class="ticket-to">${esc(row.to || 'Empty')}</span></span>`;
+  return `<li class="ticket-act"><time>${esc(formatViewerDate(row.when))}</time><div class="ticket-act-body"><strong>${esc(ticketFieldLabel(row.field))}</strong>${shift}${row.who ? `<span class="ticket-who">${esc(row.who)}</span>` : ''}</div></li>`;
+}
+
+function ticketCommentHtml(comment) {
+  const who = comment.author && (comment.author.displayName || comment.author.name) || 'Jira';
+  const body = typeof comment.body === 'string'
+    ? '<p>' + esc(comment.body) + '</p>'
+    : (adfToHtml(comment.body) || '');
+  return `<article class="ticket-comment"><span class="ticket-avatar" aria-hidden="true">${esc(ticketInitials(who))}</span><div><div class="ticket-comment-head"><strong>${esc(who)}</strong><time>${esc(formatViewerDate(comment.created))}</time></div><div class="ticket-prose">${body}</div></div></article>`;
+}
+
+function ticketDescriptionBlock(issue, loading) {
+  if (loading) return ticketSkeletonLines();
+  const html = descriptionHtml(issue);
+  if (!html) return '<p class="ticket-empty">No description in Jira.</p>';
+  const long = issueDescriptionText(issue).length > 650;
+  const clamped = long && !S._ticketDescFull;
+  const toggle = long
+    ? `<button type="button" class="ticket-more" onclick="toggleTicketDescription()">${clamped ? 'Show full description' : 'Show less'}</button>`
+    : '';
+  return `<div class="ticket-clamp${clamped ? ' is-clamped' : ''}"><div class="ticket-prose">${html}</div></div>${toggle}`;
+}
+
+function rememberTicketCommentDraft(value) {
+  S._ticketCommentDraft = value;
+}
+
+function ticketCommentComposer() {
+  if (!S._ticketIssue || !S._ticketKey) return '';
+  const draft = S._ticketCommentDraft || '';
+  const error = S._ticketCommentError || '';
+  return `<form class="ticket-compose" onsubmit="event.preventDefault(); postTicketComment()">
+    <label class="ticket-compose-label" for="ticket-comment-input">Add a comment</label>
+    <textarea id="ticket-comment-input" maxlength="8000" rows="3" placeholder="Write a comment. This is posted to Jira." oninput="rememberTicketCommentDraft(this.value)">${esc(draft)}</textarea>
+    <div class="ticket-compose-bar">
+      <span class="ticket-compose-note">Posts to Jira with your account.</span>
+      <button type="submit" class="btn btn-sm primary" id="ticket-comment-send">Comment</button>
+    </div>
+    ${error ? `<p class="ticket-compose-error" role="alert">${esc(error)}</p>` : ''}
+  </form>`;
+}
+
+async function postTicketComment() {
+  const key = S._ticketKey;
+  const input = document.getElementById('ticket-comment-input');
+  const text = String(input && input.value || S._ticketCommentDraft || '').trim();
+  if (!key || !text || S._ticketCommentBusy) return;
+  S._ticketCommentBusy = true;
+  S._ticketCommentError = '';
+  S._ticketCommentDraft = text;
+  const button = document.getElementById('ticket-comment-send');
+  if (button) button.disabled = true;
+  try {
+    const response = await authFetch('/api/jira/issue/' + encodeURIComponent(key) + '/comment', {
+      method: 'POST',
+      body: JSON.stringify({ body: text }),
+    });
+    const json = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(json.error || 'Could not post the comment.');
+    if (S._ticketKey !== key) return;
+    const feed = ticketFeed();
+    const comment = json.comment || { body: text, created: new Date().toISOString(), author: { displayName: 'You' } };
+    feed.comments = [comment].concat(feed.comments || []);
+    if (feed.commentTotal != null) feed.commentTotal += 1;
+    S._ticketCommentDraft = '';
+    S._ticketCommentError = '';
+    renderTicketPage();
+  } catch (err) {
+    if (S._ticketKey !== key) return;
+    S._ticketCommentError = err.message || 'Could not post the comment.';
+    renderTicketPage();
+  } finally {
+    S._ticketCommentBusy = false;
+  }
+}
+
+function ticketCommentsBlock() {
+  const feed = ticketFeed();
+  const composer = ticketCommentComposer();
+  if (!feed.comments.length && feed.commentsLoading) return composer + ticketSkeletonLines();
+  if (!feed.comments.length && feed.commentsError) return composer + `<p class="ticket-empty">${esc(feed.commentsError)}</p>`;
+  if (!feed.comments.length) return composer + '<p class="ticket-empty">No comments in Jira.</p>';
+  const remaining = feed.commentTotal == null ? 0 : Math.max(0, feed.commentTotal - feed.comments.length);
+  const step = Math.min(5, remaining);
+  const more = !feed.commentsLoading && step > 0
+    ? `<button type="button" class="ticket-more" onclick="ensureTicketComments(true)">Show ${step} more</button>`
+    : '';
+  const pending = feed.commentsLoading ? '<p class="ticket-empty">Loading comments…</p>' : '';
+  const error = feed.commentsError ? `<p class="ticket-empty">${esc(feed.commentsError)}</p>` : '';
+  return composer + feed.comments.map(ticketCommentHtml).join('') + error + pending + more;
+}
+
+function ticketChangesBlock() {
+  const feed = ticketFeed();
+  if (!feed.changes.length && feed.changesLoading) return ticketSkeletonLines();
+  if (!feed.changes.length && feed.changesError) return `<p class="ticket-empty">${esc(feed.changesError)}</p>`;
+  if (!feed.changes.length) return '<p class="ticket-empty">No status, version, or commitment changes.</p>';
+  const more = !feed.changesLoading && !feed.changesDone
+    ? '<button type="button" class="ticket-more" onclick="ensureTicketChanges(true)">Show 5 more</button>'
+    : '';
+  const pending = feed.changesLoading ? '<p class="ticket-empty">Loading changes…</p>' : '';
+  const error = feed.changesError ? `<p class="ticket-empty">${esc(feed.changesError)}</p>` : '';
+  return `<ol class="ticket-timeline">${feed.changes.map(ticketChangeHtml).join('')}</ol>` + error + pending + more;
+}
+
+function restoreTicketCommentFocus(mark) {
+  if (!mark) return;
+  const next = document.getElementById('ticket-comment-input');
+  if (!next) return;
+  next.focus();
+  const end = next.value.length;
+  const start = Math.min(mark.start, end);
+  const stop = Math.min(mark.end, end);
+  try { next.setSelectionRange(start, stop); } catch (err) { /* some browsers reject a range on a fresh control */ }
 }
 
 function renderTicketPage() {
   const host = document.getElementById('page-ticket');
   if (!host) return;
+  const commentBox = document.getElementById('ticket-comment-input');
+  const commentFocus = commentBox && document.activeElement === commentBox
+    ? { start: commentBox.selectionStart || 0, end: commentBox.selectionEnd || 0 }
+    : null;
   const issue = S._ticketIssue || S._ticketSeed || { key: S._ticketKey || '', fields: {} };
   const fields = issue.fields || {};
   const key = String(S._ticketKey || issue.key || '').toUpperCase();
@@ -25704,33 +25932,23 @@ function renderTicketPage() {
   const jiraHref = url && key ? url + '/browse/' + encodeURIComponent(key) : '';
   const title = document.getElementById('topbar-title');
   if (title && S.page === 'ticket') title.textContent = key ? key + (fields.summary ? ' · ' + fields.summary : '') : 'Ticket';
-  const desc = loading
-    ? ticketSkeletonLines()
-    : `<div class="ticket-prose">${descriptionHtml(issue) || '<p class="ticket-empty">No description in Jira.</p>'}</div>`;
-  const relationRows = ticketRelations(issue);
-  const relations = relationRows.map(row => {
+  if (!loading) ticketFeed();
+  const desc = ticketDescriptionBlock(issue, loading);
+  const relationRows = loading ? [] : ticketRelations(issue);
+  const relatedShown = S._ticketRelatedAll ? relationRows : relationRows.slice(0, 4);
+  const relations = relatedShown.map(row => {
     const status = row.status ? `<span class="badge ${statusBadgeClass(row.status)}">${esc(row.status)}</span>` : '';
     return `<button type="button" class="ticket-rel" data-key="${esc(row.key)}" onclick="openTicketViewer(this.dataset.key)">
       <span class="ticket-rel-role">${esc(row.role)}</span>
       <span class="ticket-rel-main"><span class="ticket-rel-line"><span class="ticket-rel-key">${esc(row.key)}</span>${status}</span><span class="ticket-rel-sum">${esc(row.summary)}</span></span>
     </button>`;
   }).join('');
-  const activityRows = loading ? [] : ticketActivity(issue);
-  const arrow = '<svg class="ticket-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  const activity = activityRows.map(row => {
-    const shift = row.from
-      ? `<span class="ticket-shift"><span class="ticket-from">${esc(row.from)}</span>${arrow}<span class="ticket-to">${esc(row.to || 'Empty')}</span></span>`
-      : `<span class="ticket-shift"><span class="ticket-to">${esc(row.to || 'Empty')}</span></span>`;
-    return `<li class="ticket-act"><time>${esc(formatViewerDate(row.when))}</time><div class="ticket-act-body"><strong>${esc(ticketFieldLabel(row.field))}</strong>${shift}${row.who ? `<span class="ticket-who">${esc(row.who)}</span>` : ''}</div></li>`;
-  }).join('');
-  const commentRows = loading ? [] : ticketComments(issue);
-  const comments = commentRows.map(comment => {
-    const who = comment.author && (comment.author.displayName || comment.author.name) || 'Jira';
-    const body = typeof comment.body === 'string'
-      ? '<p>' + esc(comment.body) + '</p>'
-      : (adfToHtml(comment.body) || '');
-    return `<article class="ticket-comment"><span class="ticket-avatar" aria-hidden="true">${esc(ticketInitials(who))}</span><div><div class="ticket-comment-head"><strong>${esc(who)}</strong><time>${esc(formatViewerDate(comment.created))}</time></div><div class="ticket-prose">${body}</div></div></article>`;
-  }).join('');
+  const relatedMore = relationRows.length > 4
+    ? `<button type="button" class="ticket-more" onclick="toggleTicketRelated()">${S._ticketRelatedAll ? 'Show fewer' : 'Show ' + (relationRows.length - 4) + ' more'}</button>`
+    : '';
+  const feed = loading ? null : ticketFeed();
+  const commentCount = feed && feed.commentTotal != null ? feed.commentTotal : null;
+  const changeCount = feed && feed.changes.length ? feed.changes.length : null;
   const local = _ticketNotes && _ticketNotes[key];
   const localHtml = local
     ? (local.note ? `<div class="ticket-local">${esc(local.note)}</div>` : '') + (local.comments || []).map(comment => {
@@ -25741,7 +25959,7 @@ function renderTicketPage() {
   const unsynced = key && S._ticketIssue && !issueIsSynced(key);
   const people = ticketFactRows(['assignee', 'cf_dev', 'cf_product', 'cf_devpart', 'reporter'], null, true);
   const commitment = ticketFactRows(['cf_scope', 'cf_scopesc', 'cf_clarity', 'cf_custcom', 'cf_custint']);
-  const delivery = ticketFactRows(['fixVersions', 'cf_devest', 'cf_devact', 'created', 'updated']);
+  const delivery = ticketFactRows(['fixVersions', 'parent', 'cf_devest', 'cf_devact', 'created', 'updated']);
   const detailBody = [ticketGroup('People', people), ticketGroup('Commitment', commitment), ticketGroup('Delivery', delivery)].join('');
   const details = detailBody || (loading ? ticketSkeletonLines() : '<p class="ticket-empty">No fields on this ticket.</p>');
   host.innerHTML = `<article class="ticket-page"${loading ? ' aria-busy="true"' : ''}>
@@ -25757,34 +25975,34 @@ function renderTicketPage() {
         <div class="ticket-id">
           <span class="ticket-key">${esc(key)}</span>
           ${typeName ? `<span class="badge b-todo">${esc(typeName)}</span>` : ''}
-          ${statusName ? `<span class="badge ${statusBadgeClass(statusName)}">${esc(statusName)}</span>` : ''}
-          ${ticketPriorityMark(priority)}
+          ${ticketLoadedForEdit() ? JiraWrite.choiceField(key, 'status') : (statusName ? `<span class="badge ${statusBadgeClass(statusName)}">${esc(statusName)}</span>` : '')}
+          ${ticketLoadedForEdit() ? JiraWrite.choiceField(key, 'priority') : ticketPriorityMark(priority)}
           ${unsynced ? '<span class="ticket-live" title="This ticket is not in the synced list. This page is live from Jira.">Not in sync</span>' : ''}
         </div>
-        <h2 class="ticket-summary">${esc(summary)}</h2>
+        <h2 class="ticket-summary">${ticketLoadedForEdit() ? `<button type="button" class="ticket-summary-edit" data-key="${esc(key)}" data-field="summary" onclick="JiraWrite.open(event, this.dataset.key, this.dataset.field)">${esc(summary)}</button>` : esc(summary)}</h2>
       </div>
     </header>
     ${S._ticketError ? `<div class="ticket-alert" role="alert"><strong>Could not load this ticket</strong>${esc(S._ticketError)}</div>` : ''}
     <div class="ticket-layout">
       <div class="ticket-main">
-        ${S._ticketError && !S._ticketIssue ? '' : ticketSection('Description', desc)}
-        ${ticketSection('Recent changes', activity ? `<ol class="ticket-timeline">${activity}</ol>` : '', { count: activityRows.length || null })}
-        ${ticketSection('Comments', comments, { count: commentRows.length || null })}
-        ${ticketSection('Notes', localHtml ? `<div class="ticket-notes">${localHtml}</div>` : '')}
+        ${S._ticketError && !S._ticketIssue ? '' : ticketSection('description', 'Description', desc)}
+        ${ticketSection('changes', 'History', loading ? ticketSkeletonLines() : ticketChangesBlock(), { count: changeCount })}
+        ${ticketSection('comments', 'Comments', loading ? ticketSkeletonLines() : ticketCommentsBlock(), { count: commentCount })}
+        ${localHtml ? ticketSection('notes', 'Notes', `<div class="ticket-notes">${localHtml}</div>`, { count: (local.note ? 1 : 0) + ((local.comments || []).length) }) : ''}
       </div>
       <aside class="ticket-rail">
         <section class="ticket-sheet"><h3>Details</h3>${details}</section>
-        ${relations ? `<section class="ticket-sheet"><h3>Related</h3>${relations}</section>` : ''}
+        ${relations ? `<section class="ticket-sheet"><h3>Related</h3>${relations}${relatedMore}</section>` : ''}
       </aside>
     </div>
   </article>`;
+  if (window.JiraWrite && JiraWrite.warmChoices) JiraWrite.warmChoices();
+  restoreTicketCommentFocus(commentFocus);
 }
 
-async function fetchTicketRecord(key) {
+async function jiraProxyGet(path) {
   const creds = jiraAuthHeader();
-  const target = creds.url + '/rest/api/3/issue/' + encodeURIComponent(key)
-    + '?fields=' + encodeURIComponent(ticketViewerFieldIds().join(','))
-    + '&expand=changelog';
+  const target = String(creds.url || '').replace(/\/+$/, '') + path;
   const response = await fetch(PROXY + '?target=' + encodeURIComponent(target), {
     headers: { Authorization: creds.auth, Accept: 'application/json' },
   });
@@ -25795,8 +26013,95 @@ async function fetchTicketRecord(key) {
     const detail = (json.errorMessages && json.errorMessages.join(' ')) || json.message || String(text || '').slice(0, 240);
     throw new Error(detail || ('Jira returned HTTP ' + response.status));
   }
+  return json;
+}
+
+async function fetchTicketRecord(key) {
+  const json = await jiraProxyGet('/rest/api/3/issue/' + encodeURIComponent(key)
+    + '?fields=' + encodeURIComponent(ticketViewerFieldIds().join(',')));
   if (!json || !json.key) throw new Error(key + ' was not found in Jira.');
   return json;
+}
+
+async function ensureTicketComments(more) {
+  const key = S._ticketKey;
+  const feed = ticketFeed();
+  if (!key || feed.commentsLoading) return;
+  if (!more && feed.comments.length) return;
+  if (more && feed.commentCursor != null && feed.commentCursor <= 0) return;
+  const seq = _tvSeq;
+  feed.commentsLoading = true;
+  feed.commentsError = '';
+  if (S.page === 'ticket') renderTicketPage();
+  try {
+    if (feed.commentTotal == null) {
+      const head = await jiraProxyGet('/rest/api/3/issue/' + encodeURIComponent(key) + '/comment?maxResults=1');
+      if (seq !== _tvSeq || S._ticketKey !== key) return;
+      feed.commentTotal = Number(head.total) || 0;
+      feed.commentCursor = feed.commentTotal;
+    }
+    const size = Math.min(5, feed.commentCursor || 0);
+    if (size > 0) {
+      const start = feed.commentCursor - size;
+      const page = await jiraProxyGet('/rest/api/3/issue/' + encodeURIComponent(key) + '/comment?startAt=' + start + '&maxResults=' + size);
+      if (seq !== _tvSeq || S._ticketKey !== key) return;
+      const batch = Array.isArray(page.comments) ? page.comments.slice().reverse() : [];
+      const seen = new Set((feed.comments || []).map(item => item && item.id).filter(id => id != null && id !== '').map(String));
+      const fresh = batch.filter(item => {
+        const id = item && item.id != null ? String(item.id) : '';
+        if (id && seen.has(id)) return false;
+        if (id) seen.add(id);
+        return true;
+      });
+      feed.comments = feed.comments.concat(fresh);
+      feed.commentCursor = start;
+      if (page.total != null) feed.commentTotal = Number(page.total) || feed.commentTotal;
+    }
+  } catch (err) {
+    if (seq !== _tvSeq || S._ticketKey !== key) return;
+    feed.commentsError = err.message || 'Could not load comments.';
+  }
+  feed.commentsLoading = false;
+  if (S.page === 'ticket' && seq === _tvSeq) renderTicketPage();
+}
+
+async function ensureTicketChanges(more) {
+  const key = S._ticketKey;
+  const feed = ticketFeed();
+  if (!key || feed.changesLoading) return;
+  if (!more && feed.changes.length) return;
+  if (more && feed.changesDone) return;
+  const seq = _tvSeq;
+  feed.changesLoading = true;
+  feed.changesError = '';
+  if (S.page === 'ticket') renderTicketPage();
+  try {
+    if (feed.changeTotal == null) {
+      const head = await jiraProxyGet('/rest/api/3/issue/' + encodeURIComponent(key) + '/changelog?maxResults=1');
+      if (seq !== _tvSeq || S._ticketKey !== key) return;
+      feed.changeTotal = Number(head.total) || 0;
+      feed.changeCursor = feed.changeTotal;
+    }
+    const want = feed.changes.length + 5;
+    let scans = 0;
+    while (feed.changes.length < want && feed.changeCursor > 0 && scans < 8) {
+      scans += 1;
+      const size = Math.min(30, feed.changeCursor);
+      const start = feed.changeCursor - size;
+      const page = await jiraProxyGet('/rest/api/3/issue/' + encodeURIComponent(key) + '/changelog?startAt=' + start + '&maxResults=' + size);
+      if (seq !== _tvSeq || S._ticketKey !== key) return;
+      const matched = ticketChangeItems(page.values || []).reverse();
+      feed.changes = feed.changes.concat(matched);
+      feed.changeCursor = start;
+      if (!(page.values || []).length) break;
+    }
+    if (feed.changeCursor <= 0 || feed.changes.length < want) feed.changesDone = feed.changeCursor <= 0;
+  } catch (err) {
+    if (seq !== _tvSeq || S._ticketKey !== key) return;
+    feed.changesError = err.message || 'Could not load history.';
+  }
+  feed.changesLoading = false;
+  if (S.page === 'ticket' && seq === _tvSeq) renderTicketPage();
 }
 
 async function loadTicketPage(key) {
@@ -25815,7 +26120,11 @@ async function loadTicketPage(key) {
     S._ticketError = err.message || 'Could not load that ticket from Jira.';
   }
   S._ticketLoading = false;
-  if (S.page === 'ticket') renderTicketPage();
+  if (S.page === 'ticket') {
+    renderTicketPage();
+    if (!S._ticketError && ticketPanelOpen('comments')) ensureTicketComments(false);
+    if (!S._ticketError && ticketPanelOpen('changes')) ensureTicketChanges(false);
+  }
 }
 
 function openTicketViewer(key, seed) {

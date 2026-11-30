@@ -705,6 +705,10 @@ app.post('/api/jira/issue/:key', (req, res) => {
   handleJiraWrite(req, res, creds => jiraWrite.applyChange(creds, req.params.key, req.body));
 });
 
+app.post('/api/jira/issue/:key/comment', (req, res) => {
+  handleJiraWrite(req, res, creds => jiraWrite.addComment(creds, req.params.key, req.body?.body).then(comment => ({ comment })));
+});
+
 app.delete('/api/jira/issue/:key', (req, res) => {
   handleJiraWrite(req, res, creds => jiraWrite.deleteIssue(creds, req.params.key));
 });

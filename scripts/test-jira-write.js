@@ -338,6 +338,23 @@ const fieldBrief = await briefApi.issueBrief({}, 'FCO-683', 'customfield_17017')
 assert.ok(briefCalls[1].includes('customfield_17017'));
 assert.strictEqual(fieldBrief.field, null);
 
+const commentCalls = [];
+const commentApi = createJiraWriteApi({
+  async jiraFetch(_creds, method, apiPath, body) {
+    commentCalls.push({ method, apiPath, body });
+    return { ok: true, status: 201, json: { id: '55', created: '2026-11-30T00:00:00.000+0000', author: { displayName: 'Ada' }, body: body.body } };
+  },
+  loadState() { return {}; },
+  saveState() {},
+});
+const posted = await commentApi.addComment({}, 'nfs-12', 'Hello\nthere');
+assert.strictEqual(commentCalls[0].method, 'POST');
+assert.strictEqual(commentCalls[0].apiPath, '/rest/api/3/issue/NFS-12/comment');
+assert.strictEqual(posted.id, '55');
+assert.strictEqual(posted.author.displayName, 'Ada');
+assert.strictEqual(commentCalls[0].body.body.content[0].content.some(node => node.type === 'hardBreak'), true);
+await assert.rejects(() => commentApi.addComment({}, 'NFS-12', '  '), err => /Write a comment/.test(err.message));
+
 const root = path.join(__dirname, '..');
 const dashboard = fs.readFileSync(path.join(root, 'dashboard.html'), 'utf8');
 const proxy = fs.readFileSync(path.join(root, 'proxy.js'), 'utf8');
@@ -348,6 +365,9 @@ assert.ok(dashboard.includes('function pickProjectFreezeColumn'));
 assert.ok(dashboard.includes('function setProjectFreeze'));
 assert.ok(!dashboard.includes('proj-freeze-btn'));
 assert.ok(dashboard.includes('JiraWrite.daysField'));
+assert.ok(proxy.includes("app.post('/api/jira/issue/:key/comment'"));
+assert.ok(dashboard.includes('function postTicketComment'));
+assert.ok(dashboard.includes('id="ticket-comment-input"'));
 assert.ok(proxy.includes("app.put('/api/user-preferences/column-freeze/:projectKey'"));
 assert.ok(proxy.includes("app.put('/api/user-preferences/column-views/:projectKey'"));
 assert.ok(dashboard.includes('function openColumnViewsDialog'));
@@ -358,6 +378,7 @@ const writeUi = fs.readFileSync(path.join(root, 'lib', 'jira-write-ui.js'), 'utf
 assert.ok(dashboard.includes('JiraWrite.daysField') || writeUi.includes('function daysField'));
 assert.ok(writeUi.includes('function beginInline'));
 assert.ok(writeUi.includes('function choiceField'));
+assert.ok(writeUi.includes('S._ticketIssue'));
 assert.ok(writeUi.includes('function choiceEntries'));
 assert.ok(writeUi.includes('class="jw-multi"'));
 assert.ok(writeUi.includes('data-multiple="1"'));

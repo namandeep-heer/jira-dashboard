@@ -262,6 +262,9 @@ assert.ok(dashboard.includes('id="ticket-viewer-toggle"'));
 assert.ok(dashboard.includes('function openTicketViewer'));
 assert.ok(dashboard.includes('id="page-ticket"'));
 assert.ok(dashboard.includes('function renderTicketPage'));
+assert.ok(dashboard.includes('function toggleTicketSection'));
+assert.ok(dashboard.includes('function ensureTicketComments'));
+assert.ok(dashboard.includes('Show ${step} more'));
 assert.ok(dashboard.includes('function toggleTicketViewer'));
 
 const viewerOff = prefs.setTicketViewer('user-a', false);
