@@ -16,6 +16,8 @@ const {
   removeIssueFromState,
   insertIssueIntoState,
   trimTransitions,
+  statusTransitionChoice,
+  matchStatusTransition,
   trimFieldMeta,
   trimIssueTypes,
   trimCreateFields,
@@ -90,6 +92,34 @@ const trimmed = trimTransitions({
 assert.strictEqual(trimmed[0].to.name, 'Closed');
 assert.strictEqual(trimmed[0].fields.length, 1);
 assert.deepStrictEqual(trimmed[0].unsupported, ['Secret']);
+
+const closeTransition = {
+  id: '31',
+  to: { name: 'Closed' },
+  fields: [{
+    key: 'resolution',
+    required: true,
+    allowedValues: [{ id: '10000', label: 'Done' }, { id: '10001', label: "Won't Do" }],
+  }],
+  unsupported: [],
+};
+const devTransition = { id: '11', to: { name: 'Dev-Pending' }, fields: [], unsupported: [] };
+const blocked = { id: '12', to: { name: 'QA-Pending' }, fields: [], unsupported: ['Sprint'] };
+assert.deepStrictEqual(statusTransitionChoice([devTransition], 'Dev-Pending', 'Open'), {
+  already: false,
+  name: 'Dev-Pending',
+  transition: devTransition,
+});
+assert.deepStrictEqual(statusTransitionChoice([devTransition], 'dev-pending', 'Dev-Pending'), { already: true, name: 'Dev-Pending' });
+assert.strictEqual(matchStatusTransition([devTransition, closeTransition], 'Closed', 'Open', 'Done').resolutionId, '10000');
+assert.strictEqual(matchStatusTransition([devTransition, closeTransition], 'Closed', 'Open', 'done').transitionId, '31');
+throws(() => matchStatusTransition([closeTransition], 'Closed', 'Open', ''), /Choose a resolution/);
+throws(() => matchStatusTransition([closeTransition], 'Closed', 'Open', 'Fixed'), /not available/);
+throws(() => matchStatusTransition([devTransition], 'QA-Pending', 'Open'), /No transition to QA-Pending/);
+throws(() => statusTransitionChoice([blocked], 'QA-Pending', 'Open'), /needs Sprint/);
+throws(() => matchStatusTransition([{ id: '9', to: { name: 'Closed' }, fields: [{ key: 'comment', required: true }], unsupported: [] }], 'Closed', 'Open'), /needs a comment/);
+const simpleClose = { id: '40', to: { name: 'Closed' }, fields: [], unsupported: [] };
+assert.strictEqual(matchStatusTransition([closeTransition, simpleClose], 'Closed', 'Open', '').transitionId, '40');
 
 assert.strictEqual(trimFieldMeta({ fields: {} }, 'customfield_1'), null);
 assert.strictEqual(trimFieldMeta({ fields: { priority: { name: 'Priority', schema: { type: 'priority' }, allowedValues: [{ id: 3, name: 'High' }] } } }, 'priority').allowedValues[0].name, 'High');
@@ -433,7 +463,38 @@ assert.deepStrictEqual(versionRows.map(row => row.name), ['FCO only', 'N2027.R1'
 assert.deepStrictEqual(versionRows.find(row => row.name === 'N2027.R1').projects, { NFS: '2', FCO: '9' });
 assert.strictEqual(versionRows.find(row => row.name === 'N2026.R2').released, true);
 assert.ok(dashboard.includes('class="bulk-check'));
-assert.ok(dashboard.includes("field.id === 'summary' || field.id === 'status'"));
+assert.ok(dashboard.includes("field.id === 'summary'"));
+assert.ok(!dashboard.includes("field.id === 'summary' || field.id === 'status'"));
+assert.ok(dashboard.includes("kind === 'transition'"));
+assert.ok(dashboard.includes('data-load="statuses"'));
+assert.ok(dashboard.includes('function fillBulkStatuses'));
+assert.ok(dashboard.includes('function bulkStatusChange'));
+assert.ok(dashboard.includes("'/transitions'"));
+assert.ok(dashboard.includes('Already at '));
+assert.ok(dashboard.includes('moves the ticket in Jira'));
+function extractFunction(source, name) {
+  const token = 'function ' + name + '(';
+  const start = source.indexOf(token);
+  assert.ok(start >= 0, name);
+  let depth = 0;
+  let seen = false;
+  for (let i = source.indexOf('{', start); i < source.length; i++) {
+    if (source[i] === '{') {
+      depth += 1;
+      seen = true;
+    } else if (source[i] === '}') {
+      depth -= 1;
+      if (seen && depth === 0) return source.slice(start, i + 1);
+    }
+  }
+  throw new Error('Unclosed ' + name);
+}
+const writeSource = fs.readFileSync(path.join(root, 'lib', 'jira-write.js'), 'utf8');
+function sameFunction(source, name) {
+  return extractFunction(source, name).replace(/\r\n/g, '\n');
+}
+assert.strictEqual(sameFunction(dashboard, 'statusTransitionChoice'), sameFunction(writeSource, 'statusTransitionChoice'));
+assert.strictEqual(sameFunction(dashboard, 'matchStatusTransition'), sameFunction(writeSource, 'matchStatusTransition'));
 assert.ok(dashboard.includes("type: 'versions'"));
 assert.ok(dashboard.includes('Replace fix versions'));
 assert.ok(dashboard.includes("authFetch('/api/jira/issue/'"));

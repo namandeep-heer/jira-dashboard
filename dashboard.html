@@ -668,7 +668,7 @@ body.is-col-resize, body.is-col-resize * { cursor: col-resize !important; user-s
 .bulk-col { padding: 10px 12px; border: 0.5px solid var(--border); border-radius: 12px; background: var(--bg); }
 .bulk-col.is-on { border-color: var(--border2); background: var(--bg2); }
 .bulk-col-label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-.bulk-col.is-on .bulk-value, .bulk-col.is-on select.bulk-value, .bulk-col.is-on input.bulk-value { width: 100%; max-width: none; margin-top: 8px; }
+.bulk-col.is-on .bulk-value, .bulk-col.is-on select.bulk-value, .bulk-col.is-on input.bulk-value, .bulk-col.is-on select.bulk-resolution:not([hidden]) { width: 100%; max-width: none; margin-top: 8px; }
 .bulk-edit-panel select, .bulk-edit-panel input:not(.bulk-col-check) { width: 100%; height: 34px; padding: 0 10px; border: 0.5px solid var(--border2); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
 .bulk-edit-panel select:focus, .bulk-edit-panel input:not(.bulk-col-check):focus { outline: 2px solid var(--blue); outline-offset: -1px; }
 .bulk-edit-status { min-height: 1.2em; margin: 10px 18px 0; }
@@ -10026,6 +10026,8 @@ let _bulkReport = {};
 let _bulkVersionCatalog = {};
 let _bulkVersionRows = {};
 let _bulkVersionFlight = {};
+let _bulkStatusCache = {};
+let _bulkStatusFlight = {};
 
 function projectColumnLabel(colId) {
   if (colId === 'notes') return 'Notes';
@@ -10798,9 +10800,9 @@ async function applyColumnViewsDialog() {
 function bulkEditableFields(fields) {
   if (!window.JiraWrite || !JiraWrite.fieldKind) return [];
   return (fields || []).filter(field => {
-    if (field.id === 'summary' || field.id === 'status') return false;
+    if (field.id === 'summary') return false;
     const kind = JiraWrite.fieldKind(field.id);
-    return kind === 'number' || kind === 'option' || kind === 'priority' || kind === 'parent' || kind === 'user' || kind === 'versions';
+    return kind === 'number' || kind === 'option' || kind === 'priority' || kind === 'parent' || kind === 'user' || kind === 'versions' || kind === 'transition';
   });
 }
 
@@ -10885,10 +10887,12 @@ function captureBulkColumns(projKey) {
     const valueEl = row.querySelector('.bulk-value');
     const enabled = !!(row.querySelector('.bulk-col-check') && row.querySelector('.bulk-col-check').checked);
     const old = prev.find(item => item.field === fieldId);
+    const resolutionEl = row.querySelector('.bulk-resolution');
+    const resolution = resolutionEl && !resolutionEl.hidden ? resolutionEl.value : '';
     if (!valueEl || valueEl.getAttribute('data-load')) {
-      return { field: fieldId, value: old ? old.value : '', enabled };
+      return { field: fieldId, value: old ? old.value : '', enabled, resolution: old ? (old.resolution || '') : '' };
     }
-    return { field: fieldId, value: valueEl.value, enabled };
+    return { field: fieldId, value: valueEl.value, enabled, resolution };
   });
 }
 
@@ -10960,6 +10964,7 @@ function applyBulkSelectionDom(projKey) {
   if (!dialog || dialog.hidden || dialog.getAttribute('data-proj') !== projKey) return;
   paintBulkPickList(projKey);
   fillBulkVersions(projKey);
+  fillBulkStatuses(projKey);
   const clearBtn = dialog.querySelector('.bulk-clear');
   if (clearBtn) clearBtn.disabled = !count || !!_bulkBusy[projKey];
 }
@@ -11075,6 +11080,10 @@ function bulkValueControl(projKey, field, value, issues) {
   }
   if (kind === 'versions') {
     return `<select class="bulk-value" data-load="versions" data-field="${esc(field.id)}" aria-label="Fix version" onchange='${call}'><option value="">Loading…</option></select>`;
+  }
+  if (kind === 'transition') {
+    return `<select class="bulk-value" data-load="statuses" data-kind="transition" data-field="${esc(field.id)}" aria-label="Status" title="Moves each selected ticket in Jira" onchange='onBulkStatusValue(${keyArg}, this.value)'><option value="">Loading…</option></select>`
+      + `<select class="bulk-resolution" hidden aria-label="Resolution" onchange='onBulkResolutionValue(${keyArg}, this.value)'></select>`;
   }
   return '';
 }
@@ -11235,6 +11244,7 @@ function syncBulkDialog(projKey, fields, columns, issues, count, busy) {
   }
   document.addEventListener('keydown', onBulkEditKey);
   fillBulkVersions(projKey);
+  fillBulkStatuses(projKey);
   if (opening) {
     const closeBtn = root.querySelector('.bulk-edit-close');
     if (closeBtn) closeBtn.focus();
@@ -11437,6 +11447,257 @@ function showBulkReport(projKey) {
   if (closeBtn) closeBtn.focus();
 }
 
+function statusTransitionChoice(transitions, statusName, currentName) {
+  const target = String(statusName || '').trim();
+  if (!target) throw new Error('Choose a status.');
+  const current = String(currentName || '').trim();
+  if (current && current.toLowerCase() === target.toLowerCase()) {
+    return { already: true, name: current };
+  }
+  const list = (Array.isArray(transitions) ? transitions : []).filter(function (transition) {
+    const name = transition && transition.to && String(transition.to.name || '').trim();
+    return name.toLowerCase() === target.toLowerCase();
+  });
+  if (!list.length) throw new Error('No transition to ' + target + '.');
+  const usable = list.filter(function (transition) {
+    return !(transition.unsupported && transition.unsupported.length);
+  });
+  if (!usable.length) throw new Error('That status needs ' + (list[0].unsupported || []).join(', ') + '.');
+  const simple = usable.filter(function (transition) {
+    const fields = transition.fields || [];
+    return !fields.some(function (field) {
+      return field && field.required && (field.key === 'resolution' || field.key === 'comment');
+    });
+  });
+  const hit = simple[0] || usable[0];
+  const fields = hit.fields || [];
+  if (fields.some(function (field) { return field && field.key === 'comment' && field.required; })) {
+    throw new Error('That status needs a comment.');
+  }
+  return {
+    already: false,
+    name: (hit.to && hit.to.name) || target,
+    transition: hit,
+  };
+}
+
+function matchStatusTransition(transitions, statusName, currentName, resolutionLabel) {
+  const picked = statusTransitionChoice(transitions, statusName, currentName);
+  if (picked.already) return { already: true, name: picked.name };
+  const fields = (picked.transition && picked.transition.fields) || [];
+  const resolution = fields.find(function (field) { return field && field.key === 'resolution' && field.required; }) || null;
+  let resolutionId = '';
+  if (resolution) {
+    const wanted = String(resolutionLabel || '').trim();
+    if (!wanted) throw new Error('Choose a resolution.');
+    const values = resolution.allowedValues || [];
+    const chosen = values.find(function (value) {
+      const label = String(value && value.label || '').trim();
+      return label.toLowerCase() === wanted.toLowerCase() || String(value && value.id || '') === wanted;
+    });
+    if (!chosen || !chosen.id) throw new Error('That resolution is not available for this ticket.');
+    resolutionId = String(chosen.id);
+  }
+  return {
+    already: false,
+    transitionId: String(picked.transition.id),
+    name: picked.name,
+    resolutionId: resolutionId,
+  };
+}
+
+function bulkStatusNames(keys, cache) {
+  const names = new Map();
+  keys.forEach(key => {
+    const row = cache[key];
+    if (!row || row.error) return;
+    (row.transitions || []).forEach(transition => {
+      const name = transition && transition.to && String(transition.to.name || '').trim();
+      if (!name || names.has(name.toLowerCase())) return;
+      names.set(name.toLowerCase(), name);
+    });
+  });
+  return [...names.values()].sort((a, b) => {
+    const ar = getStatusPipelineRank(a);
+    const br = getStatusPipelineRank(b);
+    const aRank = ar == null ? 1000 : ar;
+    const bRank = br == null ? 1000 : br;
+    if (aRank !== bRank) return aRank - bRank;
+    return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+  });
+}
+
+function bulkStatusNeedsResolution(keys, cache, statusName) {
+  return (keys || []).some(key => {
+    const row = cache[key];
+    if (!row || row.error || !statusName) return false;
+    try {
+      const picked = statusTransitionChoice(row.transitions, statusName, row.name || '');
+      if (picked.already) return false;
+      return (picked.transition.fields || []).some(field => field && field.key === 'resolution' && field.required);
+    } catch (err) {
+      return false;
+    }
+  });
+}
+
+function bulkResolutionOptions(keys, cache, statusName) {
+  const map = new Map();
+  (keys || []).forEach(key => {
+    const row = cache[key];
+    if (!row || row.error) return;
+    let picked;
+    try { picked = statusTransitionChoice(row.transitions, statusName, row.name || ''); }
+    catch (err) { return; }
+    if (!picked || picked.already) return;
+    const resolution = (picked.transition.fields || []).find(field => field && field.key === 'resolution' && field.required);
+    (resolution && resolution.allowedValues || []).forEach(value => {
+      const label = String(value.label || '').trim();
+      if (!label || map.has(label.toLowerCase())) return;
+      map.set(label.toLowerCase(), label);
+    });
+  });
+  return [...map.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+}
+
+function onBulkStatusValue(projKey, value) {
+  onBulkColumnValue(projKey, 'status', value);
+  syncBulkResolution(projKey);
+}
+
+function onBulkResolutionValue(projKey, value) {
+  const col = (_bulkColumns[projKey] || []).find(item => item.field === 'status');
+  if (col) col.resolution = value;
+}
+
+function syncBulkResolution(projKey) {
+  const root = document.getElementById('bulk-edit-root');
+  if (!root || root.getAttribute('data-proj') !== projKey) return;
+  const select = root.querySelector('select.bulk-resolution');
+  if (!select) return;
+  const saved = (_bulkColumns[projKey] || []).find(col => col.field === 'status');
+  const statusName = saved ? saved.value : '';
+  const keys = bulkSelectedKeys(projKey);
+  const cache = _bulkStatusCache[projKey] || {};
+  if (!statusName || !bulkStatusNeedsResolution(keys, cache, statusName)) {
+    select.hidden = true;
+    select.innerHTML = '';
+    if (saved) saved.resolution = '';
+    return;
+  }
+  const options = [{ id: '', label: 'Resolution…' }].concat(
+    bulkResolutionOptions(keys, cache, statusName).map(label => ({ id: label, label }))
+  );
+  select.hidden = false;
+  select.innerHTML = bulkOptionHtml(options, (saved && saved.resolution) || '');
+  if (saved) saved.resolution = select.value;
+}
+
+function paintBulkStatusSelects(projKey) {
+  const root = document.getElementById('bulk-edit-root');
+  if (!root || root.getAttribute('data-proj') !== projKey) return;
+  const keys = bulkSelectedKeys(projKey);
+  const cache = _bulkStatusCache[projKey] || {};
+  const names = bulkStatusNames(keys, cache);
+  const failed = keys.filter(key => !cache[key] || cache[key].error);
+  root.querySelectorAll('select.bulk-value[data-load="statuses"], select.bulk-value[data-statuses="1"]').forEach(select => {
+    const fieldId = select.getAttribute('data-field') || 'status';
+    const saved = (_bulkColumns[projKey] || []).find(col => col.field === fieldId);
+    const draft = select.getAttribute('data-load') === 'statuses'
+      ? ((saved && saved.value) || '')
+      : (select.value || (saved && saved.value) || '');
+    const placeholder = names.length ? 'Choose a status' : (failed.length ? 'Could not load statuses' : 'No statuses available');
+    const options = [{ id: '', label: placeholder }].concat(names.map(name => ({ id: name, label: name })));
+    if (draft && !names.some(name => name === draft)) options.push({ id: draft, label: draft });
+    select.innerHTML = bulkOptionHtml(options, draft);
+    select.removeAttribute('data-load');
+    select.setAttribute('data-statuses', '1');
+    onBulkColumnValue(projKey, fieldId, select.value);
+  });
+  syncBulkResolution(projKey);
+  const loadError = 'Could not load statuses.';
+  if (!names.length && failed.length) {
+    if (!_bulkStatus[projKey] || _bulkStatus[projKey].message === loadError) setBulkStatus(projKey, loadError, true);
+  } else if (_bulkStatus[projKey] && _bulkStatus[projKey].message === loadError) {
+    setBulkStatus(projKey, '', false);
+  }
+}
+
+async function ensureBulkTransitions(projKey, keys) {
+  const cache = _bulkStatusCache[projKey] || (_bulkStatusCache[projKey] = {});
+  const missing = (keys || []).filter(key => !cache[key]);
+  if (!missing.length) return cache;
+  let cursor = 0;
+  async function worker() {
+    while (cursor < missing.length) {
+      const key = missing[cursor++];
+      try {
+        const res = await authFetch('/api/jira/issue/' + encodeURIComponent(key) + '/transitions');
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || 'Could not load statuses.');
+        const issue = bulkIssue(projKey, key);
+        cache[key] = {
+          name: (issue && issue.fields && issue.fields.status && issue.fields.status.name) || '',
+          transitions: Array.isArray(json.transitions) ? json.transitions : [],
+        };
+      } catch (err) {
+        cache[key] = { name: '', transitions: [], error: err.message || 'Could not load statuses.' };
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, missing.length) }, () => worker()));
+  return cache;
+}
+
+async function fillBulkStatuses(projKey) {
+  const root = document.getElementById('bulk-edit-root');
+  if (!root || root.hidden || root.getAttribute('data-proj') !== projKey) return;
+  if (!root.querySelector('select.bulk-value[data-kind="transition"]')) return;
+  const keys = bulkSelectedKeys(projKey);
+  const stamp = keys.join('|');
+  const cache = _bulkStatusCache[projKey] || {};
+  if (root.getAttribute('data-statuses') !== stamp) {
+    Object.keys(cache).forEach(key => { if (cache[key] && cache[key].error) delete cache[key]; });
+  }
+  if (root.getAttribute('data-statuses') === stamp && keys.every(key => cache[key])) {
+    paintBulkStatusSelects(projKey);
+    return;
+  }
+  if (_bulkStatusFlight[projKey] === stamp) return;
+  _bulkStatusFlight[projKey] = stamp;
+  try {
+    await ensureBulkTransitions(projKey, keys);
+    if (_bulkStatusFlight[projKey] !== stamp) return;
+    const current = document.getElementById('bulk-edit-root');
+    if (!current || current.getAttribute('data-proj') !== projKey) return;
+    current.setAttribute('data-statuses', stamp);
+    paintBulkStatusSelects(projKey);
+  } finally {
+    if (_bulkStatusFlight[projKey] === stamp) delete _bulkStatusFlight[projKey];
+  }
+}
+
+async function bulkStatusChange(projKey, key, statusName, resolutionLabel) {
+  const cache = _bulkStatusCache[projKey] || (_bulkStatusCache[projKey] = {});
+  if (!cache[key] || cache[key].error) {
+    const res = await authFetch('/api/jira/issue/' + encodeURIComponent(key) + '/transitions');
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error || 'Could not load statuses.');
+    const issue = bulkIssue(projKey, key);
+    cache[key] = {
+      name: (issue && issue.fields && issue.fields.status && issue.fields.status.name) || '',
+      transitions: Array.isArray(json.transitions) ? json.transitions : [],
+    };
+  }
+  const issue = bulkIssue(projKey, key);
+  const current = (issue && issue.fields && issue.fields.status && issue.fields.status.name) || cache[key].name || '';
+  const matched = matchStatusTransition(cache[key].transitions, statusName, current, resolutionLabel);
+  if (matched.already) return matched;
+  const change = { type: 'transition', transitionId: matched.transitionId };
+  if (matched.resolutionId) change.resolutionId = matched.resolutionId;
+  return { change, name: matched.name };
+}
+
 function bulkChange(field, value) {
   const kind = JiraWrite.fieldKind(field.id);
   const fieldId = field.id === 'assignee' ? 'assignee' : jiraId(field);
@@ -11496,16 +11757,26 @@ async function applyBulkEdit(projKey) {
   const rows = root ? [...root.querySelectorAll('.bulk-col')] : [];
   let edits;
   try {
-    edits = stored.map((col, index) => {
+    edits = stored.map(col => {
       const field = fields.find(item => item.id === col.field);
       if (!field) throw new Error('Choose a column.');
       const row = rows.find(item => item.getAttribute('data-field') === col.field);
       const valueEl = row && row.querySelector('.bulk-value');
       const value = valueEl ? valueEl.value : (col.value || '');
+      const shown = bulkColumnLabel(valueEl, value);
+      if (JiraWrite.fieldKind(field.id) === 'transition') {
+        const resolutionEl = row && row.querySelector('.bulk-resolution');
+        const resolution = resolutionEl && !resolutionEl.hidden ? resolutionEl.value : (col.resolution || '');
+        if (!String(value || '').trim()) throw new Error('Choose a status.');
+        if (bulkStatusNeedsResolution(keys, _bulkStatusCache[projKey] || {}, value) && !String(resolution || '').trim()) {
+          throw new Error('Choose a resolution.');
+        }
+        return { field, value, resolution, shown, transition: true };
+      }
       return {
         field,
         value,
-        shown: bulkColumnLabel(valueEl, value),
+        shown,
         change: bulkChange(field, value),
       };
     });
@@ -11515,11 +11786,18 @@ async function applyBulkEdit(projKey) {
   }
   const tickets = keys.length === 1 ? '1 ticket' : keys.length + ' tickets';
   const lines = edits.map(edit => {
+    if (edit.transition) {
+      const resolution = edit.resolution ? `, resolution ${edit.resolution}` : '';
+      return `${edit.field.label}: ${edit.shown}${resolution} (moves the ticket in Jira)`;
+    }
     if (JiraWrite.fieldKind(edit.field.id) === 'versions' && edit.value) return `${edit.field.label}: ${edit.shown} (replaces fix versions)`;
     if (!edit.value) return `${edit.field.label}: clear`;
     return `${edit.field.label}: ${edit.shown}`;
   });
   let message = `Update ${tickets}?\n\n${lines.join('\n')}`;
+  if (edits.some(edit => edit.transition)) {
+    message += '\n\nEach ticket uses its own Jira transition. Tickets already at that status stay there.';
+  }
   if (edits.some(edit => JiraWrite.fieldKind(edit.field.id) === 'versions' && edit.value)) {
     message += '\n\nReplace fix versions on the selected tickets. This replaces every fix version on those tickets.';
   }
@@ -11550,9 +11828,17 @@ async function applyBulkEdit(projKey) {
     for (let i = 0; i < edits.length; i++) {
       const edit = edits[i];
       try {
-        const change = JiraWrite.fieldKind(edit.field.id) === 'versions'
-          ? bulkVersionChange(projKey, key, edit.value)
-          : edit.change;
+        let change = edit.change;
+        if (edit.transition) {
+          const packed = await bulkStatusChange(projKey, key, edit.value, edit.resolution);
+          if (packed.already) {
+            reportLines.push({ key, column: edit.field.label, ok: true, result: 'Already at ' + packed.name, order: i });
+            continue;
+          }
+          change = packed.change;
+        } else if (JiraWrite.fieldKind(edit.field.id) === 'versions') {
+          change = bulkVersionChange(projKey, key, edit.value);
+        }
         const res = await authFetch('/api/jira/issue/' + encodeURIComponent(key), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -11575,7 +11861,9 @@ async function applyBulkEdit(projKey) {
         }
         if (window.JiraWrite && JiraWrite.rememberIssue) JiraWrite.rememberIssue(json.issue);
         updated = (json.issue.fields && json.issue.fields.updated) || updated;
-        reportLines.push({ key, column: edit.field.label, ok: true, result: edit.value ? `Saved as ${edit.shown}` : 'Cleared', order: i });
+        if (edit.transition && _bulkStatusCache[projKey]) delete _bulkStatusCache[projKey][key];
+        const saved = edit.transition ? `Moved to ${edit.shown}` : (edit.value ? `Saved as ${edit.shown}` : 'Cleared');
+        reportLines.push({ key, column: edit.field.label, ok: true, result: saved, order: i });
       } catch (err) {
         ticketOk = false;
         failed.add(key);
