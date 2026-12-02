@@ -443,5 +443,178 @@ assert.match(dashboard, /planTogglePhase\(this\.value, this\.checked, true\)/);
 assert.match(dashboard, /data-col="scope"/);
 assert.match(dashboard, /data-col="actual"/);
 assert.match(dashboard, /Through scope commitment/);
+assert.match(dashboard, /onclick="planExport\(\)"/);
+assert.match(dashboard, /id="plan-import-file"/);
+assert.match(dashboard, /function planImportText/);
+
+const stored = {
+  pins: { 'N2027.R1': { 'GL-1': '2026-12-01', 'GL-2': '2026-12-02' }, 'N2026.R2': { 'NFS-9': '2026-11-01' } },
+  order: { 'N2027.R1': { 'Ada Lowe': ['GL-1', 'GL-2'], 'Bea Kim': ['GL-8'] } },
+};
+const merged = plan.mergePlanTransfer(stored, {
+  kind: 'jira-dashboard.release-plan',
+  release: 'N2027.R1',
+  pins: { 'GL-2': '2026-12-09', 'GL-3': null, 'nope': '2026-12-01', 'GL-4': '2026-13-40' },
+  order: { 'Ada Lowe': ['GL-4', 'GL-1'], 'Bea Kim': [] },
+  view: { zoom: 'week', cols: { qa: true }, phases: ['QA', 'Closed', ''] },
+}, 'N2027.R1');
+assert.strictEqual(merged.ok, true);
+assert.strictEqual(merged.pins['N2027.R1']['GL-1'], '2026-12-01');
+assert.strictEqual(merged.pins['N2027.R1']['GL-2'], '2026-12-09');
+assert.strictEqual(merged.pins['N2027.R1']['GL-3'], undefined);
+assert.strictEqual(merged.pins['N2026.R2']['NFS-9'], '2026-11-01');
+assert.deepStrictEqual(merged.order['N2027.R1']['Ada Lowe'], ['GL-4', 'GL-1']);
+assert.strictEqual(merged.order['N2027.R1']['Bea Kim'], undefined);
+assert.strictEqual(stored.pins['N2027.R1']['GL-2'], '2026-12-02');
+assert.strictEqual(merged.viewPatch.zoom, 'week');
+assert.deepStrictEqual(merged.viewPatch.cols, { qa: true });
+assert.deepStrictEqual(merged.viewPatch.phases, ['QA', 'Closed']);
+assert.strictEqual(merged.stats.skipped, 2);
+const untouched = plan.mergePlanTransfer(stored, { release: 'N2027.R1', pins: {}, order: {} }, 'N2027.R1');
+assert.strictEqual(untouched.ok, true);
+assert.strictEqual(untouched.stats.pins, 0);
+assert.strictEqual(untouched.stats.clearedPins, 0);
+assert.strictEqual(untouched.pins['N2027.R1']['GL-1'], '2026-12-01');
+assert.strictEqual(untouched.pins['N2027.R1']['GL-2'], '2026-12-02');
+const otherRelease = plan.mergePlanTransfer(stored, {
+  releases: { 'N2026.R2': { pins: { 'NFS-1': '2026-11-02' } } },
+}, 'N2027.R1');
+assert.strictEqual(otherRelease.pins['N2026.R2']['NFS-9'], '2026-11-01');
+assert.strictEqual(otherRelease.pins['N2026.R2']['NFS-1'], '2026-11-02');
+assert.strictEqual(otherRelease.pins['N2027.R1']['GL-1'], '2026-12-01');
+assert.deepStrictEqual(otherRelease.viewPatch, {});
+const rejected = plan.mergePlanTransfer(stored, { kind: 'other' }, 'N2027.R1');
+assert.strictEqual(rejected.ok, false);
+const fallback = plan.mergePlanTransfer(stored, { pins: { 'GL-7': '2026-12-03' } }, 'N2027.R1');
+assert.strictEqual(fallback.pins['N2027.R1']['GL-7'], '2026-12-03');
+assert.strictEqual(fallback.pins['N2027.R1']['GL-1'], '2026-12-01');
+
+const projectRows = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  rows: 'project',
+  tickets: [
+    ticket({ key: 'NFS-1', projectKey: 'NFS', projectName: 'NetSuite', projectColor: '#3D6E8A', developer: 'Ada Lowe', estimate: 1 }),
+    ticket({ key: 'GL-3', projectKey: 'GL', projectName: 'General Ledger', projectColor: '#185FA5', developer: 'Ben Cho', estimate: 1 }),
+    ticket({ key: 'GL-1', projectKey: 'GL', projectName: 'General Ledger', projectColor: '#185FA5', developer: 'Ada Lowe', estimate: 2 }),
+  ],
+});
+assert.strictEqual(projectRows.rows, 'project');
+assert.strictEqual(projectRows.shown, 3);
+assert.deepStrictEqual(projectRows.groups.map(group => group.projectKey), ['GL', 'NFS']);
+assert.deepStrictEqual(projectRows.groups[0].tickets.map(item => item.key), ['GL-1', 'GL-3']);
+assert.strictEqual(projectRows.groups[0].name, 'General Ledger');
+assert.strictEqual(projectRows.groups[0].ticketCount, 2);
+assert.strictEqual(projectRows.groups[0].load, 3);
+assert.deepStrictEqual(projectRows.people.map(group => group.name), ['Ada Lowe', 'Ben Cho']);
+
+const projectOrder = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  rows: 'project',
+  order: { 'Ada Lowe': ['GL-3', 'GL-1'] },
+  tickets: [
+    ticket({ key: 'GL-1', projectKey: 'GL', developer: 'Ada Lowe', estimate: 1 }),
+    ticket({ key: 'GL-3', projectKey: 'GL', developer: 'Ada Lowe', estimate: 1 }),
+    ticket({ key: 'GL-9', projectKey: 'GL', developer: '', estimate: 1 }),
+  ],
+});
+assert.deepStrictEqual(projectOrder.groups[0].tickets.map(item => item.key), ['GL-3', 'GL-1', 'GL-9']);
+
+const noProject = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  rows: 'project',
+  tickets: [
+    ticket({ key: 'loose', projectKey: '', developer: 'Ada Lowe', estimate: 1 }),
+    ticket({ key: 'GL-1', projectKey: 'GL', projectName: 'General Ledger', developer: 'Ada Lowe', estimate: 1 }),
+  ],
+});
+assert.deepStrictEqual(noProject.groups.map(group => group.projectKey), ['GL', '']);
+assert.strictEqual(noProject.groups[1].name, 'No project');
+
+const projectBoard = plan.renderReleasePlanBoard(projectRows, { collapsed: ['GL'], columns: { est: true } });
+const glHeader = projectBoard.slice(projectBoard.indexOf('data-project="GL"'), projectBoard.indexOf('data-project="NFS"'));
+assert.match(glHeader, /aria-expanded="false"/);
+assert.match(glHeader, /General Ledger/);
+assert.match(glHeader, /plan-project-count" title="2 tickets"/);
+assert.doesNotMatch(glHeader, /data-key="GL-1"/);
+assert.doesNotMatch(glHeader, /plan-off/);
+assert.doesNotMatch(glHeader, /\d+\/\d+d/);
+assert.match(projectBoard, /data-project="NFS" aria-expanded="true"/);
+assert.match(projectBoard, /data-key="NFS-1"/);
+assert.strictEqual(projectRows.shown, 3);
+const noneBoard = plan.renderReleasePlanBoard(noProject, { collapsed: [''] });
+assert.match(noneBoard, /data-project="" aria-expanded="false"/);
+assert.match(noneBoard, /No project/);
+assert.doesNotMatch(noneBoard, /data-key="loose"/);
+assert.match(noneBoard, /data-key="GL-1"/);
+assert.doesNotMatch(grid, /plan-group-toggle/);
+assert.match(dashboard, /id="plan-rows-project"/);
+assert.match(dashboard, /planSet\('rows','project'\)/);
+assert.match(dashboard, /function planToggleProjectGroup/);
+assert.match(dashboard, /function planGroupToggleClick/);
+assert.match(dashboard, /jira-dashboard.release-plan-collapsed/);
+assert.match(dashboard, /rows: \['person', 'ticket', 'project'\]/);
+assert.match(dashboard, /rows === 'project'/);
+assert.match(planSrc, /kind: 'project'/);
+
+const openProject = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  rows: 'project',
+  order: { 'Ada Lowe': ['NFS-1', 'GL-1'] },
+  tickets: [
+    ticket({ key: 'NFS-1', projectKey: 'NFS', projectName: 'NetSuite', estimate: 20, developer: 'Ada Lowe' }),
+    ticket({ key: 'GL-1', projectKey: 'GL', projectName: 'General Ledger', estimate: 4, developer: 'Ada Lowe' }),
+  ],
+});
+const glGroup = openProject.groups.find(group => group.projectKey === 'GL');
+assert.strictEqual(glGroup.load, 4);
+assert.strictEqual(glGroup.unscheduledDays, 4);
+const openBoard = plan.renderReleasePlanBoard(openProject, { columns: { est: true } });
+const glMarkup = openBoard.slice(openBoard.indexOf('data-project="GL"'), openBoard.indexOf('data-project="NFS"'));
+assert.match(glMarkup, /to distribute/);
+assert.match(glMarkup, /aria-expanded="true"/);
+assert.doesNotMatch(glMarkup, /\d+\/\d+d/);
+
+const vm = require('vm');
+const collapseSrc = dashboard.slice(dashboard.indexOf('function planCollapseMap'), dashboard.indexOf('function planTransferMessage'));
+const clickSrc = dashboard.slice(dashboard.indexOf('function planGroupToggleClick'), dashboard.indexOf('function planEditClick'));
+assert.match(collapseSrc, /function planToggleProjectGroup/);
+assert.match(clickSrc, /plan-group-toggle/);
+const storage = {};
+const calls = [];
+const focused = [];
+const sandbox = {
+  localStorage: {
+    getItem(key) { return Object.prototype.hasOwnProperty.call(storage, key) ? storage[key] : null; },
+    setItem(key, value) { storage[key] = String(value); },
+  },
+  document: {
+    querySelector(selector) {
+      return { focus() { focused.push(selector); } };
+    },
+  },
+  window: { CSS: { escape: value => value } },
+  planOverrideBucket: () => 'N2027.R1',
+  renderReleasePlan(opts) { calls.push(opts); },
+};
+vm.createContext(sandbox);
+vm.runInContext('const PLAN_COLLAPSE_KEY = "jira-dashboard.release-plan-collapsed";\n' + collapseSrc + '\n' + clickSrc + '\nthis.api = { planToggleProjectGroup, planCollapsed, planGroupToggleClick };', sandbox);
+sandbox.api.planToggleProjectGroup('GL');
+assert.deepStrictEqual(JSON.parse(storage['jira-dashboard.release-plan-collapsed']), { 'N2027.R1': ['GL'] });
+assert.strictEqual(JSON.stringify(calls), JSON.stringify([{ keepScroll: true }]));
+assert.deepStrictEqual(focused, ['#plan-board .plan-group-toggle[data-project="GL"]']);
+sandbox.api.planToggleProjectGroup('');
+assert.deepStrictEqual(JSON.parse(storage['jira-dashboard.release-plan-collapsed'])['N2027.R1'], ['GL', '']);
+sandbox.api.planGroupToggleClick({
+  target: { closest: (selector) => (selector === '.plan-group-toggle' ? { getAttribute: () => 'GL' } : null) },
+  preventDefault() { this.prevented = true; },
+});
+assert.deepStrictEqual(JSON.parse(storage['jira-dashboard.release-plan-collapsed'])['N2027.R1'], ['']);
+assert.strictEqual(calls.length, 3);
+sandbox.api.planToggleProjectGroup('');
+assert.deepStrictEqual(JSON.parse(storage['jira-dashboard.release-plan-collapsed']), {});
 
 console.log('release-plan: ok');
