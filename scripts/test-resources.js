@@ -183,6 +183,19 @@ assert.match(holidaysHtml, /Statutory holidays/);
 assert.match(holidaysHtml, /Civic day/);
 assert.match(holidaysHtml, /Canada · Quebec, Ontario/);
 assert.match(holidaysHtml, /resourceOpenEditor\('holiday','new'\)/);
+assert.match(holidaysHtml, /<th class="res-days">Days<\/th>/);
+assert.match(holidaysHtml, /1 day, including the start and end dates/);
+const rangedHolidays = resources.renderPage(resources.normalizeResources({
+  teams: [],
+  holidays: [
+    { id: 'hx', name: 'Nakisa Holidays', start: '2026-12-28', end: '2026-12-31', country: 'Canada', provinces: ['ON'] },
+    { id: 'hy', name: 'Untitled', start: '', end: '', country: 'Canada', provinces: [] },
+  ],
+  timeOff: [],
+}), { section: 'holidays' });
+assert.match(rangedHolidays, /2026-12-28 – 2026-12-31/);
+assert.match(rangedHolidays, /4 days, including the start and end dates/);
+assert.match(rangedHolidays, /<td class="res-days"><span title="4 days, including the start and end dates">4<\/span><\/td>/);
 assert.doesNotMatch(holidaysHtml, /Add team/);
 assert.doesNotMatch(holidaysHtml, /role="dialog"/);
 

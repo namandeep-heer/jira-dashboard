@@ -256,6 +256,228 @@
         "SK",
         "YT"
       ]
+    },
+    {
+      "id": "h_dsx8lf88",
+      "name": "Family Day",
+      "country": "Canada",
+      "start": "2027-02-15",
+      "end": "2027-02-15",
+      "provinces": [
+        "AB",
+        "BC",
+        "NB",
+        "ON",
+        "SK"
+      ]
+    },
+    {
+      "id": "h_ylyexd7q",
+      "name": "Good Friday",
+      "country": "Canada",
+      "start": "2027-03-26",
+      "end": "2027-03-26",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_emmcn2f7",
+      "name": "Easter Monday",
+      "country": "Canada",
+      "start": "2027-03-29",
+      "end": "2027-03-29",
+      "provinces": [
+        "QC"
+      ]
+    },
+    {
+      "id": "h_4enhjfsm",
+      "name": "Victoria Day",
+      "country": "Canada",
+      "start": "2027-05-24",
+      "end": "2027-05-24",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NT",
+        "NU",
+        "ON",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_wsorauho",
+      "name": "Quebec Day",
+      "country": "Canada",
+      "start": "2027-06-24",
+      "end": "2027-06-24",
+      "provinces": [
+        "QC"
+      ]
+    },
+    {
+      "id": "h_bfxckrn3",
+      "name": "Canada Day",
+      "country": "Canada",
+      "start": "2027-07-01",
+      "end": "2027-07-01",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_97ty38oz",
+      "name": "Civic Holiday",
+      "country": "Canada",
+      "start": "2027-08-02",
+      "end": "2027-08-02",
+      "provinces": [
+        "AB",
+        "BC",
+        "NB",
+        "NU",
+        "ON",
+        "SK"
+      ]
+    },
+    {
+      "id": "h_66ldswhe",
+      "name": "Labour Day",
+      "country": "Canada",
+      "start": "2027-09-06",
+      "end": "2027-09-06",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_m165y8b4",
+      "name": "Truth & Reconcilliation",
+      "country": "Canada",
+      "start": "2027-09-30",
+      "end": "2027-09-30",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_ka8zlee0",
+      "name": "Thanksgiving",
+      "country": "Canada",
+      "start": "2027-10-11",
+      "end": "2027-10-11",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NT",
+        "NU",
+        "ON",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_79q00m6p",
+      "name": "Remembrance Day",
+      "country": "Canada",
+      "start": "2027-11-11",
+      "end": "2027-11-11",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NT",
+        "NU",
+        "PE",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_sht11yx7",
+      "name": "Christmas Day",
+      "country": "Canada",
+      "start": "2027-12-25",
+      "end": "2027-12-25",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_ucj7pbso",
+      "name": "Boxing Day",
+      "country": "Canada",
+      "start": "2027-12-26",
+      "end": "2027-12-26",
+      "provinces": [
+        "ON"
+      ]
     }
   ],
   "timeOff": []
