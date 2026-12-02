@@ -2,31 +2,245 @@
   "teams": [
     {
       "id": "tm_nvps8awq",
-      "name": "GL Team",
+      "name": "GL & SPB Team",
       "devManager": "Kaveh Vakili",
       "prodManager": "Bhavin Topiwala",
       "developers": [
         {
-          "name": "Mohamad Naji",
-          "country": "Canada",
-          "province": "QC"
+          "name": "Mohamad Naji"
         },
         {
-          "name": "Aria Adibi",
-          "country": "Canada",
-          "province": "ON"
+          "name": "Aria Adibi"
+        }
+      ],
+      "qas": []
+    },
+    {
+      "id": "tm_8d73752k",
+      "name": "FOS Team",
+      "devManager": "Asad Khalid",
+      "prodManager": "Bhavin Topiwala",
+      "developers": [
+        {
+          "name": "Khoi Pham"
+        },
+        {
+          "name": "Muhammad Shahzil"
+        }
+      ],
+      "qas": []
+    },
+    {
+      "id": "tm_had7s7gp",
+      "name": "AP Team",
+      "devManager": "Minh Vu",
+      "prodManager": "Muhammad Zubair",
+      "developers": [
+        {
+          "name": "Xianang Zeng"
+        },
+        {
+          "name": "Arshdeep Singh"
+        }
+      ],
+      "qas": []
+    },
+    {
+      "id": "tm_hsfptcda",
+      "name": "NLA Team",
+      "devManager": "Habib Faid",
+      "prodManager": "Ryan Donaldson",
+      "developers": [
+        {
+          "name": "Christopher Dagenais"
+        },
+        {
+          "name": "Armaan Gill"
+        },
+        {
+          "name": "Bahador Najivandzadeh"
+        },
+        {
+          "name": "Ming Ma"
+        },
+        {
+          "name": "Navjyot Minhas"
+        },
+        {
+          "name": "Vahid Foroughi"
+        }
+      ],
+      "qas": []
+    },
+    {
+      "id": "tm_3b2xfpd1",
+      "name": "AA Team",
+      "devManager": "Kaveh Vakili",
+      "prodManager": "Bhavin Topiwala",
+      "developers": [
+        {
+          "name": "Saad Zellag"
+        },
+        {
+          "name": "Damien Leu"
         }
       ],
       "qas": []
     }
   ],
+  "people": [
+    {
+      "name": "Aria Adibi",
+      "country": "Canada",
+      "province": "ON"
+    },
+    {
+      "name": "Armaan Gill",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Arshdeep Singh",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Asad Khalid",
+      "country": "Canada",
+      "province": "ON"
+    },
+    {
+      "name": "Bahador Najivandzadeh",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Christopher Dagenais",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Damien Leu",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Habib Faid",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Kaveh Vakili",
+      "country": "Canada",
+      "province": "ON"
+    },
+    {
+      "name": "Khoi Pham",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Ming Ma",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Minh Vu",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Mohamad Naji",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Muhammad Shahzil",
+      "country": "Pakistan",
+      "province": ""
+    },
+    {
+      "name": "Navjyot Minhas",
+      "country": "Canada",
+      "province": "ON"
+    },
+    {
+      "name": "Saad Zellag",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Vahid Foroughi",
+      "country": "Canada",
+      "province": "QC"
+    },
+    {
+      "name": "Xianang Zeng",
+      "country": "Canada",
+      "province": "QC"
+    }
+  ],
   "holidays": [
     {
       "id": "h_ievrfj23",
-      "name": "fasfasf",
+      "name": "Christmas Day",
       "country": "Canada",
-      "start": "2026-12-04",
-      "end": "2026-12-07",
+      "start": "2026-12-25",
+      "end": "2026-12-25",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_ezqzomvf",
+      "name": "Boxing Day",
+      "country": "Canada",
+      "start": "2026-12-26",
+      "end": "2026-12-26",
+      "provinces": [
+        "ON"
+      ]
+    },
+    {
+      "id": "h_hmn9yhnl",
+      "name": "Nakisa Holidays",
+      "country": "Canada",
+      "start": "2026-12-28",
+      "end": "2026-12-31",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    },
+    {
+      "id": "h_hh4u9gwi",
+      "name": "New Year's Day",
+      "country": "Canada",
+      "start": "2027-01-01",
+      "end": "2027-01-01",
       "provinces": [
         "AB",
         "BC",
@@ -44,14 +258,5 @@
       ]
     }
   ],
-  "timeOff": [
-    {
-      "id": "off_9lqi2n5o",
-      "person": "Aria Adibi",
-      "type": "vacation",
-      "start": "2026-12-03",
-      "end": "2026-12-24",
-      "note": ""
-    }
-  ]
+  "timeOff": []
 }

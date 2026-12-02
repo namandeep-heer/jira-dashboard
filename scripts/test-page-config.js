@@ -181,10 +181,22 @@ fs.writeFileSync(resourceFile, JSON.stringify({
   timeOff: [{ id: 'o1', person: 'Ada', type: 'personal', start: '2026-07-02', end: '2026-07-02' }],
 }, null, 2) + '\n');
 const loadedResources = resourcePages.mergeIntoState({});
-assert.strictEqual(loadedResources.resources.teams[0].developers[0].province, 'ON');
+assert.strictEqual(loadedResources.resources.people.find(person => person.name === 'Ada').province, 'ON');
+assert.strictEqual(loadedResources.resources.teams[0].developers[0].country, undefined);
 assert.strictEqual(loadedResources.resources.holidays[0].provinces.length, 2);
 assert.ok(!resourcePages.writeFromState({ page: 'setup' }).includes('resources.json'));
 assert.strictEqual(JSON.parse(fs.readFileSync(resourceFile, 'utf8')).teams[0].name, 'Core');
+assert.ok(resourcePages.writeFromState({
+  resources: {
+    teams: [{ id: 'tm_a', name: 'Core', devManager: 'Kaveh Vakili', developers: [{ name: 'Ada' }] }],
+    people: [{ name: 'Kaveh Vakili', country: 'Canada', province: 'QC' }, { name: 'Ada', country: 'Canada', province: 'ON' }],
+    holidays: [],
+    timeOff: [],
+  },
+}).includes('resources.json'));
+const savedManager = resourcePages.mergeIntoState({});
+assert.strictEqual(savedManager.resources.people.find(person => person.name === 'Kaveh Vakili').province, 'QC');
+assert.strictEqual(savedManager.resources.teams[0].devManagerCountry, undefined);
 assert.ok(resourcePages.writeFromState({ resources: { teams: [], holidays: [], timeOff: [] } }).includes('resources.json'));
 assert.deepStrictEqual(JSON.parse(fs.readFileSync(resourceFile, 'utf8')).teams, []);
 

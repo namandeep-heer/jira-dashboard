@@ -85,9 +85,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 #menu-groups { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; }
 #menu-config { flex: 0 0 auto; margin-top: auto; border-top: 0.5px solid var(--border); background: var(--bg2); }
 #menu-config .nav-group { margin-top: 0; }
-#menu-config > .nav-group > .nav-group-body { max-height: min(420px, 46vh); overflow-y: auto; }
-#nav-group-config .nav-group-toggle { width: calc(100% - 8px); margin: 2px 4px; padding-left: 16px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
-#nav-group-config .nav-group .nav-item { padding-left: 34px; }
+#menu-config > .nav-group + .nav-group { border-top: 0.5px solid var(--border); }
+#menu-config > .nav-group[data-group="config"] > .nav-group-body { max-height: min(420px, 46vh); overflow-y: auto; }
 #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
 #topbar { height: var(--header-h); background: var(--bg); border-bottom: 0.5px solid var(--border); display: flex; align-items: center; padding: 0 20px; gap: 10px; flex-shrink: 0; }
 #topbar h1 { font-size: 15px; font-weight: 600; flex: 1; min-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1799,9 +1798,13 @@ body.plan-fs #main { width: 100%; }
 .plan-cap.is-open { background: var(--bg3); color: var(--text2); }
 .plan-init { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: .02em; color: #1a1a18; }
 .plan-bar { position: absolute; top: 27%; height: 46%; z-index: 2; border-radius: 5px; cursor: grab; touch-action: none; transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+.plan-bar.is-cont-start { border-radius: 5px 0 0 5px; }
+.plan-bar.is-cont-end { border-radius: 0 5px 5px 0; }
+.plan-bar.is-cont-mid { border-radius: 0; }
+.plan-bar-bridge { position: absolute; top: 27%; height: 46%; z-index: 4; pointer-events: none; background: repeating-linear-gradient(90deg, var(--bridge) 0 6px, transparent 6px 10px); }
 .plan-bar:hover { transform: scaleY(1.12); }
 .plan-bar:active, .plan-bar.is-dragging { cursor: grabbing; }
-.plan-bar.is-dragging { transition: none; }
+.plan-bar.is-dragging, .plan-bar-bridge.is-dragging { transition: none; }
 .plan-bar.is-pin { box-shadow: inset 3px 0 0 rgba(0,0,0,.35); }
 .plan-bar[data-lane="finishing"] { opacity: .75; }
 .plan-bar:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -1823,12 +1826,21 @@ body.plan-fs #main { width: 100%; }
 .res-people span { font-size: 12px; color: var(--text3); font-weight: 400; }
 .res-grid tr.res-click { cursor: pointer; }
 .res-grid tr.res-click:hover td { background: var(--bg2); }
-.res-teams { table-layout: fixed; }
-.res-teams th:nth-child(1) { width: 14%; }
-.res-teams th:nth-child(2), .res-teams th:nth-child(3) { width: 15%; }
-.res-teams th:nth-child(5) { width: 16%; }
-.res-teams th:nth-child(6) { width: 76px; }
-.res-teams td { white-space: normal; }
+.res-teams { table-layout: auto; }
+.res-teams th:nth-child(1),
+.res-teams td.res-team-name,
+.res-teams th:nth-child(2),
+.res-teams td:nth-child(2),
+.res-teams th:nth-child(3),
+.res-teams td:nth-child(3),
+.res-teams th:nth-child(5),
+.res-teams td:nth-child(5),
+.res-teams th:nth-child(6),
+.res-teams td.res-act { width: 1%; white-space: nowrap; }
+.res-teams td { white-space: normal; vertical-align: top; }
+.res-teams td.res-devs { width: auto; }
+.res-teams td.res-devs .res-people { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 8px 28px; }
+.res-teams td.res-act { vertical-align: middle; }
 .res-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
 .res-year { display: flex; align-items: center; gap: 6px; }
 .res-year strong { min-width: 148px; text-align: center; font-size: 13px; }
@@ -1874,7 +1886,7 @@ body.plan-fs #main { width: 100%; }
 .res-grid.res-cal th small { margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--text2); }
 .res-grid.res-cal th:first-child, .res-grid.res-cal td.res-who { position: sticky; left: 0; z-index: 1; min-width: 180px; text-align: left; background: var(--bg); }
 .res-grid.res-cal thead th:first-child { z-index: 2; background: var(--bg2); }
-.res-grid td.res-team-name { vertical-align: top; font-weight: 600; width: 168px; }
+.res-grid td.res-team-name { vertical-align: top; font-weight: 600; }
 .res-team-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; font-weight: 500; }
 .res-role { color: var(--text2); white-space: nowrap; }
 .res-act { width: 72px; text-align: right; }
@@ -1883,6 +1895,7 @@ body.plan-fs #main { width: 100%; }
 .res-pop-card.is-wide { width: min(680px, 100%); }
 .res-pop-card.is-time { overflow: visible; }
 .res-pop-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.res-lead-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
 .res-pop-people { border-top: 0.5px solid var(--border); margin: 4px 0 0; padding-top: 12px; }
 .res-pop-people-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .res-pop-people h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); }
@@ -2005,26 +2018,6 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
             <span class="nav-label">Milestones</span>
           </button>
-          <div class="nav-group is-collapsed" data-group="resource-planning">
-            <button type="button" class="nav-group-toggle" data-group="resource-planning" aria-expanded="false" aria-controls="nav-group-resource-planning">
-              <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-              <span class="nav-label">Resource planning</span>
-            </button>
-            <div class="nav-group-body" id="nav-group-resource-planning">
-              <button type="button" class="nav-item" id="nav-resource-teams" data-page="resource-teams" title="Team Management">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span class="nav-label">Team Management</span>
-              </button>
-              <button type="button" class="nav-item" id="nav-resource-holidays" data-page="resource-holidays" title="Holiday Management">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span class="nav-label">Holiday Management</span>
-              </button>
-              <button type="button" class="nav-item" id="nav-resource-time" data-page="resource-time" title="Time Management">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
-                <span class="nav-label">Time Management</span>
-              </button>
-            </div>
-          </div>
           <button type="button" class="nav-item" id="nav-users-config" data-page="users-config" title="Users">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span class="nav-label">Users</span>
@@ -2036,6 +2029,26 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
           <button type="button" class="nav-item" id="nav-setup" data-page="setup" title="Jira Setup">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
             <span class="nav-label">Jira Setup</span>
+          </button>
+        </div>
+      </div>
+      <div class="nav-group is-collapsed" data-group="resource-planning">
+        <button type="button" class="nav-group-toggle" data-group="resource-planning" aria-expanded="false" aria-controls="nav-group-resource-planning">
+          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          <span class="nav-label">Resource planning</span>
+        </button>
+        <div class="nav-group-body" id="nav-group-resource-planning">
+          <button type="button" class="nav-item" id="nav-resource-teams" data-page="resource-teams" title="Team Management">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="nav-label">Team Management</span>
+          </button>
+          <button type="button" class="nav-item" id="nav-resource-holidays" data-page="resource-holidays" title="Holiday Management">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span class="nav-label">Holiday Management</span>
+          </button>
+          <button type="button" class="nav-item" id="nav-resource-time" data-page="resource-time" title="Time Management">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+            <span class="nav-label">Time Management</span>
           </button>
         </div>
       </div>
@@ -19323,10 +19336,13 @@ function renderResourcesConfig() {
 function resourceCommit(next, rerender) {
   if (!window.Resources) return;
   S.resources = Resources.normalizeResources(next);
-  persist();
   if (rerender) renderResourcesConfig();
   const msg = document.getElementById('res-save-msg');
-  if (msg) msg.textContent = 'Saved to config/resources.json';
+  if (msg) msg.textContent = 'Saving…';
+  persistNow().then(saved => {
+    const el = document.getElementById('res-save-msg');
+    if (el) el.textContent = saved ? 'Saved to config/resources.json' : 'Failed to save.';
+  });
 }
 
 function resourceSetTab(tab) {
@@ -19351,18 +19367,45 @@ function resourceCloseEditor() {
 
 function resourceTeamRows() {
   const developers = [...document.querySelectorAll('.res-dev-row')].map(row => {
+    const nameEl = row.querySelector('.res-dev-name');
+    const countryEl = row.querySelector('.res-dev-country');
     const province = row.querySelector('.res-dev-province');
     return {
-      origin: row.getAttribute('data-origin') || '',
-      name: (row.querySelector('.res-dev-name') || {}).value || '',
-      country: (row.querySelector('.res-dev-country') || {}).value || '',
+      origin: nameEl ? nameEl.getAttribute('data-origin') || '' : '',
+      name: nameEl ? nameEl.value : '',
+      country: countryEl ? countryEl.value : '',
       province: province ? province.value : '',
+      shownCountry: countryEl ? countryEl.getAttribute('data-country') || '' : '',
+      shownProvince: countryEl ? countryEl.getAttribute('data-province') || '' : '',
     };
   });
   const qas = [...document.querySelectorAll('.res-qa-row')].map(row => ({
     name: (row.querySelector('.res-qa-name') || {}).value || '',
   }));
-  return { developers, qas };
+  const nameEl = document.getElementById('res-edit-dev');
+  const countryEl = document.getElementById('res-edit-dev-country');
+  const provinceEl = document.getElementById('res-edit-dev-province');
+  const manager = {
+    name: nameEl ? nameEl.value : '',
+    origin: nameEl ? nameEl.getAttribute('data-origin') || '' : '',
+    country: countryEl ? countryEl.value : '',
+    province: provinceEl ? provinceEl.value : '',
+    shownCountry: countryEl ? countryEl.getAttribute('data-country') || '' : '',
+    shownProvince: countryEl ? countryEl.getAttribute('data-province') || '' : '',
+  };
+  return { developers, qas, manager };
+}
+
+function resourceApplyLocations(draft, people) {
+  (draft.developers || []).forEach(dev => {
+    const person = Resources.personByName(people, dev.name);
+    dev.country = person ? person.country : '';
+    dev.province = person ? person.province : '';
+  });
+  const manager = Resources.personByName(people, draft.devManager);
+  draft.devManagerCountry = manager ? manager.country : '';
+  draft.devManagerProvince = manager ? manager.province : '';
+  draft.people = people;
 }
 
 function resourceTeamRefresh(change) {
@@ -19372,7 +19415,13 @@ function resourceTeamRefresh(change) {
   const rows = resourceTeamRows();
   draft.developers = rows.developers;
   draft.qas = rows.qas;
+  draft.devManager = rows.manager.name;
   if (typeof change === 'function') change(draft);
+  const base = editor.draft && Array.isArray(editor.draft.people)
+    ? Object.assign({}, S.resources, { people: editor.draft.people })
+    : S.resources;
+  const synced = Resources.syncPersonLocations(base, (draft.developers || []).concat([rows.manager]));
+  resourceApplyLocations(draft, synced.people);
   editor.draft = draft;
   renderResourcesConfig();
 }
@@ -19402,6 +19451,8 @@ function resourceEditorDraft() {
     name: value('res-edit-name'),
     person: value('res-edit-person'),
     devManager: value('res-edit-dev'),
+    devManagerCountry: value('res-edit-dev-country'),
+    devManagerProvince: value('res-edit-dev-province'),
     prodManager: value('res-edit-prod'),
     country: value('res-edit-country'),
     province: value('res-edit-province'),
@@ -19454,19 +19505,17 @@ function resourceSaveEditor() {
     const prevProd = team.prodManager;
     const rows = resourceTeamRows();
     team.name = draft.name;
-    team.devManager = draft.devManager;
+    team.devManager = rows.manager.name;
     team.prodManager = draft.prodManager;
-    team.developers = rows.developers.filter(dev => String(dev.name || '').trim()).map(dev => ({
-      name: dev.name,
-      country: dev.country,
-      province: Resources.isCanada(dev.country) ? dev.province : '',
-    }));
+    team.developers = rows.developers.filter(dev => String(dev.name || '').trim()).map(dev => ({ name: dev.name }));
     team.qas = rows.qas.map(qa => String(qa.name || '').trim()).filter(Boolean);
-    if (draft.devManager) data = Resources.retargetOrphan(data, prevDev, draft.devManager);
+    if (rows.manager.name) data = Resources.retargetOrphan(data, prevDev, rows.manager.name);
     if (draft.prodManager) data = Resources.retargetOrphan(data, prevProd, draft.prodManager);
     rows.developers.forEach(dev => {
       if (dev.origin && dev.name && dev.origin !== dev.name) data = Resources.retargetOrphan(data, dev.origin, dev.name);
     });
+    if (editor.draft && Array.isArray(editor.draft.people)) data.people = editor.draft.people;
+    data = Resources.syncPersonLocations(data, rows.developers.concat([rows.manager]));
   } else if (editor.kind === 'member') {
     const team = data.teams.find(item => item.id === editor.teamId);
     if (!team) return;
@@ -19485,10 +19534,17 @@ function resourceSaveEditor() {
       const dev = nextTeam && nextTeam.developers[editor.index === 'new' ? nextTeam.developers.length - 1 : editor.index];
       if (!dev) return;
       const prev = dev.name;
+      const current = Resources.personByName(data.people, prev) || { country: '', province: '' };
       dev.name = draft.person;
-      dev.country = draft.country;
-      dev.province = Resources.isCanada(draft.country) ? draft.province : '';
       if (draft.person) data = Resources.retargetOrphan(data, prev, draft.person);
+      data = Resources.syncPersonLocations(data, [{
+        name: draft.person,
+        origin: prev,
+        country: draft.country,
+        province: draft.province,
+        shownCountry: current.country,
+        shownProvince: current.province,
+      }]);
     } else if (editor.role === 'qa') {
       if (editor.index === 'new') data = Resources.addQa(data, editor.teamId);
       const nextTeam = data.teams.find(item => item.id === editor.teamId);
@@ -19655,9 +19711,20 @@ function resourceSetDeveloper(teamId, index, field, value) {
   const dev = team && team.developers[index];
   if (!dev || (field !== 'name' && field !== 'country' && field !== 'province')) return;
   const previous = dev.name;
-  dev[field] = value;
-  if (field === 'country' && !Resources.isCanada(value)) dev.province = '';
-  const next = field === 'name' && value ? Resources.retargetOrphan(data, previous, value) : data;
+  if (field === 'name') {
+    dev.name = value;
+    resourceCommit(value ? Resources.retargetOrphan(data, previous, value) : data, true);
+    return;
+  }
+  const current = Resources.personByName(data.people, dev.name) || { country: '', province: '' };
+  const next = Resources.syncPersonLocations(data, [{
+    name: dev.name,
+    origin: dev.name,
+    country: field === 'country' ? value : current.country,
+    province: field === 'province' ? value : current.province,
+    shownCountry: current.country,
+    shownProvince: current.province,
+  }]);
   resourceCommit(next, true);
 }
 
@@ -19891,6 +19958,11 @@ function planEditClick(event) {
   }, button.dataset.key, button.dataset.planEdit);
 }
 
+function planBars(key) {
+  const safe = window.CSS && CSS.escape ? CSS.escape(key) : String(key || '').replace(/"/g, '');
+  return [...document.querySelectorAll('.plan-bar[data-key="' + safe + '"], .plan-bar-bridge[data-key="' + safe + '"]')];
+}
+
 function planPointerDown(event) {
   if (event.target.closest && event.target.closest('.plan-row-grip')) {
     planGripPointerDown(event);
@@ -19905,22 +19977,28 @@ function planPointerDown(event) {
   const key = bar.dataset.key;
   const x0 = event.clientX;
   let delta = 0;
-  bar.classList.add('is-dragging');
+  planBars(key).forEach(el => el.classList.add('is-dragging'));
   try { bar.setPointerCapture(event.pointerId); } catch (e) { /* ignore */ }
   function move(ev) {
     delta = Math.round((ev.clientX - x0) / px);
-    bar.style.transform = 'translateX(' + (delta * px) + 'px)';
+    planBars(key).forEach(el => { el.style.transform = 'translateX(' + (delta * px) + 'px)'; });
   }
   function up() {
     bar.removeEventListener('pointermove', move);
     bar.removeEventListener('pointerup', up);
     bar.removeEventListener('pointercancel', up);
-    bar.classList.remove('is-dragging');
+    planBars(key).forEach(el => el.classList.remove('is-dragging'));
     if (!delta) {
-      bar.style.transform = '';
+      planBars(key).forEach(el => { el.style.transform = ''; });
       return;
     }
-    planSaveOverride(key, ReleasePlan.shiftISO(origin, delta, planBlocked(bar.closest('.plan-line')?.dataset.dev)));
+    const canvas = document.querySelector('#plan-board .plan-canvas');
+    const days = canvas && canvas.dataset.days ? canvas.dataset.days.split(',') : [];
+    const blocked = planBlocked(bar.closest('.plan-line')?.dataset.dev);
+    const nextStart = days.length
+      ? ReleasePlan.shiftVisibleDay(days, origin, delta, blocked)
+      : ReleasePlan.moveWorkingDays(origin, delta, blocked);
+    planSaveOverride(key, nextStart);
     renderReleasePlan({ keepScroll: true });
     const next = document.querySelector('.plan-bar[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
     if (next) next.focus();
@@ -24773,7 +24851,7 @@ function readMenuOpenMap() {
 
 function isMenuGroupOpen(id) {
   const map = readMenuOpenMap();
-  if (id === 'config' && !Object.prototype.hasOwnProperty.call(map, 'config')) return false;
+  if ((id === 'config' || id === 'resource-planning') && !Object.prototype.hasOwnProperty.call(map, id)) return false;
   return map[id] !== false;
 }
 
@@ -24798,6 +24876,7 @@ function menuGroupsNow() {
 }
 
 function groupIdForPage(pageId) {
+  if (pageId === 'resource-teams' || pageId === 'resource-holidays' || pageId === 'resource-time') return 'resource-planning';
   if (CONFIG_PAGES.has(pageId)) return 'config';
   if (isWorkspacePageId(pageId)) return 'workspaces';
   const groups = menuGroupsNow();
@@ -24822,14 +24901,6 @@ function revealMenuGroup(pageId) {
   el.classList.remove('is-collapsed');
   const btn = el.querySelector(':scope > .nav-group-toggle');
   if (btn) btn.setAttribute('aria-expanded', 'true');
-  if (pageId === 'resource-teams' || pageId === 'resource-holidays' || pageId === 'resource-time') {
-    const nested = document.querySelector('.nav-group[data-group="resource-planning"]');
-    if (nested) {
-      nested.classList.remove('is-collapsed');
-      const nestedBtn = nested.querySelector(':scope > .nav-group-toggle');
-      if (nestedBtn) nestedBtn.setAttribute('aria-expanded', 'true');
-    }
-  }
 }
 
 function toggleMenuGroup(id) {
@@ -28672,6 +28743,7 @@ document.addEventListener('keydown', event => {
 async function initApp() {
   bindJiraSearch();
   applyStoredMenuGroup('config');
+  applyStoredMenuGroup('resource-planning');
   checkProxy();
   if (!S.log) S.log = [];
   if (!S.customProjects) S.customProjects = [];

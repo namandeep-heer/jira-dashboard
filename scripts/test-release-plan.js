@@ -52,6 +52,13 @@ assert.strictEqual(plan.shiftISO('2026-10-29', 1), '2026-10-30');
 assert.strictEqual(plan.shiftISO('2026-10-30', 1), '2026-11-02');
 assert.strictEqual(plan.moveWorkingDays('2026-10-29', 1), '2026-10-30');
 assert.strictEqual(plan.moveWorkingDays('2026-10-30', 1), '2026-11-02');
+assert.strictEqual(plan.shiftVisibleDay(['2026-10-29', '2026-10-30', '2026-11-02', '2026-11-03'], '2026-10-30', 1), '2026-11-02');
+assert.strictEqual(plan.shiftVisibleDay(
+  ['2026-10-29', '2026-10-30', '2026-11-02', '2026-11-03'],
+  '2026-10-29',
+  1,
+  { '2026-10-30': { kind: 'holiday', label: 'Holiday' } }
+), '2026-11-02');
 
 const windowed = plan.devWindow({
   fields: { status: { name: 'Dev-Developing' } },
@@ -80,6 +87,10 @@ const built = plan.buildReleasePlan({
   ],
 });
 
+assert.ok(built.days.length);
+assert.ok(built.days.every(day => day.dow !== 'S'));
+assert.ok(!built.days.some(day => day.iso === '2026-10-31' || day.iso === '2026-11-01'));
+assert.ok(built.days.some(day => day.iso === '2026-10-30'));
 assert.strictEqual(built.capacityDays, 7);
 assert.strictEqual(built.horizonEnd, horizon);
 const ada = built.people.find(group => group.name === 'Ada Lowe');
@@ -304,6 +315,26 @@ assert.match(offBoard, /plan-off is-holiday/);
 assert.match(offBoard, /plan-off is-vacation/);
 assert.match(offBoard, /title="Holiday"/);
 assert.match(offBoard, /title="Vacation"/);
+assert.doesNotMatch(offBoard, /is-weekend/);
+assert.doesNotMatch(offBoard, /plan-dow">S</);
+assert.strictEqual((offBoard.match(/class="plan-bar /g) || []).length, 2);
+assert.match(offBoard, /plan-bar-bridge/);
+assert.match(offBoard, /is-cont-start/);
+assert.match(offBoard, /is-cont-end/);
+const weekendBoard = plan.renderReleasePlanBoard(plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  zoom: 'day',
+  milestones: [{ id: 'FF', date: '2026-10-31', label: 'Feature Freeze', color: '#185FA5' }],
+  tickets: [ticket({ key: 'NFS-WK', status: 'Dev-Pending', estimate: 3, developer: 'Ada Lowe' })],
+}), { columns: { est: true } });
+assert.match(weekendBoard, /data-iso="2026-10-30"/);
+assert.match(weekendBoard, /plan-ms[^>]*>FF</);
+assert.doesNotMatch(weekendBoard, /data-iso="2026-10-31"/);
+assert.doesNotMatch(weekendBoard, /data-iso="2026-11-01"/);
+assert.strictEqual((weekendBoard.match(/class="plan-bar[^"]*"[^>]*data-key="NFS-WK"/g) || []).length, 1);
+assert.doesNotMatch(weekendBoard, /plan-bar-bridge/);
+assert.match(dashboard, /plan-bar-bridge/);
 
 const byProject = plan.buildReleasePlan({
   today,

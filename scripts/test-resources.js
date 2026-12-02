@@ -37,8 +37,11 @@ const stored = {
 };
 
 const data = resources.normalizeResources(stored);
-assert.strictEqual(data.teams[0].developers[1].province, 'ON');
-assert.strictEqual(data.teams[0].developers[2].province, '');
+assert.strictEqual(resources.personByName(data.people, 'Ben Cho').province, 'ON');
+assert.strictEqual(resources.personByName(data.people, 'Sam Patel').province, '');
+assert.strictEqual(resources.personByName(data.people, 'Ada Lowe').province, 'QC');
+assert.strictEqual(data.teams[0].developers[1].country, undefined);
+assert.strictEqual(data.people.filter(person => person.name === 'Ada Lowe').length, 1);
 assert.deepStrictEqual(data.holidays[0].provinces, ['QC', 'ON']);
 assert.strictEqual(data.holidays[1].country, 'Canada');
 
@@ -60,6 +63,87 @@ assert.ok(index['ben cho']['2026-12-18'].label.indexOf('Family') !== -1);
 assert.strictEqual(index['sam patel']['2026-03-02'].kind, 'other');
 assert.strictEqual(resources.closuresFor(index, 'Ada Lowe')['2026-12-15'].kind, 'vacation');
 
+const managerOnly = resources.normalizeResources({
+  teams: [{ id: 'tm_lead', name: 'Lead', devManager: 'Nia Cole', devManagerCountry: 'Canada', devManagerProvince: 'Ontario', developers: [] }],
+  holidays: [{ id: 'h9', name: 'Civic day', start: '2026-08-03', country: 'Canada', provinces: ['ON'] }],
+  timeOff: [],
+});
+assert.strictEqual(resources.personLocation(managerOnly, 'Nia Cole').province, 'ON');
+assert.strictEqual(managerOnly.teams[0].devManagerCountry, undefined);
+const leadEdit = resources.renderPage(managerOnly, { section: 'teams', editor: { kind: 'team', id: 'tm_lead' }, people: { developers: ['Nia Cole'] } });
+assert.match(leadEdit, /id="res-edit-dev-country"/);
+assert.match(leadEdit, /id="res-edit-dev-province"[^>]*onchange="resourceTeamRefresh\(\)"/);
+assert.match(leadEdit, /value="ON"/);
+assert.match(leadEdit, /Ontario/);
+assert.strictEqual(resources.closureIndex(managerOnly)['nia cole']['2026-08-03'].kind, 'holiday');
+const indiaLead = resources.normalizeResources({
+  teams: [{ id: 'tm_in', devManager: 'Sam', devManagerCountry: 'India', devManagerProvince: 'ON', developers: [] }],
+});
+assert.strictEqual(resources.personLocation(indiaLead, 'Sam').country, 'India');
+assert.strictEqual(resources.personLocation(indiaLead, 'Sam').province, '');
+const indiaLeadEdit = resources.renderPage(indiaLead, { section: 'teams', editor: { kind: 'team', id: 'tm_in' }, people: { developers: ['Sam'] } });
+assert.match(indiaLeadEdit, /id="res-edit-dev-country"/);
+assert.doesNotMatch(indiaLeadEdit, /id="res-edit-dev-province"/);
+const leadWins = resources.normalizeResources({
+  teams: [{
+    id: 'tm_core',
+    devManager: 'Ada Lowe',
+    devManagerCountry: 'India',
+    developers: [{ name: 'Ada Lowe', country: 'Canada', province: 'QC' }],
+  }],
+  holidays: stored.holidays,
+});
+const leadIndex = resources.closureIndex(leadWins);
+assert.strictEqual(leadIndex['ada lowe']['2026-01-26'].kind, 'holiday');
+assert.ok(!leadIndex['ada lowe']['2026-06-24']);
+
+const shared = resources.normalizeResources({
+  teams: [
+    { id: 'a', name: 'A', devManager: 'Ada Lowe', developers: [{ name: 'Ben Cho', country: 'Canada', province: 'ON' }] },
+    { id: 'b', name: 'B', devManager: 'Ben Cho', developers: [{ name: 'Ada Lowe', country: 'Canada', province: 'QC' }] },
+  ],
+});
+assert.strictEqual(resources.personLocation(shared, 'Ada Lowe').province, 'QC');
+assert.strictEqual(resources.personLocation(shared, 'Ben Cho').province, 'ON');
+assert.strictEqual(shared.people.filter(person => person.name === 'Ben Cho').length, 1);
+const changed = resources.syncPersonLocations(shared, [{
+  name: 'Ada Lowe',
+  origin: 'Ada Lowe',
+  country: 'India',
+  province: 'QC',
+  shownCountry: 'Canada',
+  shownProvince: 'QC',
+}]);
+assert.strictEqual(resources.personLocation(changed, 'Ada Lowe').country, 'India');
+assert.strictEqual(changed.people.filter(person => person.name === 'Ada Lowe').length, 1);
+assert.strictEqual(resources.personLocation(changed, 'Ben Cho').province, 'ON');
+const swapped = resources.syncPersonLocations(shared, [{
+  name: 'Ben Cho',
+  origin: 'Ada Lowe',
+  country: 'Canada',
+  province: 'QC',
+  shownCountry: 'Canada',
+  shownProvince: 'QC',
+}]);
+assert.strictEqual(resources.personLocation(swapped, 'Ben Cho').province, 'ON');
+assert.strictEqual(resources.personLocation(swapped, 'Ada Lowe').province, 'QC');
+const savedKaveh = resources.syncPersonLocations({
+  teams: [{ id: 'gl', name: 'GL', devManager: 'Kaveh Vakili', developers: [{ name: 'Mohamad Naji', country: 'Canada', province: 'QC' }] }],
+}, [
+  { name: 'Mohamad Naji', origin: 'Mohamad Naji', country: 'Canada', province: 'QC', shownCountry: 'Canada', shownProvince: 'QC' },
+  { name: 'Kaveh Vakili', origin: 'Kaveh Vakili', country: 'Canada', province: 'QC', shownCountry: 'Canada', shownProvince: 'QC' },
+]);
+assert.strictEqual(resources.personLocation(savedKaveh, 'Kaveh Vakili').country, 'Canada');
+assert.strictEqual(resources.personLocation(savedKaveh, 'Kaveh Vakili').province, 'QC');
+assert.strictEqual(resources.personLocation(savedKaveh, 'Mohamad Naji').province, 'QC');
+assert.strictEqual(savedKaveh.teams[0].devManagerCountry, undefined);
+assert.strictEqual(savedKaveh.teams[0].developers[0].country, undefined);
+const pinned = resources.normalizeResources({
+  people: [{ name: 'Ada Lowe', country: 'Canada', province: 'QC' }],
+  teams: [{ id: 'a', devManager: 'Ada Lowe', devManagerCountry: 'India', developers: [{ name: 'Ada Lowe', country: 'India', province: '' }] }],
+});
+assert.strictEqual(resources.personLocation(pinned, 'Ada Lowe').province, 'QC');
+
 const renamed = resources.renamePerson(data, 'Ada Lowe', 'Ada Chen');
 assert.strictEqual(renamed.timeOff.find(item => item.id === 'o1').person, 'Ada Chen');
 assert.strictEqual(data.timeOff.find(item => item.id === 'o1').person, 'Ada Lowe');
@@ -77,6 +161,7 @@ assert.match(teamsHtml, /Dev manager/);
 assert.match(teamsHtml, /Prod manager/);
 assert.match(teamsHtml, /Product QA/);
 assert.match(teamsHtml, /class="res-grid/);
+assert.match(teamsHtml, /class="res-devs"/);
 assert.match(teamsHtml, /<th>Team<\/th><th>Dev manager<\/th><th>Prod manager<\/th><th>Developers<\/th><th>Product QAs<\/th>/);
 assert.match(teamsHtml, /resourceOpenEditor\('team','tm_core'\)/);
 assert.match(teamsHtml, /Ada Lowe/);
@@ -113,6 +198,7 @@ assert.match(devEdit, /value="QC"/);
 assert.match(devEdit, /<option value="Ada Lowe" selected>Ada Lowe<\/option>/);
 assert.match(devEdit, /<option value="Rae Dawn" selected>Rae Dawn<\/option>/);
 assert.match(devEdit, /<option value="Uma Shah" selected>Uma Shah<\/option>/);
+assert.match(devEdit, /id="res-edit-dev-country"/);
 assert.match(devEdit, /resourceAddDevRow/);
 assert.match(devEdit, /resourceAddQaRow/);
 
@@ -217,6 +303,9 @@ assert.ok(toggled.holidays.some(item => item.provinces.indexOf('BC') !== -1));
 
 const dashboard = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 assert.match(dashboard, /Resource planning/);
+const configBody = dashboard.slice(dashboard.indexOf('id="nav-group-config"'), dashboard.indexOf('data-group="resource-planning"'));
+assert.match(configBody, /id="nav-setup"/);
+assert.doesNotMatch(configBody, /Team Management/);
 assert.match(dashboard, /id="nav-resource-teams"/);
 assert.match(dashboard, /id="nav-resource-holidays"/);
 assert.match(dashboard, /id="nav-resource-time"/);

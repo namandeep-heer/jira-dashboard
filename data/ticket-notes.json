@@ -312,7 +312,7 @@
       ]
     },
     "FCO-441": {
-      "note": "",
+      "note": "- we will have new field called email. \n- Use this to send notifications. Also, for backwards compatibility, \n- We should copy over username to email field. \n- Email field should have validation for email format",
       "comments": [
         {
           "id": "16486944-1f5d-4104-8fe0-5245d8638d93",
@@ -320,7 +320,10 @@
           "author": "namandeep.heer@nakisa.com",
           "createdAt": "2026-11-20T20:23:50.907Z"
         }
-      ]
+      ],
+      "noteCreatedBy": "namandeep.heer@nakisa.com",
+      "noteUpdatedAt": "2026-12-02T19:24:30.723Z",
+      "noteUpdatedBy": "namandeep.heer@nakisa.com"
     },
     "FCO-676": {
       "note": "",
@@ -422,7 +425,7 @@
       ]
     },
     "FCO-513": {
-      "note": "",
+      "note": "- We need to add new checkbox in profile for Alternate exchange rate Type\n- Bhavin will also add UI improvement and chain auto check checkbox example check exchange rate type should auto check exchange rate and vice versa is not needed. Ticket it",
       "comments": [
         {
           "id": "e747833c-7dea-4a0a-b0bb-48c8413d13c7",
@@ -430,7 +433,10 @@
           "author": "namandeep.heer@nakisa.com",
           "createdAt": "2026-11-20T20:47:16.757Z"
         }
-      ]
+      ],
+      "noteCreatedBy": "namandeep.heer@nakisa.com",
+      "noteUpdatedAt": "2026-12-02T19:25:50.170Z",
+      "noteUpdatedBy": "namandeep.heer@nakisa.com"
     },
     "FCO-635": {
       "note": "",
@@ -514,6 +520,31 @@
           "body": "How it will impact reports and Period close on GL",
           "author": "namandeep.heer@nakisa.com",
           "createdAt": "2026-12-01T21:49:09.115Z"
+        }
+      ]
+    },
+    "GL-780": {
+      "note": "Agreed with Bhavin, to reject this ticket",
+      "comments": [
+        {
+          "id": "79ba823b-5df5-4592-85e2-654d63f16703",
+          "body": "Agreed with Bhavin, to reject this ticket",
+          "author": "namandeep.heer@nakisa.com",
+          "createdAt": "2026-12-02T19:32:50.951Z"
+        }
+      ],
+      "noteCreatedBy": "namandeep.heer@nakisa.com",
+      "noteUpdatedAt": "2026-12-02T19:32:32.685Z",
+      "noteUpdatedBy": "namandeep.heer@nakisa.com"
+    },
+    "FCO-730": {
+      "note": "",
+      "comments": [
+        {
+          "id": "7401058f-fe76-4a01-88f6-a1fe397d3f17",
+          "body": "Remind Bhavin",
+          "author": "namandeep.heer@nakisa.com",
+          "createdAt": "2026-12-02T19:44:39.092Z"
         }
       ]
     }
