@@ -1,0 +1,57 @@
+{
+  "teams": [
+    {
+      "id": "tm_nvps8awq",
+      "name": "GL Team",
+      "devManager": "Kaveh Vakili",
+      "prodManager": "Bhavin Topiwala",
+      "developers": [
+        {
+          "name": "Mohamad Naji",
+          "country": "Canada",
+          "province": "QC"
+        },
+        {
+          "name": "Aria Adibi",
+          "country": "Canada",
+          "province": "ON"
+        }
+      ],
+      "qas": []
+    }
+  ],
+  "holidays": [
+    {
+      "id": "h_ievrfj23",
+      "name": "fasfasf",
+      "country": "Canada",
+      "start": "2026-12-04",
+      "end": "2026-12-07",
+      "provinces": [
+        "AB",
+        "BC",
+        "MB",
+        "NB",
+        "NL",
+        "NS",
+        "NT",
+        "NU",
+        "ON",
+        "PE",
+        "QC",
+        "SK",
+        "YT"
+      ]
+    }
+  ],
+  "timeOff": [
+    {
+      "id": "off_9lqi2n5o",
+      "person": "Aria Adibi",
+      "type": "vacation",
+      "start": "2026-12-03",
+      "end": "2026-12-24",
+      "note": ""
+    }
+  ]
+}

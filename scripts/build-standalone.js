@@ -66,6 +66,10 @@ function copyPackageFiles(outDir) {
     path.join(outDir, 'lib', 'release-plan.js')
   );
   fs.copyFileSync(
+    path.join(ROOT, 'lib', 'resources.js'),
+    path.join(outDir, 'lib', 'resources.js')
+  );
+  fs.copyFileSync(
     path.join(ROOT, 'lib', 'jira-write-ui.js'),
     path.join(outDir, 'lib', 'jira-write-ui.js')
   );

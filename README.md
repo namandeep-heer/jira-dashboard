@@ -97,6 +97,7 @@ FIRST TIME USE
     config/projects.json    Projects, JQL overrides, enable/disable
     config/releases.json    Market releases, patches, milestones
     config/fields.json      Visible columns and custom field IDs
+    config/resources.json   Teams, holidays, and days off
     config/users.json       Account emails and roles
     config/status-pipeline.json  Daily Progress forward/backward status ranks
 

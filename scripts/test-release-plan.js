@@ -179,7 +179,7 @@ const nameOnly = plan.layoutColumns({ prd: true, est: true, developer: true, sta
 assert.strictEqual(nameOnly.cols[0].id, 'name');
 assert.strictEqual(nameOnly.cols[0].frozen, true);
 assert.strictEqual(nameOnly.cols[1].frozen, false);
-assert.strictEqual(nameOnly.frozenWidth, 300);
+assert.strictEqual(nameOnly.frozenWidth, 450);
 assert.ok(!nameOnly.cols.some(col => col.id === 'days'));
 const throughHidden = plan.layoutColumns({ est: true }, 'prd');
 assert.strictEqual(throughHidden.cols.filter(col => col.frozen).pop().id, 'name');
@@ -201,6 +201,10 @@ assert.strictEqual(estCount, ticketCount);
 assert.match(html, /https:\/\/jira\.example\/browse\/NFS-A/);
 assert.match(html, /is-today/);
 assert.match(html, /Development/);
+assert.match(html, /class="plan-caps"/);
+assert.match(html, /Dev estimate/);
+assert.match(html, /working days/);
+assert.match(html, /Ada Lowe's Dev estimate/);
 assert.doesNotMatch(html, /<script/i);
 
 const root = path.join(__dirname, '..');
@@ -274,5 +278,170 @@ assert.match(dashboard, /\.b-closed/);
 assert.match(dashboard, /--closed-row: #e4f1d8/);
 assert.match(dashboard, /background: var\(--closed-row\)/);
 assert.match(writeUi, /is-closed/);
+
+const blocked = {
+  '2026-10-30': { kind: 'holiday', label: 'Holiday' },
+  '2026-11-02': { kind: 'vacation', label: 'Vacation' },
+};
+assert.strictEqual(plan.countWeekdays(today, horizon, blocked), 5);
+assert.strictEqual(plan.moveWorkingDays('2026-10-29', 1, blocked), '2026-11-03');
+const offPlan = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  zoom: 'day',
+  size: 'L',
+  closures: { 'ada lowe': blocked },
+  tickets: [ticket({ key: 'NFS-OFF', status: 'Dev-Pending', estimate: 2, developer: 'Ada Lowe' })],
+});
+const offAda = offPlan.people[0];
+assert.strictEqual(offAda.capacity, 5);
+assert.strictEqual(offAda.tickets[0].bar.start, '2026-10-29');
+assert.strictEqual(offAda.tickets[0].bar.end, '2026-11-03');
+assert.ok(offPlan.legend.some(item => item.label === 'Holiday'));
+assert.ok(offPlan.legend.some(item => item.label === 'Vacation'));
+const offBoard = plan.renderReleasePlanBoard(offPlan, { columns: { est: true } });
+assert.match(offBoard, /plan-off is-holiday/);
+assert.match(offBoard, /plan-off is-vacation/);
+assert.match(offBoard, /title="Holiday"/);
+assert.match(offBoard, /title="Vacation"/);
+
+const byProject = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  projects: ['GL'],
+  tickets: [
+    ticket({ key: 'GL-1', projectKey: 'GL', estimate: 2, developer: 'Ada Lowe' }),
+    ticket({ key: 'NFS-9', projectKey: 'NFS', estimate: 2, developer: 'Ada Lowe' }),
+  ],
+});
+assert.strictEqual(byProject.shown, 1);
+assert.strictEqual(byProject.total, 2);
+assert.strictEqual(byProject.people[0].tickets[0].key, 'GL-1');
+
+const everyProject = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  projects: [],
+  tickets: [
+    ticket({ key: 'GL-1', projectKey: 'GL', estimate: 1, developer: 'Ada Lowe' }),
+    ticket({ key: 'NFS-9', projectKey: 'NFS', estimate: 1, developer: 'Ben Cho' }),
+  ],
+});
+assert.strictEqual(everyProject.shown, 2);
+
+const fromTicketKey = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  projects: ['FAA'],
+  tickets: [ticket({ key: 'FAA-4', estimate: 1, developer: 'Ada Lowe' })],
+});
+assert.strictEqual(fromTicketKey.shown, 1);
+
+assert.match(dashboard, /id="plan-project-filter-btn"/);
+assert.match(dashboard, /id="plan-project-filter-options"/);
+assert.match(dashboard, /function planToggleProject/);
+assert.match(dashboard, /function selectAllPlanProjects/);
+assert.match(dashboard, /function clearPlanProjects/);
+assert.match(dashboard, /projects: state\.projects\.length \? state\.projects : null/);
+assert.match(planSrc, /opts\.projects/);
+assert.match(planSrc, /projectKeyOf/);
+
+const byScope = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  scopes: ['Committed'],
+  tickets: [
+    ticket({ key: 'GL-1', commitment: 'Committed', developer: 'Ada Lowe', estimate: 1 }),
+    ticket({ key: 'GL-2', commitment: 'Stretch', developer: 'Ada Lowe', estimate: 1 }),
+    ticket({ key: 'GL-3', commitment: '', developer: 'Ben Cho', estimate: 1 }),
+  ],
+});
+assert.strictEqual(byScope.shown, 1);
+assert.strictEqual(byScope.people[0].tickets[0].key, 'GL-1');
+
+const byDeveloper = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  query: 'lowe',
+  tickets: [
+    ticket({ key: 'GL-1', developer: 'Ada Lowe', summary: 'Period balances', estimate: 1 }),
+    ticket({ key: 'NFS-2', developer: 'Ben Cho', summary: 'Other work', estimate: 1 }),
+  ],
+});
+assert.strictEqual(byDeveloper.shown, 1);
+assert.strictEqual(byDeveloper.people[0].name, 'Ada Lowe');
+
+const byTicket = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  query: 'GL-1',
+  tickets: [
+    ticket({ key: 'GL-1', developer: 'Ada Lowe', summary: 'Period balances', estimate: 1 }),
+    ticket({ key: 'NFS-2', developer: 'Ada Lowe', summary: 'Other work', estimate: 1 }),
+  ],
+});
+assert.strictEqual(byTicket.shown, 1);
+assert.strictEqual(byTicket.people[0].tickets[0].key, 'GL-1');
+
+const bySummary = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  query: 'balances',
+  tickets: [
+    ticket({ key: 'GL-1', developer: 'Ada Lowe', summary: 'Period balances', estimate: 1 }),
+    ticket({ key: 'NFS-2', developer: 'Ada Lowe', summary: 'Other work', estimate: 1 }),
+  ],
+});
+assert.strictEqual(bySummary.shown, 1);
+assert.strictEqual(bySummary.people[0].tickets[0].key, 'GL-1');
+
+assert.match(dashboard, /id="plan-scope-filter-btn"/);
+assert.match(dashboard, /function planToggleScope/);
+assert.match(dashboard, /function clearPlanScopes/);
+assert.match(dashboard, /Ticket or developer/);
+assert.match(dashboard, /scopes: state\.scopes\.length \? state\.scopes : null/);
+assert.match(planSrc, /scopeLabelOf/);
+assert.match(planSrc, /ticket\.developer/);
+
+const grid = plan.renderReleasePlanBoard(plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  tickets: [ticket({ key: 'GL-9', commitment: 'Committed', estimate: 3, actual: 1, hasActual: true, developer: 'Ada Lowe' })],
+}), {
+  columns: { scope: true, est: true, actual: true },
+  linkBase: 'https://jira.example',
+});
+assert.match(grid, /Scope commitment/);
+assert.match(grid, /Dev estimate/);
+assert.match(grid, /Dev actual/);
+assert.match(grid, /data-plan-edit="cf_scope"/);
+assert.match(grid, />Committed</);
+assert.match(grid, /data-field="cf_devest"/);
+assert.match(grid, /data-field="cf_devact"/);
+assert.deepStrictEqual(
+  plan.layoutColumns({ scope: true, est: true, actual: true }, 'all').cols.map(col => col.id),
+  ['name', 'scope', 'est', 'actual']
+);
+const visible = plan.layoutColumns({ scope: true, est: true, actual: true, developer: true, status: true }, 'all');
+assert.strictEqual(visible.metaWidth, 944);
+assert.strictEqual(visible.cols.find(col => col.id === 'name').width, 450);
+assert.match(grid, /title="Work"/);
+assert.match(grid, /title="Committed"/);
+const phaseCounts = plan.phaseCardCounts([
+  ticket({ key: 'GL-1', phase: 'QA', projectKey: 'GL', summary: 'Ledger close' }),
+  ticket({ key: 'GL-2', phase: 'Closed', projectKey: 'GL' }),
+  ticket({ key: 'NFS-3', phase: 'Rejected / Replied', projectKey: 'NFS' }),
+  ticket({ key: 'GL-4', phase: 'Developing', projectKey: 'GL' }),
+  ticket({ key: 'GL-5', phase: 'QA', projectKey: 'GL', summary: 'Other' }),
+], { projects: ['GL'], query: 'ledger' });
+assert.strictEqual(phaseCounts.QA, 1);
+assert.strictEqual(phaseCounts.Closed, 0);
+assert.strictEqual(phaseCounts['Rejected / Replied'], 0);
+assert.match(dashboard, /id="plan-phase-cards"/);
+assert.match(dashboard, /stat-card is-mini/);
+assert.match(dashboard, /planTogglePhase\(this\.value, this\.checked, true\)/);
+assert.match(dashboard, /data-col="scope"/);
+assert.match(dashboard, /data-col="actual"/);
+assert.match(dashboard, /Through scope commitment/);
 
 console.log('release-plan: ok');

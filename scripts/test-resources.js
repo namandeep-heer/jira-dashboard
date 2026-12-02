@@ -1,0 +1,238 @@
+/**
+ * Teams, holidays, and days off.
+ * Run: node scripts/test-resources.js
+ */
+
+'use strict';
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const resources = require('../lib/resources');
+
+const stored = {
+  teams: [{
+    id: 'tm_core',
+    name: 'Core',
+    devManager: 'Ada Lowe',
+    prodManager: 'Rae Dawn',
+    developers: [
+      { name: 'Ada Lowe', country: 'Canada', province: 'QC' },
+      { name: 'Ben Cho', country: 'Canada', province: 'Ontario' },
+      { name: 'Sam Patel', country: 'India', province: 'QC' },
+    ],
+    qas: ['Uma Shah'],
+  }],
+  holidays: [
+    { id: 'h1', name: 'Civic day', start: '2026-08-03', end: '2026-08-03', country: 'Canada', provinces: ['QC', 'ON'] },
+    { id: 'h2', name: 'Quebec holiday', start: '2026-06-24', provinces: ['QC'] },
+    { id: 'h3', name: 'Republic Day', start: '2026-01-26', country: 'India', provinces: [] },
+  ],
+  timeOff: [
+    { id: 'o1', person: 'Ada Lowe', type: 'vacation', start: '2026-12-14', end: '2026-12-16' },
+    { id: 'o2', person: 'Rae Dawn', type: 'sick', start: '2026-12-01', end: '2026-12-01' },
+    { id: 'o3', person: 'Ben Cho', type: 'personal', start: '2026-12-18', end: '2026-12-21', note: 'Family' },
+    { id: 'o4', person: 'Sam Patel', type: 'other', start: '2026-03-02', end: '2026-03-02' },
+  ],
+};
+
+const data = resources.normalizeResources(stored);
+assert.strictEqual(data.teams[0].developers[1].province, 'ON');
+assert.strictEqual(data.teams[0].developers[2].province, '');
+assert.deepStrictEqual(data.holidays[0].provinces, ['QC', 'ON']);
+assert.strictEqual(data.holidays[1].country, 'Canada');
+
+const index = resources.closureIndex(data);
+assert.strictEqual(index['ada lowe']['2026-08-03'].kind, 'holiday');
+assert.strictEqual(index['ada lowe']['2026-06-24'].label, 'Quebec holiday');
+assert.ok(!index['ben cho']['2026-06-24']);
+assert.strictEqual(index['ben cho']['2026-08-03'].kind, 'holiday');
+assert.strictEqual(index['sam patel']['2026-01-26'].kind, 'holiday');
+assert.ok(!index['sam patel']['2026-08-03']);
+assert.strictEqual(index['ada lowe']['2026-12-14'].kind, 'vacation');
+assert.strictEqual(index['ada lowe']['2026-12-16'].kind, 'vacation');
+assert.ok(!index['ada lowe']['2026-12-13']);
+assert.strictEqual(index['rae dawn']['2026-12-01'].kind, 'sick');
+assert.ok(!index['rae dawn']['2026-08-03']);
+assert.ok(!index['uma shah']);
+assert.strictEqual(index['ben cho']['2026-12-19'].kind, 'personal');
+assert.ok(index['ben cho']['2026-12-18'].label.indexOf('Family') !== -1);
+assert.strictEqual(index['sam patel']['2026-03-02'].kind, 'other');
+assert.strictEqual(resources.closuresFor(index, 'Ada Lowe')['2026-12-15'].kind, 'vacation');
+
+const renamed = resources.renamePerson(data, 'Ada Lowe', 'Ada Chen');
+assert.strictEqual(renamed.timeOff.find(item => item.id === 'o1').person, 'Ada Chen');
+assert.strictEqual(data.timeOff.find(item => item.id === 'o1').person, 'Ada Lowe');
+
+const teamsHtml = resources.renderPage(data, {
+  section: 'teams',
+  people: {
+    developers: ['Ada Lowe', 'Ben Cho', 'Sam Patel'],
+    product: ['Rae Dawn'],
+    qas: ['Uma Shah'],
+  },
+});
+assert.match(teamsHtml, /Team Management/);
+assert.match(teamsHtml, /Dev manager/);
+assert.match(teamsHtml, /Prod manager/);
+assert.match(teamsHtml, /Product QA/);
+assert.match(teamsHtml, /class="res-grid/);
+assert.match(teamsHtml, /<th>Team<\/th><th>Dev manager<\/th><th>Prod manager<\/th><th>Developers<\/th><th>Product QAs<\/th>/);
+assert.match(teamsHtml, /resourceOpenEditor\('team','tm_core'\)/);
+assert.match(teamsHtml, /Ada Lowe/);
+assert.match(teamsHtml, /Rae Dawn/);
+assert.match(teamsHtml, /Uma Shah/);
+assert.match(teamsHtml, /Quebec/);
+assert.match(teamsHtml, /resourceOpenEditor\('team','new'\)/);
+assert.doesNotMatch(teamsHtml, /res-tabs/);
+assert.doesNotMatch(teamsHtml, /Statutory holidays/);
+assert.doesNotMatch(teamsHtml, /Civic day/);
+assert.doesNotMatch(teamsHtml, /resourceOpenEditor\('holiday','new'\)/);
+assert.doesNotMatch(teamsHtml, /role="dialog"/);
+assert.doesNotMatch(teamsHtml, /resourceSetTimeOff/);
+assert.doesNotMatch(teamsHtml, /placeholder="Name on the Jira Developer field"/);
+
+const holidaysHtml = resources.renderPage(data, { section: 'holidays' });
+assert.match(holidaysHtml, /Holiday Management/);
+assert.match(holidaysHtml, /Statutory holidays/);
+assert.match(holidaysHtml, /Civic day/);
+assert.match(holidaysHtml, /Canada · Quebec, Ontario/);
+assert.match(holidaysHtml, /resourceOpenEditor\('holiday','new'\)/);
+assert.doesNotMatch(holidaysHtml, /Add team/);
+assert.doesNotMatch(holidaysHtml, /role="dialog"/);
+
+const devEdit = resources.renderPage(data, {
+  section: 'teams',
+  editor: { kind: 'team', id: 'tm_core' },
+  people: { developers: ['Ada Lowe', 'Ben Cho', 'Sam Patel'], product: ['Rae Dawn'], qas: ['Uma Shah'] },
+});
+assert.match(devEdit, /role="dialog"/);
+assert.match(devEdit, /Edit team/);
+assert.match(devEdit, /res-province/);
+assert.match(devEdit, /value="QC"/);
+assert.match(devEdit, /<option value="Ada Lowe" selected>Ada Lowe<\/option>/);
+assert.match(devEdit, /<option value="Rae Dawn" selected>Rae Dawn<\/option>/);
+assert.match(devEdit, /<option value="Uma Shah" selected>Uma Shah<\/option>/);
+assert.match(devEdit, /resourceAddDevRow/);
+assert.match(devEdit, /resourceAddQaRow/);
+
+const indiaEdit = resources.renderPage(data, { section: 'holidays', editor: { kind: 'holiday', id: 'h3' } });
+assert.match(indiaEdit, /Everyone in India/);
+const canadaEdit = resources.renderPage(data, { section: 'holidays', editor: { kind: 'holiday', id: 'h1' } });
+assert.match(canadaEdit, /Alberta/);
+assert.match(canadaEdit, /checkbox/);
+assert.match(canadaEdit, /value="QC" checked/);
+
+const timeHtml = resources.renderPage(data, { section: 'time', today: '2026-12-02' });
+assert.match(timeHtml, /Time Management/);
+assert.match(timeHtml, /Add days off/);
+assert.match(timeHtml, /All teams/);
+assert.match(timeHtml, /Search a name/);
+assert.match(timeHtml, /Dec 2026 – Nov 2027/);
+assert.match(timeHtml, /resourceShiftYear\(-1\)/);
+assert.match(timeHtml, /<th><span>Dec<\/span><small>2026<\/small><\/th><th><span>Jan<\/span><small>2027<\/small><\/th>/);
+assert.doesNotMatch(timeHtml, /<th><span>Jan<\/span><small>2026<\/small><\/th>/);
+assert.match(timeHtml, /Uma Shah/);
+assert.match(timeHtml, /Product QA/);
+assert.match(timeHtml, /resourceOpenMonth\(decodeURIComponent\('Ada%20Lowe'\),'2026-12'\)">3</);
+assert.match(timeHtml, /class="res-count is-vacation" aria-label="Ada Lowe Dec 2026, 3 days"/);
+assert.match(timeHtml, /class="res-count is-personal" aria-label="Ben Cho Dec 2026, 4 days"/);
+assert.match(timeHtml, /class="res-count is-sick" aria-label="Rae Dawn Dec 2026, 1 day"/);
+assert.match(timeHtml, /class="res-legend"/);
+assert.match(timeHtml, /resourceOpenMonth\(decodeURIComponent\('Ben%20Cho'\),'2026-12'\)">4</);
+assert.match(timeHtml, /resourceOpenMonth\(decodeURIComponent\('Rae%20Dawn'\),'2026-12'\)">1</);
+assert.doesNotMatch(timeHtml, /2026-08/);
+assert.doesNotMatch(timeHtml, /2026-06/);
+assert.doesNotMatch(timeHtml, /Uma%20Shah'/);
+assert.doesNotMatch(timeHtml, /resourceSetTimeView/);
+assert.doesNotMatch(timeHtml, /Add province/);
+const fullYear = resources.renderPage(data, { section: 'time', start: '2026-01' });
+assert.match(fullYear, /<th><span>Jan<\/span><small>2026<\/small><\/th><th><span>Feb<\/span><small>2026<\/small><\/th>/);
+assert.match(fullYear, /class="res-count is-holiday" aria-label="Ada Lowe Aug 2026, 1 day"/);
+assert.match(fullYear, /class="res-count is-other" aria-label="Sam Patel Mar 2026, 1 day"/);
+assert.match(fullYear, /resourceOpenMonth\(decodeURIComponent\('Ada%20Lowe'\),'2026-08'\)">1</);
+assert.match(fullYear, /resourceOpenMonth\(decodeURIComponent\('Ada%20Lowe'\),'2026-06'\)">1</);
+assert.match(fullYear, /resourceOpenMonth\(decodeURIComponent\('Ben%20Cho'\),'2026-08'\)">1</);
+assert.doesNotMatch(fullYear, /Ben%20Cho'\),'2026-06'/);
+assert.match(fullYear, /resourceOpenMonth\(decodeURIComponent\('Sam%20Patel'\),'2026-01'\)">1</);
+assert.match(fullYear, /resourceOpenMonth\(decodeURIComponent\('Sam%20Patel'\),'2026-03'\)">1</);
+const filtered = resources.renderPage(data, { section: 'time', today: '2026-12-02', query: 'Uma' });
+assert.match(filtered, /Uma Shah/);
+assert.doesNotMatch(filtered, /Ada Lowe/);
+const quietYear = resources.renderPage(data, { section: 'time', start: '2025-01' });
+assert.match(quietYear, /Jan 2025 – Dec 2025/);
+assert.doesNotMatch(quietYear, /resourceOpenMonth/);
+const adaDec = resources.renderPage(data, { section: 'time', today: '2026-12-02', editor: { kind: 'month', person: 'Ada Lowe', month: '2026-12' } });
+assert.match(adaDec, /role="dialog"/);
+assert.match(adaDec, /Ada Lowe · December 2026/);
+assert.match(adaDec, /<li class="is-vacation">/);
+assert.match(adaDec, /Vacation/);
+assert.match(adaDec, /2026-12-14 – 2026-12-16/);
+assert.match(adaDec, /3 days/);
+assert.match(adaDec, /3 days off this month/);
+assert.doesNotMatch(adaDec, /Civic day/);
+assert.doesNotMatch(adaDec, /resourceSaveEditor/);
+const adaAug = resources.renderPage(data, { section: 'time', today: '2026-12-02', editor: { kind: 'month', person: 'Ada Lowe', month: '2026-08' } });
+assert.match(adaAug, /<li class="is-holiday">/);
+assert.match(adaAug, /Holiday/);
+assert.match(adaAug, /Civic day/);
+assert.match(adaAug, /2026-08-03/);
+const benDec = resources.renderPage(data, { section: 'time', today: '2026-12-02', editor: { kind: 'month', person: 'Ben Cho', month: '2026-12' } });
+assert.match(benDec, /<li class="is-personal">/);
+assert.match(benDec, /Personal/);
+assert.match(benDec, /Family/);
+assert.match(benDec, /4 days/);
+const overlap = resources.normalizeResources({
+  teams: data.teams,
+  holidays: data.holidays.concat([{ id: 'hx', name: 'Extra', start: '2026-12-14', end: '2026-12-14', country: 'Canada', provinces: ['QC'] }]),
+  timeOff: data.timeOff,
+});
+const overlapHtml = resources.renderPage(overlap, { section: 'time', today: '2026-12-02' });
+assert.match(overlapHtml, /Ada%20Lowe'\),'2026-12'\)">3</);
+const addHtml = resources.renderPage(data, { section: 'time', editor: { kind: 'timeoff', id: 'new', teamId: 'tm_core' } });
+assert.match(addHtml, /id="res-edit-team"/);
+assert.match(addHtml, /Filter by team/);
+assert.match(addHtml, /<option value="">All people<\/option>/);
+assert.match(addHtml, /<option value="tm_core" selected>Core<\/option>/);
+assert.match(addHtml, /id="res-edit-person"/);
+assert.match(addHtml, /placeholder="Search a name"/);
+assert.match(addHtml, /data-name="Uma Shah"/);
+assert.doesNotMatch(addHtml, /<select id="res-edit-person"/);
+assert.match(addHtml, /role="dialog"/);
+const openAdd = resources.renderPage(data, { section: 'time', today: '2026-12-02', editor: { kind: 'timeoff', id: 'new' } });
+assert.match(openAdd, /<option value="">All people<\/option>/);
+assert.doesNotMatch(openAdd, /option value="tm_core" selected/);
+assert.match(openAdd, /data-name="Ada Lowe"/);
+const timeFromTab = resources.renderPage(data, { tab: 'time', teamId: 'tm_core' });
+assert.match(timeFromTab, /Time Management/);
+
+const added = resources.addTeam(data);
+assert.strictEqual(added.teams.length, 2);
+const withDev = resources.addDeveloper(added, added.teams[1].id);
+assert.strictEqual(withDev.teams[1].developers.length, 1);
+const withHoliday = resources.addHoliday(data);
+assert.strictEqual(withHoliday.holidays.length, data.holidays.length + 1);
+const toggled = resources.toggleProvince(withHoliday, withHoliday.holidays[withHoliday.holidays.length - 1].id, 'BC', true);
+assert.ok(toggled.holidays.some(item => item.provinces.indexOf('BC') !== -1));
+
+const dashboard = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+assert.match(dashboard, /Resource planning/);
+assert.match(dashboard, /id="nav-resource-teams"/);
+assert.match(dashboard, /id="nav-resource-holidays"/);
+assert.match(dashboard, /id="nav-resource-time"/);
+assert.match(dashboard, /id="page-resource-teams"/);
+assert.match(dashboard, /id="page-resource-holidays"/);
+assert.match(dashboard, /id="page-resource-time"/);
+assert.doesNotMatch(dashboard, /id="page-resources-config"/);
+assert.match(dashboard, /\/lib\/resources\.js/);
+assert.match(dashboard, /resources-config/);
+assert.match(dashboard, /function renderResourcesConfig/);
+assert.match(dashboard, /function resourceSection/);
+assert.match(dashboard, /function resourceShiftYear/);
+assert.match(dashboard, /function resourceOpenMonth/);
+assert.match(dashboard, /function resourceTimeSearch/);
+assert.match(dashboard, /function resourceFilterPerson/);
+assert.match(dashboard, /function resourceResolvePerson/);
+assert.match(dashboard, /closures: planClosures\(\)/);
+
+console.log('resources: ok');

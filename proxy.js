@@ -228,6 +228,12 @@ app.get('/lib/release-plan.js', (req, res) => {
   res.sendFile(path.join(ROOT, 'lib', 'release-plan.js'));
 });
 
+app.get('/lib/resources.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('application/javascript');
+  res.sendFile(path.join(ROOT, 'lib', 'resources.js'));
+});
+
 app.get('/lib/jira-write-ui.js', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.type('application/javascript');

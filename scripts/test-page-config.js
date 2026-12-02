@@ -16,7 +16,7 @@ const pageConfig = createPageConfig({ configDir: tmpDir });
 
 assert.deepStrictEqual(
   PAGE_CONFIGS.map(page => page.file),
-  ['connector.json', 'projects.json', 'releases.json', 'fields.json', 'menu.json']
+  ['connector.json', 'projects.json', 'releases.json', 'fields.json', 'menu.json', 'resources.json']
 );
 
 const state = {
@@ -172,8 +172,25 @@ assert.strictEqual(kept.projectSettings.NFS.jql, 'project = NFS');
 assert.strictEqual(kept.projectSettings.NFS.releaseMode, undefined);
 assert.deepStrictEqual(kept.projectSettings.PEGL, { releaseMode: 'market', releases: [] });
 
+const resourceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jira-dashboard-page-config-resources-'));
+const resourcePages = createPageConfig({ configDir: resourceDir });
+const resourceFile = path.join(resourceDir, 'resources.json');
+fs.writeFileSync(resourceFile, JSON.stringify({
+  teams: [{ id: 'tm_a', name: 'Core', devManager: 'Ada', prodManager: '', developers: [{ name: 'Ada', country: 'Canada', province: 'Ontario' }], qas: ['Uma'] }],
+  holidays: [{ id: 'h1', name: 'Day', start: '2026-07-01', provinces: ['ON', 'QC'] }],
+  timeOff: [{ id: 'o1', person: 'Ada', type: 'personal', start: '2026-07-02', end: '2026-07-02' }],
+}, null, 2) + '\n');
+const loadedResources = resourcePages.mergeIntoState({});
+assert.strictEqual(loadedResources.resources.teams[0].developers[0].province, 'ON');
+assert.strictEqual(loadedResources.resources.holidays[0].provinces.length, 2);
+assert.ok(!resourcePages.writeFromState({ page: 'setup' }).includes('resources.json'));
+assert.strictEqual(JSON.parse(fs.readFileSync(resourceFile, 'utf8')).teams[0].name, 'Core');
+assert.ok(resourcePages.writeFromState({ resources: { teams: [], holidays: [], timeOff: [] } }).includes('resources.json'));
+assert.deepStrictEqual(JSON.parse(fs.readFileSync(resourceFile, 'utf8')).teams, []);
+
 fs.rmSync(tmpDir, { recursive: true, force: true });
 fs.rmSync(otherDir, { recursive: true, force: true });
 fs.rmSync(corruptDir, { recursive: true, force: true });
 fs.rmSync(keepDir, { recursive: true, force: true });
+fs.rmSync(resourceDir, { recursive: true, force: true });
 console.log('page-config: ok');

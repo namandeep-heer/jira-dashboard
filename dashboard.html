@@ -14,6 +14,7 @@
 <script src="/lib/epic-groups.js"></script>
 <script src="/lib/jira-write-ui.js"></script>
 <script src="/lib/release-plan.js"></script>
+<script src="/lib/resources.js"></script>
 <script src="/lib/menu.js"></script>
 <script src="/lib/clarity-dashboard.js"></script>
 <script src="/lib/ticket-search.js"></script>
@@ -84,7 +85,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 #menu-groups { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; }
 #menu-config { flex: 0 0 auto; margin-top: auto; border-top: 0.5px solid var(--border); background: var(--bg2); }
 #menu-config .nav-group { margin-top: 0; }
-#menu-config .nav-group-body { max-height: min(420px, 46vh); overflow-y: auto; }
+#menu-config > .nav-group > .nav-group-body { max-height: min(420px, 46vh); overflow-y: auto; }
+#nav-group-config .nav-group-toggle { width: calc(100% - 8px); margin: 2px 4px; padding-left: 16px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+#nav-group-config .nav-group .nav-item { padding-left: 34px; }
 #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
 #topbar { height: var(--header-h); background: var(--bg); border-bottom: 0.5px solid var(--border); display: flex; align-items: center; padding: 0 20px; gap: 10px; flex-shrink: 0; }
 #topbar h1 { font-size: 15px; font-weight: 600; flex: 1; min-width: 80px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1648,10 +1651,22 @@ body.plan-fs #main { width: 100%; }
 .plan-shell { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--bg); }
 .plan-top { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 10px; border-bottom: 0.5px solid var(--border); background: var(--bg); }
 .plan-title-row, .plan-tools { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.plan-tools .ms-btn { min-width: 0; font-size: 12px; font-weight: 600; padding: 5px 8px; border-radius: 8px; }
+.plan-tools .ms-dropdown { z-index: 40; }
+#plan-project-filter-dropdown { min-width: 260px; max-width: 320px; }
+#plan-scope-filter-dropdown { min-width: 220px; max-width: 280px; }
+.plan-proj-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
+.plan-proj-name { color: var(--text3); font-weight: 400; margin-left: 6px; }
+.plan-proj-empty { padding: 8px 12px; font-size: 12px; color: var(--text3); }
 .plan-title-row h2 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 #plan-title-release { color: var(--text2); font-size: 13px; }
 .plan-title-row .plan-grow { flex: 1; }
 .plan-count { font-size: 12px; color: var(--text3); font-variant-numeric: tabular-nums; }
+.plan-phase-cards { display: flex; align-items: stretch; gap: 6px; }
+.stat-card.is-mini { flex: 0 0 auto; min-width: 0; padding: 6px 8px; cursor: default; }
+.stat-card.is-mini .stat-card-top { gap: 8px; margin-bottom: 2px; }
+.stat-card.is-mini .sv { font-size: 15px; line-height: 1.2; }
+.stat-card.is-mini .phase-visibility { padding: 0 7px; font-size: 10px; }
 .plan-field { display: flex; align-items: center; gap: 6px; }
 .plan-k { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); }
 .plan-seg { display: flex; background: var(--bg2); border-radius: 10px; padding: 2px; }
@@ -1659,7 +1674,7 @@ body.plan-fs #main { width: 100%; }
 .plan-seg button[aria-checked="true"], .plan-text-btn.is-on, .plan-menu-btn.is-on { background: var(--bg); color: var(--text); box-shadow: 0 0 0 0.5px var(--border); }
 .plan-seg button:focus-visible, .plan-menu-btn:focus-visible, .plan-text-btn:focus-visible, .plan-search:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 #plan-fs { box-shadow: 0 0 0 0.5px var(--border); background: var(--bg); }
-.plan-search { width: 168px; border: 0.5px solid var(--border); background: var(--bg); color: var(--text); border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 12px; }
+.plan-search { width: 196px; border: 0.5px solid var(--border); background: var(--bg); color: var(--text); border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 12px; }
 .plan-pop-wrap { position: relative; }
 .plan-pop { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 220px; max-height: 320px; overflow: auto; background: var(--bg); border: 0.5px solid var(--border); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.12); padding: 8px; }
 .plan-pop.open { display: block; }
@@ -1682,7 +1697,7 @@ body.plan-fs #main { width: 100%; }
 .plan-head .plan-cell.is-frozen { z-index: 8; }
 .plan-cell.is-frozen-end { box-shadow: 1px 0 0 var(--border); }
 .plan-group-cell { gap: 8px; padding-left: 12px; }
-.plan-h { align-items: flex-end; height: auto; padding: 0 8px 8px; font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); }
+.plan-h { align-items: flex-end; height: auto; padding: 0 6px 6px; font-size: 10px; font-weight: 600; letter-spacing: .04em; line-height: 1.15; text-transform: uppercase; color: var(--text3); white-space: normal; overflow: hidden; }
 .plan-h:first-child { padding-left: 4px; }
 .plan-head-grip { width: 24px; flex-shrink: 0; }
 .plan-timehead { display: flex; flex-direction: column; }
@@ -1696,7 +1711,9 @@ body.plan-fs #main { width: 100%; }
 .plan-date.is-today .plan-num { background: var(--blue); color: #fff; border-radius: 6px; }
 .plan-ms { font-size: 9px; font-weight: 700; letter-spacing: .03em; height: 12px; line-height: 12px; }
 .plan-ms-spacer { visibility: hidden; }
-.plan-name-cell { display: flex; gap: 8px; min-width: 0; align-items: center; width: 100%; padding-left: 4px; }
+.plan-name-cell { display: flex; gap: 4px; min-width: 0; align-items: center; width: 100%; padding-left: 2px; }
+.plan-name-cell .ticket-notes-btn { min-width: 22px; height: 22px; padding: 0 5px; }
+.plan-name-cell .ws-add-btn { width: 22px; height: 22px; }
 .plan-row-grip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 22px; padding: 0; border: none; border-radius: 4px; background: none; color: var(--text3); cursor: grab; opacity: .45; flex-shrink: 0; touch-action: none; }
 .plan-row-grip::before { content: ''; width: 8px; height: 10px; background-image: radial-gradient(currentColor 1.1px, transparent 1.2px); background-size: 4px 5px; background-position: 0 0; }
 .plan-line:hover .plan-row-grip, .plan-row-grip:hover, .plan-row-grip:focus-visible { opacity: 1; color: var(--blue); }
@@ -1715,28 +1732,142 @@ body.plan-fs #main { width: 100%; }
 .plan-group .plan-cell, .plan-section .plan-cell { background: var(--bg2); }
 .plan-head .plan-cell { background: var(--bg); }
 .plan-edit { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; min-width: 0; border-radius: 8px; }
-.plan-edit.plan-sum { flex: 1; text-align: left; padding: 4px 6px; }
-.plan-edit.plan-field-btn { width: 100%; text-align: left; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text2); }
+.plan-edit.plan-sum { flex: 1; text-align: left; padding: 4px 2px; }
+.plan-edit.plan-field-btn { width: 100%; text-align: left; padding: 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text2); }
 .plan-edit.plan-who-btn { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0; }
 .plan-edit:hover, .plan-edit:focus-visible { background: var(--bg3); }
 .plan-edit:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
-.plan-days-input { width: calc(100% - 10px); margin: 0 5px; padding: 3px 6px; font-size: 12px; }
+.plan-days-input { width: calc(100% - 8px); min-width: 0; margin: 0 4px; padding: 2px 4px; font-size: 12px; }
 .plan-init-empty { background: var(--bg3); color: var(--text2); }
 .plan-section-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
 .plan-person { font-size: 13px; font-weight: 600; }
+.plan-caps { display: inline-flex; align-items: center; gap: 6px; cursor: help; }
 .plan-cap { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .plan-cap.is-ok { background: var(--green-bg); color: var(--green); }
 .plan-cap.is-over { background: var(--red-bg); color: var(--red); }
 .plan-cap.is-open { background: var(--bg3); color: var(--text2); }
 .plan-init { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: .02em; color: #1a1a18; }
-.plan-bar { position: absolute; top: 27%; height: 46%; border-radius: 5px; cursor: grab; touch-action: none; transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+.plan-bar { position: absolute; top: 27%; height: 46%; z-index: 2; border-radius: 5px; cursor: grab; touch-action: none; transition: transform .18s cubic-bezier(.2,.8,.2,1); }
 .plan-bar:hover { transform: scaleY(1.12); }
 .plan-bar:active, .plan-bar.is-dragging { cursor: grabbing; }
 .plan-bar.is-dragging { transition: none; }
 .plan-bar.is-pin { box-shadow: inset 3px 0 0 rgba(0,0,0,.35); }
 .plan-bar[data-lane="finishing"] { opacity: .75; }
 .plan-bar:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.plan-off { position: absolute; top: 0; bottom: 0; z-index: 3; pointer-events: none; background: color-mix(in srgb, var(--off) 16%, transparent); }
+.plan-off span { display: none; }
+.plan-group .plan-off { display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--off) 22%, transparent); box-shadow: inset 0 2px 0 var(--off); }
+.plan-group .plan-off span { display: block; pointer-events: auto; cursor: default; background: transparent; color: var(--off); font-size: 11px; font-weight: 700; line-height: 1; }
 .plan-empty { padding: 48px 20px; color: var(--text2); font-size: 14px; }
+.res-page { display: flex; flex-direction: column; gap: 12px; }
+.res-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.res-top h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+.res-top p { margin: 0; max-width: 640px; font-size: 13px; color: var(--text2); line-height: 1.45; }
+.res-top-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.res-page .card { padding: 16px 18px; }
+.res-page .card .desc { margin-bottom: 10px; }
+.res-people { display: flex; flex-direction: column; gap: 8px; }
+.res-people div { display: flex; flex-direction: column; gap: 1px; }
+.res-people strong { font-weight: 600; }
+.res-people span { font-size: 12px; color: var(--text3); font-weight: 400; }
+.res-grid tr.res-click { cursor: pointer; }
+.res-grid tr.res-click:hover td { background: var(--bg2); }
+.res-teams { table-layout: fixed; }
+.res-teams th:nth-child(1) { width: 14%; }
+.res-teams th:nth-child(2), .res-teams th:nth-child(3) { width: 15%; }
+.res-teams th:nth-child(5) { width: 16%; }
+.res-teams th:nth-child(6) { width: 76px; }
+.res-teams td { white-space: normal; }
+.res-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.res-year { display: flex; align-items: center; gap: 6px; }
+.res-year strong { min-width: 148px; text-align: center; font-size: 13px; }
+.res-who strong { display: block; font-weight: 600; }
+.res-who span { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--text2); }
+.res-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+.res-legend span, .res-kind { display: inline-flex; align-items: center; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1; padding: 5px 9px; }
+.res-count { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 36px; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.res-count.is-mixed { border: 1px solid var(--border2); }
+.res-count:hover, .res-count:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.res-dots { display: flex; width: 28px; height: 6px; border-radius: 99px; overflow: hidden; }
+.res-dots i { flex: 1; height: 6px; display: block; }
+.res-detail { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.res-detail li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border: 0.5px solid var(--border); border-left: 4px solid var(--off, var(--border)); border-radius: 10px; background: var(--bg); color: var(--text); }
+.res-detail-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.res-detail-main strong { font-size: 13px; color: var(--text); }
+.res-detail-main span, .res-detail .res-note { font-size: 13px; color: var(--text); }
+.res-type select { box-shadow: inset 4px 0 0 var(--border2); }
+.is-holiday { --off: #C2410C; --off-ink: #fff; --off-bg: #C2410C; }
+.is-vacation { --off: #1D4ED8; --off-ink: #fff; --off-bg: #1D4ED8; }
+.is-sick { --off: #DC2626; --off-ink: #fff; --off-bg: #DC2626; }
+.is-personal { --off: #7C3AED; --off-ink: #fff; --off-bg: #7C3AED; }
+.is-other { --off: #44403C; --off-ink: #fff; --off-bg: #44403C; }
+.res-legend span, .res-kind, .res-count.is-holiday, .res-count.is-vacation, .res-count.is-sick, .res-count.is-personal, .res-count.is-other { background: var(--off-bg); color: var(--off-ink); }
+.res-dots i { background: var(--off-bg); }
+.res-type.is-holiday select, .res-type.is-vacation select, .res-type.is-sick select, .res-type.is-personal select, .res-type.is-other select { box-shadow: inset 4px 0 0 var(--off); }
+.res-grid tr.res-group td { background: var(--bg2); font-size: 12px; font-weight: 600; color: var(--text2); }
+.res-person-head { font-size: 14px; font-weight: 600; }
+.res-person-head span, .res-subhead { font-weight: 500; color: var(--text3); font-size: 12px; }
+.res-subhead { margin: 16px 0 0; font-weight: 600; color: var(--text2); }
+.res-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.res-section-head h2 { margin-bottom: 0; }
+#res-save-msg { display: block; min-height: 16px; font-size: 12px; color: var(--text3); }
+.res-grid { width: 100%; border-collapse: collapse; background: var(--bg); font-size: 13px; margin-top: 8px; }
+.res-grid th { text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 600; color: var(--text3); background: var(--bg2); border-bottom: 0.5px solid var(--border); }
+.res-grid td { padding: 8px 10px; border-bottom: 0.5px solid var(--border); vertical-align: middle; background: var(--bg); }
+.res-grid tr:last-child td { border-bottom: none; }
+.res-cal-wrap { overflow-x: auto; margin-top: 8px; }
+.res-grid.res-cal { width: max-content; min-width: 100%; table-layout: auto; margin-top: 0; }
+.res-grid.res-cal th, .res-grid.res-cal td { text-align: center; white-space: nowrap; }
+.res-grid.res-cal th:not(:first-child) { min-width: 76px; }
+.res-grid.res-cal th span, .res-grid.res-cal th small { display: block; }
+.res-grid.res-cal th small { margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--text2); }
+.res-grid.res-cal th:first-child, .res-grid.res-cal td.res-who { position: sticky; left: 0; z-index: 1; min-width: 180px; text-align: left; background: var(--bg); }
+.res-grid.res-cal thead th:first-child { z-index: 2; background: var(--bg2); }
+.res-grid td.res-team-name { vertical-align: top; font-weight: 600; width: 168px; }
+.res-team-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; font-weight: 500; }
+.res-role { color: var(--text2); white-space: nowrap; }
+.res-act { width: 72px; text-align: right; }
+.res-pop { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.res-pop-card { background: var(--bg); border: 0.5px solid var(--border2); border-radius: var(--radius-lg); padding: 20px 22px; width: min(440px, 100%); max-height: min(85vh, 720px); overflow: auto; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.res-pop-card.is-wide { width: min(680px, 100%); }
+.res-pop-card.is-time { overflow: visible; }
+.res-pop-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.res-pop-people { border-top: 0.5px solid var(--border); margin: 4px 0 0; padding-top: 12px; }
+.res-pop-people-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.res-pop-people h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--text); }
+.res-pop-cols, .res-dev-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) 32px; gap: 8px; align-items: center; }
+.res-pop-cols { margin-bottom: 4px; font-size: 11px; font-weight: 600; color: var(--text3); }
+.res-qa-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.res-dev-row { margin-bottom: 8px; }
+.res-pop-row .res-field { width: 100%; }
+.res-icon { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--text3); font-size: 18px; line-height: 1; cursor: pointer; }
+.res-icon:hover, .res-icon:focus-visible { background: var(--bg3); color: var(--text); outline: none; }
+.res-pop-card h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+.res-pop-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 12px; font-weight: 500; color: var(--text2); }
+.res-pop-field .res-field { width: 100%; }
+.res-combo { position: relative; }
+.res-person-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px; max-height: 168px; overflow: auto; border: 0.5px solid var(--border2); border-radius: 8px; background: var(--bg); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.res-person-list[hidden] { display: none; }
+.res-person-list button { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-size: 13px; padding: 6px 8px; cursor: pointer; }
+.res-person-list button:hover, .res-person-list button:focus-visible { background: var(--bg3); outline: none; }
+.res-combo-empty { padding: 6px 8px; color: var(--text3); font-size: 12px; }
+.res-pop-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--border); }
+.res-pop-actions .btn:first-child:not(:last-child) { margin-right: auto; }
+.res-pop-provinces { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.res-pop-provinces label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; color: var(--text); }
+.res-pop-provinces input { width: auto; accent-color: var(--blue); }
+.res-team { margin-top: 14px; padding: 12px; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--bg2); display: flex; flex-direction: column; gap: 8px; }
+.res-line, .res-actions, .res-provinces { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.res-label { flex: 0 0 110px; font-size: 12px; font-weight: 500; color: var(--text2); }
+.res-field { width: 220px; height: 32px; padding: 0 8px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+.res-field.res-date { width: 148px; }
+.res-pop-field .res-field.res-date { width: 100%; }
+.res-field.res-kind, .res-field.res-province-add { width: 150px; }
+.res-field:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
+.res-note { font-size: 12px; color: var(--text3); }
+.res-chip { border: 0.5px solid var(--border2); border-radius: 999px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; padding: 4px 8px; cursor: pointer; }
+.res-chip:hover { background: var(--bg3); }
+.res-actions { margin-top: 4px; }
 @media (prefers-color-scheme: dark) {
   .plan-shade.is-weekend, .plan-date.is-weekend { background: rgba(255,255,255,.04); }
 }
@@ -1823,6 +1954,26 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
             <span class="nav-label">Milestones</span>
           </button>
+          <div class="nav-group is-collapsed" data-group="resource-planning">
+            <button type="button" class="nav-group-toggle" data-group="resource-planning" aria-expanded="false" aria-controls="nav-group-resource-planning">
+              <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+              <span class="nav-label">Resource planning</span>
+            </button>
+            <div class="nav-group-body" id="nav-group-resource-planning">
+              <button type="button" class="nav-item" id="nav-resource-teams" data-page="resource-teams" title="Team Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="nav-label">Team Management</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-resource-holidays" data-page="resource-holidays" title="Holiday Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span class="nav-label">Holiday Management</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-resource-time" data-page="resource-time" title="Time Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+                <span class="nav-label">Time Management</span>
+              </button>
+            </div>
+          </div>
           <button type="button" class="nav-item" id="nav-users-config" data-page="users-config" title="Users">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span class="nav-label">Users</span>
@@ -2393,6 +2544,10 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <!-- Milestone Config -->
       <div class="page" id="page-milestones-config"></div>
 
+      <div class="page" id="page-resource-teams"></div>
+      <div class="page" id="page-resource-holidays"></div>
+      <div class="page" id="page-resource-time"></div>
+
       <div class="page" id="page-users-config">
         <div style="max-width:760px">
           <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Users</h2>
@@ -2938,6 +3093,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
               <h2>Release plan</h2>
               <span id="plan-title-release"></span>
               <span class="plan-grow"></span>
+              <div class="plan-phase-cards" id="plan-phase-cards" role="group" aria-label="QA, rejected, and closed"></div>
               <span id="plan-count" class="plan-count"></span>
               <button type="button" class="plan-text-btn" id="plan-fs" aria-pressed="false" onclick="togglePlanFullscreen()">Full screen</button>
             </div>
@@ -2967,6 +3123,36 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 </div>
               </div>
               <button type="button" class="plan-text-btn" onclick="planScrollToToday(true)">Today</button>
+              <div class="ms-wrap" id="plan-ms-wrap-project">
+                <button type="button" class="ms-btn" id="plan-project-filter-btn" aria-haspopup="true" aria-expanded="false" onclick="togglePlanProjectFilter()">
+                  <span id="plan-project-filter-label">Projects</span>
+                  <span class="ms-badge" id="plan-project-filter-count" style="display:none">0</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="ms-dropdown" id="plan-project-filter-dropdown">
+                  <div class="ms-dropdown-search"><input type="text" id="plan-project-search" placeholder="Search…" aria-label="Search projects" oninput="filterPlanProjectOptions()"></div>
+                  <div class="ms-options" id="plan-project-filter-options"></div>
+                  <div class="ms-footer">
+                    <button type="button" onclick="selectAllPlanProjects()">Select all</button>
+                    <button type="button" onclick="clearPlanProjects()">Clear</button>
+                  </div>
+                </div>
+              </div>
+              <div class="ms-wrap" id="plan-ms-wrap-scope">
+                <button type="button" class="ms-btn" id="plan-scope-filter-btn" aria-haspopup="true" aria-expanded="false" title="Scope Commitment" onclick="togglePlanScopeFilter()">
+                  <span id="plan-scope-filter-label">Scope Commitment</span>
+                  <span class="ms-badge" id="plan-scope-filter-count" style="display:none">0</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div class="ms-dropdown" id="plan-scope-filter-dropdown">
+                  <div class="ms-dropdown-search"><input type="text" id="plan-scope-search" placeholder="Search…" aria-label="Search scope commitment" oninput="filterPlanScopeOptions()"></div>
+                  <div class="ms-options" id="plan-scope-filter-options"></div>
+                  <div class="ms-footer">
+                    <button type="button" onclick="selectAllPlanScopes()">Select all</button>
+                    <button type="button" onclick="clearPlanScopes()">Clear</button>
+                  </div>
+                </div>
+              </div>
               <div class="plan-pop-wrap">
                 <button type="button" class="plan-menu-btn" data-plan-pop="plan-phases" onclick="planTogglePop('plan-phases')">Phases</button>
                 <div class="plan-pop" id="plan-phases"></div>
@@ -2984,7 +3170,9 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                   <label><input type="checkbox" data-col="prd" checked onchange="planToggleCol('prd', this.checked)"> PRD</label>
                   <label><input type="checkbox" data-col="dev" checked onchange="planToggleCol('dev', this.checked)"> DEV</label>
                   <label><input type="checkbox" data-col="qa" onchange="planToggleCol('qa', this.checked)"> QA</label>
-                  <label><input type="checkbox" data-col="est" checked onchange="planToggleCol('est', this.checked)"> Dev est</label>
+                  <label><input type="checkbox" data-col="scope" checked onchange="planToggleCol('scope', this.checked)"> Scope commitment</label>
+                  <label><input type="checkbox" data-col="est" checked onchange="planToggleCol('est', this.checked)"> Dev estimate</label>
+                  <label><input type="checkbox" data-col="actual" checked onchange="planToggleCol('actual', this.checked)"> Dev actual</label>
                   <label><input type="checkbox" data-col="developer" checked onchange="planToggleCol('developer', this.checked)"> Developer</label>
                   <label><input type="checkbox" data-col="status" checked onchange="planToggleCol('status', this.checked)"> Status</label>
                 </div>
@@ -3003,7 +3191,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                   <button type="button" class="plan-text-btn" onclick="planResetOrder()">Reset ticket order</button>
                 </div>
               </div>
-              <input id="plan-search" class="plan-search" type="search" placeholder="Search tickets" aria-label="Search tickets" oninput="planSearchInput()" />
+              <input id="plan-search" class="plan-search" type="search" placeholder="Ticket or developer" aria-label="Search by ticket or developer name" oninput="planSearchInput()" />
             </div>
           </div>
           <div class="plan-scroll" id="plan-scroll" tabindex="0" role="region" aria-label="Release plan timeline">
@@ -5790,7 +5978,7 @@ async function checkProxy() {
 // ── Deep linking (History API) ───────────────────────────────────────────────
 const STATIC_PAGES = new Set([
   'setup', 'ticket', 'velocity', 'data-gaps', 'analytics', 'release-report', 'quality-insights', 'quality-phase', 'quality-progress', 'team', 'release-plan', 'phase-timeline', 'log', 'scope-change',
-  'connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'fields', 'users-config'
+  'connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'resource-time', 'fields', 'users-config'
 ]);
 
 let _routeNavigating = false;
@@ -5896,6 +6084,18 @@ function applyPendingRouteState(page) {
     }
     const freeze = params.get('freeze');
     if (freeze && PLAN_FREEZE_LEVELS.some(item => item.id === freeze)) state.freeze = freeze;
+    const planProjects = params.get('projects');
+    if (planProjects) {
+      state.projects = planProjects.split(',').map(item => {
+        try { return decodeURIComponent(item.trim()); } catch (e) { return item.trim(); }
+      }).filter(Boolean);
+    }
+    const planScopes = params.get('scope');
+    if (planScopes) {
+      state.scopes = planScopes.split(',').map(item => {
+        try { return decodeURIComponent(item.trim()); } catch (e) { return item.trim(); }
+      }).filter(Boolean);
+    }
   }
 
   if (page === 'velocity') {
@@ -6267,8 +6467,14 @@ function collectRouteParams() {
     const phaseCsv = state.phases.join(',');
     if (phaseCsv !== PLAN_PHASES.filter(label => label !== 'Closed').join(',')) params.set('phases', phaseCsv);
     const colCsv = Object.entries(state.cols).filter(([, on]) => on).map(([id]) => id).join(',');
-    if (colCsv !== 'prd,dev,est,developer,status') params.set('cols', colCsv);
+    if (colCsv !== 'prd,dev,scope,est,actual,developer,status') params.set('cols', colCsv);
     if (state.freeze && state.freeze !== 'all') params.set('freeze', state.freeze);
+    if (Array.isArray(state.projects) && state.projects.length) {
+      params.set('projects', state.projects.map(item => encodeURIComponent(item)).join(','));
+    }
+    if (Array.isArray(state.scopes) && state.scopes.length) {
+      params.set('scope', state.scopes.map(item => encodeURIComponent(item)).join(','));
+    }
   } else if (page === 'phase-timeline' || page === 'quality-phase') {
     const projects = csvParam(getSelectedPhaseProjects());
     const developers = csvParam(getSelectedPhaseDevelopers());
@@ -6430,6 +6636,7 @@ function initDeepLinking() {
 
 // ── Navigation ───────────────────────────────────────────────────────────────
 function nav(id, opts = {}) {
+  if (id === 'resources-config') id = 'resource-teams';
   id = configPageForRole(id);
   if (id !== 'release-plan') document.body.classList.remove('plan-fs');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -6500,6 +6707,11 @@ function nav(id, opts = {}) {
   } else if (id === 'milestones-config') {
     document.getElementById('topbar-title').textContent = 'Milestones';
     renderMilestonesConfig();
+  } else if (id === 'resource-teams' || id === 'resource-holidays' || id === 'resource-time') {
+    document.getElementById('topbar-title').textContent = id === 'resource-holidays'
+      ? 'Holiday Management'
+      : (id === 'resource-time' ? 'Time Management' : 'Team Management');
+    renderResourcesConfig();
   } else if (id === 'fields') {
     document.getElementById('topbar-title').textContent = 'Field Configuration';
     renderFields();
@@ -18048,8 +18260,9 @@ function clearMs(id) {
 
 // Close dropdowns when clicking outside
 document.addEventListener('click', e => {
-  if (!e.target.closest('.ms-wrap')) {
+  if (e.target && e.target.isConnected !== false && !e.target.closest('.ms-wrap')) {
     document.querySelectorAll('.ms-dropdown.open').forEach(d => d.classList.remove('open'));
+    document.querySelectorAll('#page-release-plan .ms-btn[aria-expanded]').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
   }
   if (!e.target.closest('#ws-picker') && !e.target.closest('.ws-add-btn') && !e.target.closest('.ws-bulk-add')) {
     closeWorkspacePicker();
@@ -18083,7 +18296,9 @@ const PLAN_FREEZE_LEVELS = [
   { id: 'prd', label: 'Through PRD' },
   { id: 'dev', label: 'Through DEV' },
   { id: 'qa', label: 'Through QA' },
-  { id: 'est', label: 'Through dev est' },
+  { id: 'scope', label: 'Through scope commitment' },
+  { id: 'est', label: 'Through dev estimate' },
+  { id: 'actual', label: 'Through dev actual' },
   { id: 'developer', label: 'Through developer' },
   { id: 'status', label: 'Through status' },
   { id: 'all', label: 'All columns' },
@@ -18100,10 +18315,21 @@ function planState() {
       colour: 'commitment',
       hideUnused: false,
       phases: PLAN_PHASES.filter(label => label !== 'Closed'),
-      cols: { prd: true, dev: true, qa: false, est: true, developer: true, status: true },
+      cols: { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, developer: true, status: true },
       freeze: 'all',
+      projects: [],
+      scopes: [],
     };
   }
+  if (!Array.isArray(S._plan.projects)) S._plan.projects = [];
+  if (!Array.isArray(S._plan.scopes)) S._plan.scopes = [];
+  const colDefaults = { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, developer: true, status: true };
+  const prevCols = S._plan.cols || {};
+  const cols = {};
+  Object.keys(colDefaults).forEach(id => {
+    cols[id] = Object.prototype.hasOwnProperty.call(prevCols, id) ? !!prevCols[id] : colDefaults[id];
+  });
+  S._plan.cols = cols;
   return S._plan;
 }
 
@@ -18272,10 +18498,14 @@ function collectPlanTickets() {
       if (commitment && typeof commitment !== 'string') commitment = commitment.value || commitment.name || '';
       tickets.push({
         key: issue.key,
+        projectKey: proj.key,
+        projectName: proj.name || proj.key,
+        projectColor: proj.color || '',
         summary: issue.fields?.summary || '',
         status,
         phase: planPhaseLabel(status),
         estimate: hasEst ? getIssueDays(issue, 'cf_devest', 'customfield_14042') : null,
+        hasActual: !!hasAct,
         actual: hasAct ? getIssueDays(issue, 'cf_devact', 'customfield_16133') : null,
         developer: getDev(issue),
         product: planFieldUser(issue, 'cf_product'),
@@ -18305,6 +18535,7 @@ function planHorizonDates() {
   }).filter(Boolean);
   return {
     capacityThrough: dates.FF || dates.DF || '',
+    capacityLabel: dates.FF ? 'Feature Freeze' : (dates.DF ? 'Dev Freeze' : ''),
     viewThrough: dates.GA || '',
     releaseName: names.join(', '),
     milestones,
@@ -18363,12 +18594,278 @@ function planSyncControls(state) {
   }
 }
 
-function planRenderMenus(state, model) {
+function planPruneProjects(tickets) {
+  const state = planState();
+  const catalog = planProjectCatalog(tickets);
+  if (!catalog.length) return;
+  const known = new Set(catalog.map(item => item.key));
+  const kept = state.projects.filter(key => known.has(key));
+  if (kept.length !== state.projects.length) state.projects = kept;
+}
+
+function planProjectCatalog(tickets) {
+  const byKey = new Map();
+  (tickets || []).forEach(ticket => {
+    const key = String(ticket && ticket.projectKey || '').trim();
+    if (!key || byKey.has(key)) return;
+    byKey.set(key, {
+      key,
+      name: String(ticket.projectName || key),
+      color: ticket.projectColor || (typeof jiraProjectColor === 'function' ? jiraProjectColor(key) : '#888780'),
+    });
+  });
+  return [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function planSyncProjectButton() {
+  const selected = planState().projects;
+  const label = document.getElementById('plan-project-filter-label');
+  const badge = document.getElementById('plan-project-filter-count');
+  const btn = document.getElementById('plan-project-filter-btn');
+  if (!label || !btn) return;
+  if (!selected.length) {
+    label.textContent = 'Projects';
+    if (badge) badge.style.display = 'none';
+    btn.classList.remove('has-selection');
+  } else {
+    label.textContent = 'Projects';
+    if (badge) {
+      badge.textContent = String(selected.length);
+      badge.style.display = '';
+    }
+    btn.classList.add('has-selection');
+  }
+}
+
+function planRenderProjectMenu(tickets) {
+  const optionsEl = document.getElementById('plan-project-filter-options');
+  if (!optionsEl) return;
+  const state = planState();
+  const catalog = planProjectCatalog(tickets);
+  const selected = new Set(state.projects);
+  optionsEl.innerHTML = catalog.length
+    ? catalog.map(item => {
+      const name = item.name && item.name !== item.key ? item.name : '';
+      return '<label class="ms-option" data-value="' + esc(item.key) + '">'
+        + '<input type="checkbox" value="' + esc(item.key) + '"' + (selected.has(item.key) ? ' checked' : '') + ' onchange="planToggleProject(this.value, this.checked)">'
+        + '<span class="ms-option-label" title="' + esc(name ? item.key + ' · ' + name : item.key) + '">'
+        + '<span class="plan-proj-dot" style="background:' + esc(item.color || '#888780') + '"></span>'
+        + esc(item.key) + (name ? '<span class="plan-proj-name">' + esc(name) + '</span>' : '')
+        + '</span></label>';
+    }).join('')
+    : '<div class="plan-proj-empty">No projects in this release.</div>';
+  filterPlanProjectOptions();
+  planSyncProjectButton();
+}
+
+function togglePlanProjectFilter() {
+  planOpenFilter('plan-project-filter-dropdown', 'plan-project-filter-btn', 'plan-project-search');
+}
+
+function filterPlanProjectOptions() {
+  const q = (document.getElementById('plan-project-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#plan-project-filter-options .ms-option').forEach(el => {
+    const text = (el.textContent || '').toLowerCase();
+    el.style.display = !q || text.includes(q) ? '' : 'none';
+  });
+}
+
+function planToggleProject(key, on) {
+  const state = planState();
+  const next = state.projects.filter(item => item !== key);
+  if (on && key) next.push(key);
+  state.projects = next;
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+function selectAllPlanProjects() {
+  const optionsEl = document.getElementById('plan-project-filter-options');
+  if (!optionsEl) return;
+  const selected = new Set(planState().projects);
+  optionsEl.querySelectorAll('.ms-option').forEach(option => {
+    if (option.style.display === 'none') return;
+    const box = option.querySelector('input[type="checkbox"]');
+    if (!box) return;
+    box.checked = true;
+    selected.add(box.value);
+  });
+  planState().projects = [...selected];
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+function clearPlanProjects() {
+  planState().projects = [];
+  const search = document.getElementById('plan-project-search');
+  if (search) search.value = '';
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+const PLAN_SCOPE_RANK = ['Committed', 'Stretch', 'Opportunistic', 'Customer Committed', 'Request To Commit', 'Commit CarryOver', 'Commitment Gap', 'No commitment'];
+
+function planScopeLabel(ticket) {
+  const label = String(ticket && ticket.commitment || '').trim();
+  return label || 'No commitment';
+}
+
+function planScopeCatalog(tickets) {
+  const seen = new Set();
+  (tickets || []).forEach(ticket => seen.add(planScopeLabel(ticket)));
+  return [...seen].sort((a, b) => {
+    const ai = PLAN_SCOPE_RANK.indexOf(a);
+    const bi = PLAN_SCOPE_RANK.indexOf(b);
+    if (ai !== -1 || bi !== -1) return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    return a.localeCompare(b);
+  });
+}
+
+function planPruneScopes(tickets) {
+  const state = planState();
+  const catalog = planScopeCatalog(tickets);
+  if (!catalog.length) return;
+  const known = new Set(catalog);
+  const kept = state.scopes.filter(label => known.has(label));
+  if (kept.length !== state.scopes.length) state.scopes = kept;
+}
+
+function planScopeColor(label) {
+  if (window.ReleasePlan && typeof ReleasePlan.commitmentColor === 'function') return ReleasePlan.commitmentColor(label === 'No commitment' ? '' : label);
+  return '#888780';
+}
+
+function planSyncScopeButton() {
+  const selected = planState().scopes;
+  const label = document.getElementById('plan-scope-filter-label');
+  const badge = document.getElementById('plan-scope-filter-count');
+  const btn = document.getElementById('plan-scope-filter-btn');
+  if (!label || !btn) return;
+  label.textContent = 'Scope Commitment';
+  if (!selected.length) {
+    if (badge) badge.style.display = 'none';
+    btn.classList.remove('has-selection');
+  } else {
+    if (badge) {
+      badge.textContent = String(selected.length);
+      badge.style.display = '';
+    }
+    btn.classList.add('has-selection');
+  }
+}
+
+function planRenderScopeMenu(tickets) {
+  const optionsEl = document.getElementById('plan-scope-filter-options');
+  if (!optionsEl) return;
+  const state = planState();
+  const catalog = planScopeCatalog(tickets);
+  const selected = new Set(state.scopes);
+  optionsEl.innerHTML = catalog.length
+    ? catalog.map(label => {
+      return '<label class="ms-option" data-value="' + esc(label) + '">'
+        + '<input type="checkbox" value="' + esc(label) + '"' + (selected.has(label) ? ' checked' : '') + ' onchange="planToggleScope(this.value, this.checked)">'
+        + '<span class="ms-option-label" title="' + esc(label) + '">'
+        + '<span class="plan-proj-dot" style="background:' + esc(planScopeColor(label)) + '"></span>'
+        + esc(label)
+        + '</span></label>';
+    }).join('')
+    : '<div class="plan-proj-empty">No scope commitment in this release.</div>';
+  filterPlanScopeOptions();
+  planSyncScopeButton();
+}
+
+function togglePlanScopeFilter() {
+  planOpenFilter('plan-scope-filter-dropdown', 'plan-scope-filter-btn', 'plan-scope-search');
+}
+
+function filterPlanScopeOptions() {
+  const q = (document.getElementById('plan-scope-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#plan-scope-filter-options .ms-option').forEach(el => {
+    const text = (el.textContent || '').toLowerCase();
+    el.style.display = !q || text.includes(q) ? '' : 'none';
+  });
+}
+
+function planToggleScope(label, on) {
+  const state = planState();
+  const next = state.scopes.filter(item => item !== label);
+  if (on && label) next.push(label);
+  state.scopes = next;
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+function selectAllPlanScopes() {
+  const optionsEl = document.getElementById('plan-scope-filter-options');
+  if (!optionsEl) return;
+  const selected = new Set(planState().scopes);
+  optionsEl.querySelectorAll('.ms-option').forEach(option => {
+    if (option.style.display === 'none') return;
+    const box = option.querySelector('input[type="checkbox"]');
+    if (!box) return;
+    box.checked = true;
+    selected.add(box.value);
+  });
+  planState().scopes = [...selected];
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+function clearPlanScopes() {
+  planState().scopes = [];
+  const search = document.getElementById('plan-scope-search');
+  if (search) search.value = '';
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+function planOpenFilter(dropdownId, buttonId, searchId) {
+  const dropdown = document.getElementById(dropdownId);
+  const btn = document.getElementById(buttonId);
+  if (!dropdown) return;
+  const open = dropdown.classList.contains('open');
+  document.querySelectorAll('.ms-dropdown.open').forEach(node => node.classList.remove('open'));
+  document.querySelectorAll('.plan-pop.open').forEach(node => node.classList.remove('open'));
+  document.querySelectorAll('#page-release-plan .ms-btn[aria-expanded]').forEach(node => node.setAttribute('aria-expanded', 'false'));
+  if (!open) {
+    dropdown.classList.add('open');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    const search = searchId && document.getElementById(searchId);
+    if (search) search.focus();
+  }
+}
+
+function planPhaseCardsHtml(counts, phases) {
+  const selected = new Set(phases || []);
+  return ['QA', 'Rejected / Replied', 'Closed'].map(label => {
+    const on = selected.has(label);
+    const tone = label === 'QA' ? 'is-qa' : (label === 'Closed' ? 'is-closed' : 'is-bounced');
+    const title = (on ? 'Hide ' : 'Show ') + label + ' tickets on this plan';
+    const button = '<button type="button" class="phase-visibility" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + esc(title) + '" onclick="event.stopPropagation();planTogglePhase(decodeURIComponent(\'' + encodeURIComponent(label) + '\'), ' + (on ? 'false' : 'true') + ')">' + (on ? 'Hide' : 'Show') + '</button>';
+    return '<div class="stat-card is-mini ' + tone + (on ? '' : ' is-phase-hidden') + '"><div class="stat-card-top"><div class="sl">' + esc(label) + '</div>' + button + '</div><div class="sv">' + (counts[label] || 0) + '</div></div>';
+  }).join('');
+}
+
+function planRenderPhaseCards(state, tickets) {
+  const root = document.getElementById('plan-phase-cards');
+  if (!root || !window.ReleasePlan || typeof ReleasePlan.phaseCardCounts !== 'function') return;
+  const counts = ReleasePlan.phaseCardCounts(tickets, {
+    query: document.getElementById('plan-search')?.value || '',
+    projects: state.projects.length ? state.projects : null,
+    scopes: state.scopes.length ? state.scopes : null,
+  });
+  root.innerHTML = planPhaseCardsHtml(counts, state.phases);
+}
+
+function planRenderMenus(state, model, tickets) {
+  planRenderProjectMenu(tickets);
+  planRenderScopeMenu(tickets);
+  planRenderPhaseCards(state, tickets);
   const phases = document.getElementById('plan-phases');
   if (phases) {
     const selected = new Set(state.phases);
     phases.innerHTML = PLAN_PHASES.map(label => {
-      return '<label><input type="checkbox" value="' + esc(label) + '"' + (selected.has(label) ? ' checked' : '') + ' onchange="planTogglePhase(this.value, this.checked)"> ' + esc(label) + '</label>';
+      return '<label><input type="checkbox" value="' + esc(label) + '"' + (selected.has(label) ? ' checked' : '') + ' onchange="planTogglePhase(this.value, this.checked, true)"> ' + esc(label) + '</label>';
     }).join('');
   }
   const freezeMenu = document.getElementById('plan-freeze');
@@ -18396,6 +18893,514 @@ function planScrollToToday(smooth) {
   scroll.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
 }
 
+function planClosures() {
+  if (!window.Resources) return {};
+  return Resources.closureIndex(S.resources);
+}
+
+function planBlocked(name) {
+  if (!window.Resources) return null;
+  return Resources.closuresFor(planClosures(), name);
+}
+
+function resourceAddPerson(set, val) {
+  if (val == null || val === '') return;
+  if (Array.isArray(val)) {
+    val.forEach(item => resourceAddPerson(set, item));
+    return;
+  }
+  const name = typeof val === 'string' ? val.trim() : String((val && (val.displayName || val.name)) || '').trim();
+  if (!name || /^unassigned$/i.test(name)) return;
+  set.add(name);
+}
+
+function resourceFieldValue(issue, alias, fallback) {
+  const cf = ALL_FIELDS.find(f => f.id === alias);
+  const fieldId = (cf ? jiraId(cf) : null) || fallback;
+  return issue && issue.fields ? issue.fields[fieldId] : null;
+}
+
+function resourcePersonNames() {
+  const developers = new Set();
+  const product = new Set();
+  const qas = new Set();
+  const buckets = [];
+  if (S.releaseCache && typeof S.releaseCache === 'object') {
+    Object.keys(S.releaseCache).forEach(name => buckets.push(S.releaseCache[name]));
+  }
+  if (S.cache) buckets.push(S.cache);
+  buckets.forEach(bucket => {
+    if (!bucket || typeof bucket !== 'object') return;
+    Object.keys(bucket).forEach(key => {
+      const data = bucket[key];
+      if (!data || data.err || !Array.isArray(data.issues)) return;
+      data.issues.forEach(issue => {
+        resourceAddPerson(developers, resourceFieldValue(issue, 'cf_dev', 'customfield_10206'));
+        resourceAddPerson(product, resourceFieldValue(issue, 'cf_product', 'customfield_10207'));
+        resourceAddPerson(qas, issue.fields && issue.fields.assignee);
+      });
+    });
+  });
+  const saved = window.Resources ? Resources.normalizeResources(S.resources) : { teams: [] };
+  saved.teams.forEach(team => {
+    resourceAddPerson(developers, team.devManager);
+    team.developers.forEach(dev => resourceAddPerson(developers, dev.name));
+    resourceAddPerson(product, team.prodManager);
+    team.qas.forEach(name => resourceAddPerson(qas, name));
+  });
+  const sort = set => [...set].sort((a, b) => a.localeCompare(b));
+  return { developers: sort(developers), product: sort(product), qas: sort(qas) };
+}
+
+function resourceSection() {
+  if (S.page === 'resource-holidays') return 'holidays';
+  if (S.page === 'resource-time' || S._resourceTab === 'time') return 'time';
+  return 'teams';
+}
+
+function renderResourcesConfig() {
+  const section = resourceSection();
+  const hostId = section === 'holidays' ? 'page-resource-holidays' : (section === 'time' ? 'page-resource-time' : 'page-resource-teams');
+  const page = document.getElementById(hostId);
+  if (!page) return;
+  ['page-resource-teams', 'page-resource-holidays', 'page-resource-time'].forEach(id => {
+    if (id === hostId) return;
+    const other = document.getElementById(id);
+    if (other) other.innerHTML = '';
+  });
+  if (!window.Resources) {
+    page.innerHTML = '<div class="info-box">Resources is unavailable. Restart the dashboard server so it can serve resources.js.</div>';
+    return;
+  }
+  const editor = S._resourceEditor;
+  if (editor) {
+    const fits = (section === 'teams' && editor.kind === 'team')
+      || (section === 'holidays' && editor.kind === 'holiday')
+      || (section === 'time' && (editor.kind === 'timeoff' || editor.kind === 'month'));
+    if (!fits) S._resourceEditor = null;
+  }
+  const data = Resources.normalizeResources(S.resources);
+  if (S._resourceTeamId && !data.teams.some(team => team.id === S._resourceTeamId)) S._resourceTeamId = '';
+  page.innerHTML = Resources.renderPage(data, {
+    section: section,
+    teamId: S._resourceTeamId || '',
+    query: S._resourceTimeQuery || '',
+    start: /^\d{4}-\d{2}$/.test(String(S._resourceStart || '')) ? S._resourceStart : '',
+    today: (function () {
+      const now = new Date();
+      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-01';
+    })(),
+    people: resourcePersonNames(),
+    editor: S._resourceEditor || null,
+  });
+  if (S._resourceTimeFocus === 'search') {
+    const search = page.querySelector('#res-time-search');
+    if (search) {
+      search.focus();
+      const end = search.value.length;
+      if (search.setSelectionRange) search.setSelectionRange(end, end);
+    }
+    S._resourceTimeFocus = '';
+  } else {
+    const focus = page.querySelector('.res-pop .res-field');
+    if (focus) focus.focus();
+  }
+}
+
+function resourceCommit(next, rerender) {
+  if (!window.Resources) return;
+  S.resources = Resources.normalizeResources(next);
+  persist();
+  if (rerender) renderResourcesConfig();
+  const msg = document.getElementById('res-save-msg');
+  if (msg) msg.textContent = 'Saved to config/resources.json';
+}
+
+function resourceSetTab(tab) {
+  S._resourceTab = tab === 'time' ? 'time' : 'teams';
+  S._resourceEditor = null;
+  nav(tab === 'time' ? 'resource-time' : (tab === 'holidays' ? 'resource-holidays' : 'resource-teams'));
+}
+
+function resourceOpenEditor(kind, a, b, c) {
+  if (kind === 'team') S._resourceEditor = { kind, id: a || 'new' };
+  else if (kind === 'member') S._resourceEditor = { kind, teamId: a, role: b, index: c === 'new' || c == null ? (b === 'devManager' || b === 'prodManager' ? 0 : 'new') : Number(c) };
+  else if (kind === 'holiday') S._resourceEditor = { kind, id: a || 'new' };
+  else if (kind === 'timeoff') S._resourceEditor = { kind, id: a || 'new', person: b || '', teamId: c || '' };
+  else return;
+  renderResourcesConfig();
+}
+
+function resourceCloseEditor() {
+  S._resourceEditor = null;
+  renderResourcesConfig();
+}
+
+function resourceTeamRows() {
+  const developers = [...document.querySelectorAll('.res-dev-row')].map(row => {
+    const province = row.querySelector('.res-dev-province');
+    return {
+      origin: row.getAttribute('data-origin') || '',
+      name: (row.querySelector('.res-dev-name') || {}).value || '',
+      country: (row.querySelector('.res-dev-country') || {}).value || '',
+      province: province ? province.value : '',
+    };
+  });
+  const qas = [...document.querySelectorAll('.res-qa-row')].map(row => ({
+    name: (row.querySelector('.res-qa-name') || {}).value || '',
+  }));
+  return { developers, qas };
+}
+
+function resourceTeamRefresh(change) {
+  const editor = S._resourceEditor;
+  if (!editor || editor.kind !== 'team') return;
+  const draft = resourceEditorDraft();
+  const rows = resourceTeamRows();
+  draft.developers = rows.developers;
+  draft.qas = rows.qas;
+  if (typeof change === 'function') change(draft);
+  editor.draft = draft;
+  renderResourcesConfig();
+}
+
+function resourceAddDevRow() {
+  resourceTeamRefresh(draft => { draft.developers.push({ origin: '', name: '', country: '', province: '' }); });
+}
+
+function resourceRemoveDevRow(index) {
+  resourceTeamRefresh(draft => { draft.developers.splice(index, 1); });
+}
+
+function resourceAddQaRow() {
+  resourceTeamRefresh(draft => { draft.qas.push({ name: '' }); });
+}
+
+function resourceRemoveQaRow(index) {
+  resourceTeamRefresh(draft => { draft.qas.splice(index, 1); });
+}
+
+function resourceEditorDraft() {
+  const value = id => {
+    const el = document.getElementById(id);
+    return el ? el.value : '';
+  };
+  return {
+    name: value('res-edit-name'),
+    person: value('res-edit-person'),
+    devManager: value('res-edit-dev'),
+    prodManager: value('res-edit-prod'),
+    country: value('res-edit-country'),
+    province: value('res-edit-province'),
+    start: value('res-edit-start'),
+    end: value('res-edit-end'),
+    note: value('res-edit-note'),
+    teamId: value('res-edit-team'),
+    type: value('res-edit-type') || 'vacation',
+    provinces: [...document.querySelectorAll('input[name="res-edit-province"]:checked')].map(el => el.value),
+  };
+}
+
+function resourceEditCountry(value) {
+  const editor = S._resourceEditor;
+  if (!editor) return;
+  editor.draft = resourceEditorDraft();
+  editor.draft.country = value;
+  if (!Resources.isCanada(value)) {
+    editor.draft.province = '';
+    editor.draft.provinces = [];
+  }
+  renderResourcesConfig();
+}
+
+function resourceDeleteEditor() {
+  const editor = S._resourceEditor;
+  if (!editor) return;
+  S._resourceEditor = null;
+  if (editor.kind === 'team') resourceRemoveTeam(editor.id);
+  else if (editor.kind === 'member' && editor.role === 'developer') resourceRemoveDeveloper(editor.teamId, editor.index);
+  else if (editor.kind === 'member' && editor.role === 'qa') resourceRemoveQa(editor.teamId, editor.index);
+  else if (editor.kind === 'holiday') resourceRemoveHoliday(editor.id);
+  else if (editor.kind === 'timeoff') resourceRemoveTimeOff(editor.id);
+  else renderResourcesConfig();
+}
+
+function resourceSaveEditor() {
+  const editor = S._resourceEditor;
+  if (!editor || !window.Resources) return;
+  const draft = resourceEditorDraft();
+  let data = Resources.normalizeResources(S.resources);
+  if (editor.kind === 'team') {
+    let team;
+    if (editor.id === 'new') {
+      data = Resources.addTeam(data);
+      team = data.teams[data.teams.length - 1];
+    } else team = data.teams.find(item => item.id === editor.id);
+    if (!team) return;
+    const prevDev = team.devManager;
+    const prevProd = team.prodManager;
+    const rows = resourceTeamRows();
+    team.name = draft.name;
+    team.devManager = draft.devManager;
+    team.prodManager = draft.prodManager;
+    team.developers = rows.developers.filter(dev => String(dev.name || '').trim()).map(dev => ({
+      name: dev.name,
+      country: dev.country,
+      province: Resources.isCanada(dev.country) ? dev.province : '',
+    }));
+    team.qas = rows.qas.map(qa => String(qa.name || '').trim()).filter(Boolean);
+    if (draft.devManager) data = Resources.retargetOrphan(data, prevDev, draft.devManager);
+    if (draft.prodManager) data = Resources.retargetOrphan(data, prevProd, draft.prodManager);
+    rows.developers.forEach(dev => {
+      if (dev.origin && dev.name && dev.origin !== dev.name) data = Resources.retargetOrphan(data, dev.origin, dev.name);
+    });
+  } else if (editor.kind === 'member') {
+    const team = data.teams.find(item => item.id === editor.teamId);
+    if (!team) return;
+    if ((editor.role === 'developer' || editor.role === 'qa') && editor.index === 'new' && !String(draft.person || '').trim()) return;
+    if (editor.role === 'devManager') {
+      const prev = team.devManager;
+      team.devManager = draft.person;
+      if (draft.person) data = Resources.retargetOrphan(data, prev, draft.person);
+    } else if (editor.role === 'prodManager') {
+      const prev = team.prodManager;
+      team.prodManager = draft.person;
+      if (draft.person) data = Resources.retargetOrphan(data, prev, draft.person);
+    } else if (editor.role === 'developer') {
+      if (editor.index === 'new') data = Resources.addDeveloper(data, editor.teamId);
+      const nextTeam = data.teams.find(item => item.id === editor.teamId);
+      const dev = nextTeam && nextTeam.developers[editor.index === 'new' ? nextTeam.developers.length - 1 : editor.index];
+      if (!dev) return;
+      const prev = dev.name;
+      dev.name = draft.person;
+      dev.country = draft.country;
+      dev.province = Resources.isCanada(draft.country) ? draft.province : '';
+      if (draft.person) data = Resources.retargetOrphan(data, prev, draft.person);
+    } else if (editor.role === 'qa') {
+      if (editor.index === 'new') data = Resources.addQa(data, editor.teamId);
+      const nextTeam = data.teams.find(item => item.id === editor.teamId);
+      const index = editor.index === 'new' ? nextTeam.qas.length - 1 : editor.index;
+      if (!nextTeam || typeof nextTeam.qas[index] !== 'string') return;
+      nextTeam.qas[index] = draft.person;
+    }
+  } else if (editor.kind === 'holiday') {
+    if (editor.id === 'new') data = Resources.addHoliday(data);
+    const holiday = editor.id === 'new' ? data.holidays[data.holidays.length - 1] : data.holidays.find(item => item.id === editor.id);
+    if (!holiday) return;
+    holiday.name = draft.name;
+    holiday.country = draft.country || 'Canada';
+    holiday.start = draft.start;
+    holiday.end = draft.end;
+    holiday.provinces = Resources.isCanada(holiday.country) ? draft.provinces : [];
+  } else if (editor.kind === 'timeoff') {
+    const person = resourceResolvePerson(draft.person);
+    if (!person) return;
+    draft.person = person;
+    if (editor.id === 'new') data = Resources.addTimeOff(data, draft.person);
+    const item = editor.id === 'new' ? data.timeOff[data.timeOff.length - 1] : data.timeOff.find(entry => entry.id === editor.id);
+    if (!item) return;
+    item.person = draft.person;
+    item.type = draft.type;
+    item.start = draft.start;
+    item.end = draft.end;
+    item.note = draft.note;
+  }
+  S._resourceEditor = null;
+  resourceCommit(data, true);
+}
+
+function resourceSelectTeam(id) {
+  S._resourceTeamId = id;
+  renderResourcesConfig();
+}
+
+function resourceShiftYear(delta) {
+  const now = new Date();
+  const base = /^\d{4}-\d{2}$/.test(String(S._resourceStart || ''))
+    ? S._resourceStart
+    : now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const next = new Date(Number(base.slice(0, 4)), Number(base.slice(5, 7)) - 1 + (Number(delta) || 0) * 12, 1);
+  S._resourceStart = next.getFullYear() + '-' + String(next.getMonth() + 1).padStart(2, '0');
+  S._resourceEditor = null;
+  renderResourcesConfig();
+}
+
+function resourceOpenMonth(person, month) {
+  S._resourceEditor = { kind: 'month', person: person || '', month: month || '' };
+  renderResourcesConfig();
+}
+
+function resourceTimeSearch(value) {
+  S._resourceTimeQuery = value || '';
+  S._resourceTimeFocus = 'search';
+  renderResourcesConfig();
+}
+
+function resourceTimeRefresh() {
+  const editor = S._resourceEditor;
+  if (!editor || editor.kind !== 'timeoff') return;
+  editor.draft = resourceEditorDraft();
+  editor.teamId = editor.draft.teamId;
+  renderResourcesConfig();
+}
+
+function resourceKnownPeople() {
+  if (!window.Resources) return [];
+  const data = Resources.normalizeResources(S.resources);
+  const names = [];
+  function add(name) {
+    const cleaned = String(name || '').trim();
+    if (!cleaned || names.some(item => item.toLowerCase() === cleaned.toLowerCase())) return;
+    names.push(cleaned);
+  }
+  data.teams.forEach(team => {
+    add(team.devManager);
+    add(team.prodManager);
+    team.developers.forEach(dev => add(dev.name));
+    team.qas.forEach(add);
+  });
+  data.timeOff.forEach(item => add(item.person));
+  return names;
+}
+
+function resourceResolvePerson(value) {
+  const wanted = String(value || '').trim().toLowerCase();
+  if (!wanted) return '';
+  const names = resourceKnownPeople();
+  const exact = names.find(name => name.toLowerCase() === wanted);
+  if (exact) return exact;
+  const hits = names.filter(name => name.toLowerCase().indexOf(wanted) !== -1);
+  return hits.length === 1 ? hits[0] : '';
+}
+
+function resourceFilterPerson() {
+  const input = document.getElementById('res-edit-person');
+  const list = document.getElementById('res-person-list');
+  if (!input || !list) return;
+  const q = input.value.trim().toLowerCase();
+  let shown = 0;
+  list.querySelectorAll('button[data-name]').forEach(btn => {
+    const name = (btn.getAttribute('data-name') || '').toLowerCase();
+    const match = !q || name.indexOf(q) !== -1;
+    btn.parentElement.hidden = !match;
+    if (match) shown += 1;
+  });
+  const empty = list.querySelector('.res-combo-empty');
+  if (empty) empty.hidden = shown > 0;
+  list.hidden = false;
+}
+
+function resourcePickPerson(name) {
+  const input = document.getElementById('res-edit-person');
+  if (input) input.value = name || '';
+  resourceHidePersonList();
+}
+
+function resourceHidePersonList() {
+  const list = document.getElementById('res-person-list');
+  if (list) list.hidden = true;
+}
+
+function resourcePaintType(select) {
+  const wrap = document.getElementById('res-type-wrap');
+  if (!wrap || !select) return;
+  wrap.className = 'res-type is-' + (select.value || 'other');
+}
+
+function resourceAddTeam() {
+  resourceCommit(Resources.addTeam(S.resources), true);
+}
+
+function resourceRemoveTeam(id) {
+  const team = Resources.normalizeResources(S.resources).teams.find(item => item.id === id);
+  const name = team && team.name ? team.name : 'this team';
+  if (!confirm('Remove ' + name + '? Days off already recorded for its people stay on the release plan.')) return;
+  resourceCommit(Resources.removeTeam(S.resources, id), true);
+}
+
+function resourceSetTeamField(id, field, value) {
+  const data = Resources.normalizeResources(S.resources);
+  const team = data.teams.find(item => item.id === id);
+  if (!team || (field !== 'name' && field !== 'devManager' && field !== 'prodManager')) return;
+  const previous = team[field];
+  team[field] = value;
+  const next = field !== 'name' && value ? Resources.retargetOrphan(data, previous, value) : data;
+  resourceCommit(next, field !== 'name');
+}
+
+function resourceAddDeveloper(teamId) {
+  resourceCommit(Resources.addDeveloper(S.resources, teamId), true);
+}
+
+function resourceRemoveDeveloper(teamId, index) {
+  resourceCommit(Resources.removeDeveloper(S.resources, teamId, index), true);
+}
+
+function resourceSetDeveloper(teamId, index, field, value) {
+  const data = Resources.normalizeResources(S.resources);
+  const team = data.teams.find(item => item.id === teamId);
+  const dev = team && team.developers[index];
+  if (!dev || (field !== 'name' && field !== 'country' && field !== 'province')) return;
+  const previous = dev.name;
+  dev[field] = value;
+  if (field === 'country' && !Resources.isCanada(value)) dev.province = '';
+  const next = field === 'name' && value ? Resources.retargetOrphan(data, previous, value) : data;
+  resourceCommit(next, true);
+}
+
+function resourceAddQa(teamId) {
+  resourceCommit(Resources.addQa(S.resources, teamId), true);
+}
+
+function resourceRemoveQa(teamId, index) {
+  resourceCommit(Resources.removeQa(S.resources, teamId, index), true);
+}
+
+function resourceSetQa(teamId, index, value) {
+  const data = Resources.normalizeResources(S.resources);
+  const team = data.teams.find(item => item.id === teamId);
+  if (!team || typeof team.qas[index] !== 'string') return;
+  team.qas[index] = value;
+  resourceCommit(data, true);
+}
+
+function resourceAddHoliday() {
+  resourceCommit(Resources.addHoliday(S.resources), true);
+}
+
+function resourceRemoveHoliday(id) {
+  resourceCommit(Resources.removeHoliday(S.resources, id), true);
+}
+
+function resourceSetHoliday(id, field, value) {
+  const data = Resources.normalizeResources(S.resources);
+  const holiday = data.holidays.find(item => item.id === id);
+  if (!holiday || (field !== 'name' && field !== 'country' && field !== 'start' && field !== 'end')) return;
+  holiday[field] = value;
+  if (field === 'country' && !Resources.isCanada(value)) holiday.provinces = [];
+  resourceCommit(data, field !== 'name');
+}
+
+function resourceToggleProvince(id, code, on) {
+  resourceCommit(Resources.toggleProvince(S.resources, id, code, on), true);
+}
+
+function resourceAddTimeOff(person) {
+  resourceCommit(Resources.addTimeOff(S.resources, person), true);
+}
+
+function resourceRemoveTimeOff(id) {
+  resourceCommit(Resources.removeTimeOff(S.resources, id), true);
+}
+
+function resourceSetTimeOff(id, field, value) {
+  const data = Resources.normalizeResources(S.resources);
+  const item = data.timeOff.find(entry => entry.id === id);
+  if (!item || (field !== 'type' && field !== 'start' && field !== 'end' && field !== 'note' && field !== 'person')) return;
+  item[field] = value;
+  resourceCommit(data, field !== 'note');
+}
+
 function renderReleasePlan(opts) {
   const board = document.getElementById('plan-board');
   if (!board) return;
@@ -18409,9 +19414,13 @@ function renderReleasePlan(opts) {
   const keepLeft = opts && opts.keepScroll && scroll ? scroll.scrollLeft : null;
   const keepTop = opts && opts.keepScroll && scroll ? scroll.scrollTop : null;
   const horizon = planHorizonDates();
+  const tickets = collectPlanTickets();
+  planPruneProjects(tickets);
+  planPruneScopes(tickets);
   const model = ReleasePlan.buildReleasePlan({
     today: planToday(),
     capacityThrough: horizon.capacityThrough,
+    capacityLabel: horizon.capacityLabel,
     viewThrough: horizon.viewThrough,
     zoom: state.zoom,
     size: state.size,
@@ -18419,11 +19428,14 @@ function renderReleasePlan(opts) {
     rows: state.rows,
     hideUnused: state.hideUnused,
     phases: state.phases,
+    projects: state.projects.length ? state.projects : null,
+    scopes: state.scopes.length ? state.scopes : null,
     query: document.getElementById('plan-search')?.value || '',
     overrides: planOverrides(),
     order: planOrders(),
-    tickets: collectPlanTickets(),
+    tickets,
     milestones: horizon.milestones,
+    closures: planClosures(),
   });
   board.innerHTML = ReleasePlan.renderReleasePlanBoard(model, {
     columns: state.cols,
@@ -18436,7 +19448,7 @@ function renderReleasePlan(opts) {
   const countEl = document.getElementById('plan-count');
   if (countEl) countEl.textContent = model.shown + ' of ' + model.total;
   planSyncControls(state);
-  planRenderMenus(state, model);
+  planRenderMenus(state, model, tickets);
   if (keepLeft != null && scroll) {
     scroll.scrollLeft = keepLeft;
     scroll.scrollTop = keepTop;
@@ -18453,14 +19465,14 @@ function planSet(key, value) {
   if (!_routeNavigating) syncRoute();
 }
 
-function planTogglePhase(label, on) {
+function planTogglePhase(label, on, keepOpen) {
   const state = planState();
   const selected = new Set(state.phases);
   if (on) selected.add(label);
   else selected.delete(label);
   state.phases = PLAN_PHASES.filter(item => selected.has(item));
   renderReleasePlan({ keepScroll: true });
-  document.getElementById('plan-phases')?.classList.add('open');
+  if (keepOpen) document.getElementById('plan-phases')?.classList.add('open');
   if (!_routeNavigating) syncRoute();
 }
 
@@ -18492,6 +19504,8 @@ function planTogglePop(id) {
   if (!el) return;
   const open = el.classList.contains('open');
   document.querySelectorAll('.plan-pop.open').forEach(node => node.classList.remove('open'));
+  document.querySelectorAll('#page-release-plan .ms-dropdown.open').forEach(node => node.classList.remove('open'));
+  document.querySelectorAll('#page-release-plan .ms-btn[aria-expanded]').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
   if (!open) el.classList.add('open');
 }
 
@@ -18567,7 +19581,7 @@ function planPointerDown(event) {
       bar.style.transform = '';
       return;
     }
-    planSaveOverride(key, ReleasePlan.shiftISO(origin, delta));
+    planSaveOverride(key, ReleasePlan.shiftISO(origin, delta, planBlocked(bar.closest('.plan-line')?.dataset.dev)));
     renderReleasePlan({ keepScroll: true });
     const next = document.querySelector('.plan-bar[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
     if (next) next.focus();
@@ -18692,7 +19706,7 @@ function planBarKeydown(event) {
     event.preventDefault();
     const dir = event.key === 'ArrowLeft' ? -1 : 1;
     const key = bar.dataset.key;
-    planSaveOverride(key, ReleasePlan.moveWorkingDays(bar.dataset.start, dir));
+    planSaveOverride(key, ReleasePlan.moveWorkingDays(bar.dataset.start, dir, planBlocked(bar.closest('.plan-line')?.dataset.dev)));
     renderReleasePlan({ keepScroll: true });
     const next = document.querySelector('.plan-bar[data-key="' + (window.CSS && CSS.escape ? CSS.escape(key) : key) + '"]');
     if (next) next.focus();
@@ -23386,7 +24400,7 @@ function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'
 
 // ── Dynamic project UI ────────────────────────────────────────────────────────
 const MENU_OPEN_KEY = 'jira-dashboard-menu-open';
-const CONFIG_PAGES = new Set(['connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'fields', 'users-config', 'setup']);
+const CONFIG_PAGES = new Set(['connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'resource-time', 'fields', 'users-config', 'setup']);
 const MENU_PAGE_ICONS = {
   velocity: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
   'data-gaps': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
@@ -23467,8 +24481,16 @@ function revealMenuGroup(pageId) {
   const el = document.querySelector('.nav-group[data-group="' + CSS.escape(groupId) + '"]');
   if (!el) return;
   el.classList.remove('is-collapsed');
-  const btn = el.querySelector('.nav-group-toggle');
+  const btn = el.querySelector(':scope > .nav-group-toggle');
   if (btn) btn.setAttribute('aria-expanded', 'true');
+  if (pageId === 'resource-teams' || pageId === 'resource-holidays' || pageId === 'resource-time') {
+    const nested = document.querySelector('.nav-group[data-group="resource-planning"]');
+    if (nested) {
+      nested.classList.remove('is-collapsed');
+      const nestedBtn = nested.querySelector(':scope > .nav-group-toggle');
+      if (nestedBtn) nestedBtn.setAttribute('aria-expanded', 'true');
+    }
+  }
 }
 
 function toggleMenuGroup(id) {
