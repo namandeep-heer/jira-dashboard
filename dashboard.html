@@ -490,6 +490,11 @@ html.sidebar-collapsed #log-badge { position: absolute; top: 3px; right: 3px; ma
 .field-row input, .field-row select { width: 100%; padding: 8px 11px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); font-size: 13px; font-family: inherit; }
 .field-row input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
 .setup-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.users-add { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.users-add .field-row { margin: 0; flex: 1 1 220px; }
+.users-add .field-row.users-role { flex: 0 0 180px; }
+.users-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+.users-row .users-email { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg { margin-top: 12px; font-size: 13px; padding: 9px 13px; border-radius: var(--radius); display: none; }
 .msg.ok { background: var(--green-bg); color: var(--green); display: block; }
 .msg.err { background: var(--red-bg); color: var(--red); display: block; }
@@ -587,7 +592,7 @@ span.clarity-num:hover { background: none; color: var(--text); }
 #breakdown-list-root { position: fixed; inset: 0; z-index: 1000; }
 #breakdown-list-root[hidden] { display: none !important; }
 .breakdown-list-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.28); }
-.breakdown-list-panel { position: absolute; top: 50%; left: 50%; width: min(960px, calc(100vw - 32px)); max-height: min(80vh, 760px); display: flex; flex-direction: column; background: var(--bg); border: 0.5px solid var(--border); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.16); transform: translate(-50%, -50%); }
+.breakdown-list-panel { position: absolute; top: 50%; left: 50%; width: min(1180px, calc(100vw - 32px)); max-height: min(80vh, 760px); display: flex; flex-direction: column; background: var(--bg); border: 0.5px solid var(--border); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.16); transform: translate(-50%, -50%); }
 .breakdown-list-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 20px 0; }
 .breakdown-list-head h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
 .breakdown-list-head p { margin: 6px 0 0; font-size: 13px; color: var(--text2); }
@@ -605,7 +610,7 @@ span.clarity-num:hover { background: none; color: var(--text); }
 .breakdown-list-table th.sorted .sort-icon { opacity: 1; color: var(--blue); }
 #breakdown-list-filter-pop { z-index: 1100; }
 .breakdown-list-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.breakdown-list-table th, .breakdown-list-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--border); text-align: left; vertical-align: top; }
+.breakdown-list-table th, .breakdown-list-table td { padding: 8px 10px; border-bottom: 0.5px solid var(--border); text-align: left; vertical-align: middle; }
 .breakdown-list-table th { font-size: 11px; font-weight: 600; color: var(--text3); position: sticky; top: 0; background: var(--bg); white-space: nowrap; }
 .breakdown-list-proj { border: 0; background: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; text-align: left; }
 .breakdown-list-proj:hover { color: var(--blue); }
@@ -798,6 +803,8 @@ th.is-col-drop { box-shadow: inset 2px 0 0 var(--blue); }
   .proj-sort-backdrop, .proj-sort-panel, .proj-sort-icon-btn { transition: none; }
 }
 .issues-empty { text-align: center; color: var(--text3); padding: 28px 10px !important; max-width: none !important; white-space: normal !important; }
+.proj-issue-split { position: relative; }
+.issues-empty-note { position: absolute; left: 16px; top: 52px; z-index: 2; max-width: min(420px, calc(100% - 32px)); margin: 0; color: var(--text3); font-size: 13px; line-height: 1.4; pointer-events: none; }
 .proj-col-filter-pop { position: fixed; z-index: 400; min-width: 220px; max-width: 300px; background: var(--bg); border: 0.5px solid var(--border2); border-radius: var(--radius-lg); box-shadow: 0 8px 24px rgba(0,0,0,.18); display: none; overflow: hidden; }
 .proj-col-filter-pop.open { display: block; }
 table.issues tr:last-child td { border-bottom: none; }
@@ -868,7 +875,7 @@ select.jw-choice.is-error { border-color: var(--red); background: var(--red-bg);
   .jw-edit { opacity: 0; }
   table.issues tr:hover .jw-edit, .jw-edit:focus-visible { opacity: 1; }
 }
-#jira-write-root { position: fixed; inset: 0; z-index: 900; }
+#jira-write-root { position: fixed; inset: 0; z-index: 1200; }
 #jira-write-root[hidden] { display: none !important; }
 .jw-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.28); }
 .jw-panel { position: absolute; top: 50%; left: 50%; width: min(440px, calc(100vw - 24px)); max-height: min(640px, calc(100vh - 32px)); display: flex; flex-direction: column; background: var(--bg); color: var(--text); border: 0.5px solid var(--border); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.16); transform: translate(-50%, -50%); outline: none; }
@@ -1789,7 +1796,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       </button>
     </div>
 
-    <div id="menu-config">
+    <div id="menu-config" hidden>
       <div class="nav-group is-collapsed" data-group="config">
         <button type="button" class="nav-group-toggle" data-group="config" aria-expanded="false" aria-controls="nav-group-config">
           <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
@@ -1815,6 +1822,10 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
           <button type="button" class="nav-item" id="nav-milestones-config" data-page="milestones-config" title="Milestones">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
             <span class="nav-label">Milestones</span>
+          </button>
+          <button type="button" class="nav-item" id="nav-users-config" data-page="users-config" title="Users">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="nav-label">Users</span>
           </button>
           <button type="button" class="nav-item" id="nav-fields" data-page="fields" title="Field Configuration">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
@@ -2381,6 +2392,26 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
 
       <!-- Milestone Config -->
       <div class="page" id="page-milestones-config"></div>
+
+      <div class="page" id="page-users-config">
+        <div style="max-width:760px">
+          <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Users</h2>
+          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">Add an email and a role. Saved to <strong>config/users.json</strong>. An admin can assign User or Admin. A superadmin can also assign Superadmin.</p>
+          <div class="users-add">
+            <div class="field-row">
+              <label for="users-email">Email</label>
+              <input type="email" id="users-email" placeholder="person@company.com" autocomplete="off" />
+            </div>
+            <div class="field-row users-role">
+              <label for="users-role">Role</label>
+              <select id="users-role"></select>
+            </div>
+            <button class="btn primary" type="button" onclick="addDirectoryUser()">Add</button>
+          </div>
+          <div class="msg" id="users-msg"></div>
+          <div id="users-list"></div>
+        </div>
+      </div>
 
       <!-- Fields -->
       <div class="page" id="page-fields">
@@ -3888,7 +3919,29 @@ let S = {
   analyticsViews:{ phase:'table', dev:'table', priority:'doughnut', type:'doughnut', clarity:'bar' }
 };
 
-function isAdmin() { return _dashboardRole === 'admin'; }
+function normalizeDashboardRole(role) {
+  return role === 'admin' || role === 'superadmin' ? role : 'viewer';
+}
+
+function roleLabel(role) {
+  if (role === 'superadmin') return 'superadmin';
+  if (role === 'admin') return 'admin';
+  return 'user';
+}
+
+function roleChoiceLabel(role) {
+  if (role === 'superadmin') return 'Superadmin';
+  if (role === 'admin') return 'Admin';
+  return 'User';
+}
+
+function assignableRoles() {
+  return isSuperAdmin() ? ['viewer', 'admin', 'superadmin'] : ['viewer', 'admin'];
+}
+
+function isAdmin() { return _dashboardRole === 'admin' || _dashboardRole === 'superadmin'; }
+
+function isSuperAdmin() { return _dashboardRole === 'superadmin'; }
 
 function getSessionToken() {
   try { return localStorage.getItem(SESSION_KEY) || ''; } catch (err) { return ''; }
@@ -3917,11 +3970,116 @@ function authFetch(path, options) {
 function updateAuthIndicator() {
   const indicator = document.getElementById('auth-role-indicator');
   const button = document.getElementById('auth-btn');
-  if (indicator) indicator.textContent = _dashboardUser ? `Role: ${_dashboardRole}` : 'Not signed in';
+  if (indicator) indicator.textContent = _dashboardUser ? `Role: ${roleLabel(_dashboardRole)}` : 'Not signed in';
   if (button) button.textContent = _dashboardUser ? 'Sign out' : 'Sign in';
   if (button) button.onclick = _dashboardUser ? signOutDashboard : submitDashboardAuth;
   const gate = document.getElementById('auth-gate');
   if (gate) gate.classList.toggle('hidden', !!_dashboardUser);
+  applyConfigSection();
+}
+
+function applyConfigSection() {
+  const section = document.getElementById('menu-config');
+  if (section) section.hidden = !isAdmin();
+}
+
+function configPageForRole(id) {
+  if (!CONFIG_PAGES.has(id) || isAdmin()) return id;
+  const project = getAllProjects()[0];
+  return project ? project.id : 'analytics';
+}
+
+function usersRoleOptions(selected, locked) {
+  const roles = locked ? [selected] : assignableRoles();
+  return roles.map(role => `<option value="${role}"${role === selected ? ' selected' : ''}>${roleChoiceLabel(role)}</option>`).join('');
+}
+
+function fillUsersRoleSelect() {
+  const select = document.getElementById('users-role');
+  if (!select) return;
+  const current = assignableRoles().includes(select.value) ? select.value : 'viewer';
+  select.innerHTML = usersRoleOptions(current, false);
+}
+
+async function renderUsersPage(status) {
+  fillUsersRoleSelect();
+  const list = document.getElementById('users-list');
+  const msg = document.getElementById('users-msg');
+  if (msg) {
+    msg.className = status ? status.className : 'msg';
+    msg.textContent = status ? status.text : '';
+  }
+  const response = await authFetch('/api/users');
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (list) list.innerHTML = '';
+    if (msg && !status) { msg.className = 'msg err'; msg.textContent = data.error || 'Could not load users.'; }
+    return;
+  }
+  const mine = String(_dashboardUser && _dashboardUser.email || '').trim().toLowerCase();
+  const users = (Array.isArray(data.users) ? data.users : []).filter(user => String(user.email || '').trim().toLowerCase() !== mine);
+  if (!list) return;
+  if (!users.length) {
+    list.innerHTML = '<p style="font-size:13px;color:var(--text3);margin-top:16px">No other users yet.</p>';
+    return;
+  }
+  list.innerHTML = users.map(user => {
+    const locked = user.role === 'superadmin' && !isSuperAdmin();
+    return `<div class="users-row"><div class="users-email" title="${esc(user.email)}">${esc(user.email)}</div><select data-email="${esc(user.email)}"${locked ? ' disabled' : ''} onchange="saveDirectoryRole(this)">${usersRoleOptions(user.role, locked)}</select></div>`;
+  }).join('');
+}
+
+async function addDirectoryUser() {
+  const emailInput = document.getElementById('users-email');
+  const roleSelect = document.getElementById('users-role');
+  const email = emailInput ? emailInput.value.trim() : '';
+  const role = roleSelect ? roleSelect.value : '';
+  const msg = document.getElementById('users-msg');
+  const mine = String(_dashboardUser && _dashboardUser.email || '').trim().toLowerCase();
+  if (!email) {
+    if (msg) { msg.className = 'msg err'; msg.textContent = 'Enter an email address.'; }
+    return;
+  }
+  if (email.toLowerCase() === mine) {
+    if (msg) { msg.className = 'msg err'; msg.textContent = 'You cannot change your own role.'; }
+    return;
+  }
+  const response = await authFetch('/api/users', {
+    method: 'POST',
+    body: JSON.stringify({ email, role }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (msg) { msg.className = 'msg err'; msg.textContent = data.error || 'Could not add that user.'; }
+    return;
+  }
+  if (emailInput) emailInput.value = '';
+  await renderUsersPage({ className: 'msg ok', text: 'User saved.' });
+}
+
+async function saveDirectoryRole(select) {
+  const email = select && select.dataset ? select.dataset.email : '';
+  if (!email) return;
+  select.disabled = true;
+  const response = await authFetch('/api/users', {
+    method: 'POST',
+    body: JSON.stringify({ email, role: select.value }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    await renderUsersPage({ className: 'msg err', text: data.error || 'Could not change that role.' });
+    return;
+  }
+  if (_dashboardUser && email === _dashboardUser.email) {
+    _dashboardRole = normalizeDashboardRole(data.user && data.user.role);
+    _dashboardUser.role = _dashboardRole;
+    updateAuthIndicator();
+    if (!isAdmin() && CONFIG_PAGES.has(S.page)) {
+      nav(S.page);
+      return;
+    }
+  }
+  await renderUsersPage({ className: 'msg ok', text: 'Role saved.' });
 }
 
 function showAuthError(message) {
@@ -5489,7 +5647,7 @@ async function loadStoredState() {
     }
     if (!response.ok) throw new Error(data.error || 'HTTP ' + response.status);
     _dashboardUser = data.user || null;
-    _dashboardRole = data.user?.role === 'admin' ? 'admin' : 'viewer';
+    _dashboardRole = normalizeDashboardRole(data.user?.role);
     if (!_dashboardUser) {
       _storeError = 'Sign in to access the dashboard.';
       updateAuthIndicator();
@@ -5632,7 +5790,7 @@ async function checkProxy() {
 // ── Deep linking (History API) ───────────────────────────────────────────────
 const STATIC_PAGES = new Set([
   'setup', 'ticket', 'velocity', 'data-gaps', 'analytics', 'release-report', 'quality-insights', 'quality-phase', 'quality-progress', 'team', 'release-plan', 'phase-timeline', 'log', 'scope-change',
-  'connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'fields'
+  'connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'fields', 'users-config'
 ]);
 
 let _routeNavigating = false;
@@ -6241,6 +6399,7 @@ function navigateFromRoute(route, replaceHistory) {
   let page = route.page;
   if (!page) page = S.creds.url ? getDefaultProjectPage() : 'setup';
   else if (!isValidPageId(page)) page = S.creds.url ? getDefaultProjectPage() : 'setup';
+  page = configPageForRole(page);
 
   applyPendingRouteState(page);
   nav(page, { fromRoute: true });
@@ -6271,6 +6430,7 @@ function initDeepLinking() {
 
 // ── Navigation ───────────────────────────────────────────────────────────────
 function nav(id, opts = {}) {
+  id = configPageForRole(id);
   if (id !== 'release-plan') document.body.classList.remove('plan-fs');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -6343,6 +6503,9 @@ function nav(id, opts = {}) {
   } else if (id === 'fields') {
     document.getElementById('topbar-title').textContent = 'Field Configuration';
     renderFields();
+  } else if (id === 'users-config') {
+    document.getElementById('topbar-title').textContent = 'Users';
+    renderUsersPage();
   } else if (id === 'ticket') {
     document.getElementById('topbar-title').textContent = S._ticketKey || 'Ticket';
     renderTicketPage();
@@ -9453,6 +9616,8 @@ document.addEventListener('keydown', (ev) => {
     return;
   }
   const breakdownList = document.getElementById('breakdown-list-root');
+  const writeRoot = document.getElementById('jira-write-root');
+  if (writeRoot && !writeRoot.hidden) return;
   if (breakdownList && !breakdownList.hidden) {
     ev.preventDefault();
     ev.stopImmediatePropagation();
@@ -9521,7 +9686,11 @@ function issueHiddenFromListing(issue, projKey) {
   const label = issuePhaseLabel(issue);
   if (phaseTicketsShown(label)) return false;
   const active = S.activeFilter && S.activeFilter[projKey];
-  return active !== label;
+  if (active === label) return false;
+  // A search or column filter still lists a hidden phase when the ticket matches.
+  if (!hasProjectColFilters(projKey)) return true;
+  const proj = listingProject(projKey);
+  return !issueMatchesListingSearchAndCols(proj, issue);
 }
 
 function phaseVisibilityButton(label) {
@@ -12183,8 +12352,9 @@ function renderIssueTable(proj, issues, activeFilter) {
   }
 
   const orderAttr = ` data-col-order="${esc(colIds.join(','))}"`;
+  const emptyNote = !sorted.length ? `<p class="issues-empty-note">${emptyMessage}</p>` : '';
   const tableRegion = split
-    ? `<div class="proj-issue-split"${orderAttr}><div class="proj-frozen-pane">${tableHtml(activeIds, false)}</div><div class="proj-scroll-pane">${tableHtml(scrollIds, true)}</div></div>`
+    ? `<div class="proj-issue-split"${orderAttr}><div class="proj-frozen-pane">${tableHtml(activeIds, false)}</div><div class="proj-scroll-pane">${tableHtml(scrollIds, false)}</div>${emptyNote}</div>`
     : `<div class="table-wrap proj-issue-table"${orderAttr}>${tableHtml(colIds, true)}</div>`;
 
   const shown = sorted.length;
@@ -12550,6 +12720,7 @@ function resetAnalyticsViews() {
 
 // ── Analytics ─────────────────────────────────────────────────────────────────
 function renderAnalytics() {
+  const breakdownHold = holdBreakdownList();
   closeBreakdownTotalList();
   ensureAnalyticsViews();
   bindAnalyticsClarity();
@@ -13142,6 +13313,7 @@ function renderAnalytics() {
 
   buildCharts('ch-priority', is=>{const m={};is.forEach(i=>{const s=i.fields?.priority?.name||'Unknown';m[s]=(m[s]||0)+1;});return{labels:Object.keys(m),counts:Object.values(m)};}, 'priority', S.analyticsViews.priority);
   buildCharts('ch-type',     is=>{const m={};is.forEach(i=>{const s=i.fields?.issuetype?.name||'Unknown';m[s]=(m[s]||0)+1;});return{labels:Object.keys(m),counts:Object.values(m)};}, 'type', S.analyticsViews.type);
+  restoreBreakdownList(breakdownHold);
 }
 
 // ── Developer Velocity ───────────────────────────────────────────────────────
@@ -16241,12 +16413,14 @@ function breakdownTicketFields(issue) {
     if (typeof value === 'string') return value;
     return value.name || value.value || '';
   };
+  const versions = Array.isArray(fields.fixVersions) ? fields.fixVersions : [];
   return {
     key: (issue && issue.key) || '',
     summary: fields.summary || '',
     status: nameOf(status),
     type: nameOf(type),
     priority: nameOf(priority),
+    fixVersions: versions.map(version => nameOf(version)).filter(Boolean).join(', '),
   };
 }
 
@@ -16356,6 +16530,7 @@ function bindQualityCustomerCharts() {
 }
 
 function renderQualityInsights() {
+  const breakdownHold = holdBreakdownList();
   closeBreakdownTotalList();
   destroyQualityHistoryCharts();
   destroyQualityCustomerCharts();
@@ -16592,6 +16767,7 @@ function renderQualityInsights() {
       </div>
     </div>`;
   drawQualityCustomerCharts(qiCustomerIssues);
+  restoreBreakdownList(breakdownHold);
 }
 
 // ── A + Clarity chart on Analytics ───────────────────────────────────────────
@@ -17224,6 +17400,7 @@ function breakdownCustomersForSpec(specId) {
 function rememberBreakdownTickets(view) {
   if (!view || !view.spec) return;
   if (!S._breakdownTicketRows) S._breakdownTicketRows = {};
+  if (S._breakdownSpecsPainted) S._breakdownSpecsPainted[view.spec.id] = true;
   S._breakdownTicketRows[view.spec.id] = {
     rows: view.chartRows || [],
     folded: (view.summary && view.summary.folded) || [],
@@ -17288,6 +17465,8 @@ function breakdownListColumns(multi) {
     { id: 'key', label: 'Key' },
     { id: 'summary', label: 'Summary' },
     { id: 'project', label: 'Project' },
+    { id: 'priority', label: 'Priority' },
+    { id: 'fixVersions', label: 'Fix Version' },
     { id: 'scope', label: 'Scope' },
     { id: 'values', label: multi ? 'Customers' : 'Rating' },
     { id: 'status', label: 'Status' },
@@ -17298,10 +17477,75 @@ function breakdownListCell(row, col, multi) {
   if (col === 'key') return row.key || '—';
   if (col === 'summary') return row.summary || '—';
   if (col === 'project') return row.projectName || '—';
+  if (col === 'priority') return row.priority || '—';
+  if (col === 'fixVersions') return row.fixVersions || '—';
   if (col === 'scope') return row.scope || '—';
   if (col === 'status') return row.status || '—';
   const values = breakdownRowValues(row, multi).map(value => window.ClarityDashboard ? ClarityDashboard.clarityCaption(value) : value);
   return values.filter(Boolean).join(', ') || '—';
+}
+
+function breakdownListField(col, state) {
+  if (col === 'summary') return 'summary';
+  if (col === 'priority') return 'priority';
+  if (col === 'fixVersions') return 'fixVersions';
+  if (col === 'scope') return 'cf_scope';
+  if (col === 'status') return 'status';
+  if (col === 'values') return (state && state.fieldId) || '';
+  return '';
+}
+
+function breakdownListCellHtml(row, col, state) {
+  if (col === 'key') return ticketRowTools(row.key, row.summary) + qualityJiraLink(row.key);
+  if (col === 'project') {
+    return `<button type="button" class="breakdown-list-proj" data-breakdown-open-project="${esc(row.projectKey)}">${esc(row.projectName || '—')}</button>`;
+  }
+  const text = breakdownListCell(row, col, state.multi);
+  const field = breakdownListField(col, state);
+  if (field && row.key && window.JiraWrite && JiraWrite.canEdit(field)) {
+    const kind = JiraWrite.fieldKind(field);
+    if (kind === 'option' || kind === 'priority' || kind === 'transition') return JiraWrite.choiceField(row.key, field);
+    const shown = !text || text === '—' ? '' : esc(text);
+    const label = (breakdownListColumns(state.multi).find(item => item.id === col) || {}).label || field;
+    return JiraWrite.wrap(row.key, field, label, shown);
+  }
+  return esc(text);
+}
+
+function holdBreakdownList() {
+  S._breakdownSpecsPainted = {};
+  const root = document.getElementById('breakdown-list-root');
+  if (!root || root.hidden || !S._breakdownList) return null;
+  const body = document.getElementById('breakdown-list-body');
+  return {
+    spec: root.dataset.spec || '',
+    rating: root.dataset.rating || '',
+    projectKey: root.dataset.project || '',
+    query: S._breakdownList.query || '',
+    sort: S._breakdownListSort ? { col: S._breakdownListSort.col, dir: S._breakdownListSort.dir } : null,
+    filter: S._breakdownListFilter ? JSON.parse(JSON.stringify(S._breakdownListFilter)) : null,
+    fullscreen: root.classList.contains('is-fullscreen'),
+    scroll: body ? body.scrollTop : 0,
+  };
+}
+
+function restoreBreakdownList(hold) {
+  if (!hold || !hold.spec || !S._breakdownSpecsPainted || !S._breakdownSpecsPainted[hold.spec]) return;
+  openBreakdownTotalList(hold.spec, hold.rating, hold.projectKey);
+  if (!S._breakdownList) return;
+  if (hold.sort && hold.sort.col) S._breakdownListSort = hold.sort;
+  if (hold.filter) S._breakdownListFilter = hold.filter;
+  S._breakdownList.query = hold.query || '';
+  const input = document.getElementById('breakdown-list-search');
+  if (input) input.value = hold.query || '';
+  paintBreakdownList();
+  const root = document.getElementById('breakdown-list-root');
+  if (hold.fullscreen && root) {
+    root.classList.add('is-fullscreen');
+    syncBreakdownListMaxBtn(true);
+  }
+  const body = document.getElementById('breakdown-list-body');
+  if (body && hold.scroll) body.scrollTop = hold.scroll;
 }
 
 function breakdownListQuery(state) {
@@ -17434,16 +17678,10 @@ function paintBreakdownList() {
   }
   const head = cols.map(col => `<th class="${sort.col === col.id ? 'sorted' : ''}" aria-sort="${sort.col === col.id ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}"><span class="breakdown-list-h">${breakdownListSortButton(col)}${breakdownListFilterButton(col)}</span></th>`).join('');
   const rows = shown.length
-    ? shown.map(row => `<tr>
-        <td class="ticket-key-cell">${ticketRowTools(row.key, row.summary)}${qualityJiraLink(row.key)}</td>
-        <td>${esc(row.summary)}</td>
-        <td><button type="button" class="breakdown-list-proj" data-breakdown-open-project="${esc(row.projectKey)}">${esc(row.projectName)}</button></td>
-        <td>${esc(breakdownListCell(row, 'scope', state.multi))}</td>
-        <td>${esc(breakdownListCell(row, 'values', state.multi))}</td>
-        <td>${esc(breakdownListCell(row, 'status', state.multi))}</td>
-      </tr>`).join('')
+    ? shown.map(row => `<tr>${cols.map(col => `<td${col.id === 'key' ? ' class="ticket-key-cell"' : ''}>${breakdownListCellHtml(row, col.id, state)}</td>`).join('')}</tr>`).join('')
     : `<tr><td colspan="${cols.length}" class="qi-history-list-empty">${breakdownListQuery(state) ? 'No tickets match this search.' : 'No tickets match these column filters.'}</td></tr>`;
   body.innerHTML = `<table class="breakdown-list-table"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+  if (window.JiraWrite && JiraWrite.warmChoices) JiraWrite.warmChoices();
 }
 
 function closeBreakdownListFilter() {
@@ -17635,11 +17873,13 @@ function openBreakdownTotalList(specId, rating, projectKey) {
   S._breakdownList = {
     tickets,
     multi: !!pack.multi,
+    fieldId: pack.fieldId || '',
     title: pack.title,
     scopeText: (pack.scopes || []).length ? (pack.scopes || []).join(', ') : '',
   };
   root.dataset.spec = specId;
   root.dataset.rating = rating || '';
+  root.dataset.project = projectKey || '';
   syncBreakdownListMaxBtn(root.classList.contains('is-fullscreen'));
   paintBreakdownList();
   root.hidden = false;
@@ -23146,7 +23386,7 @@ function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'
 
 // ── Dynamic project UI ────────────────────────────────────────────────────────
 const MENU_OPEN_KEY = 'jira-dashboard-menu-open';
-const CONFIG_PAGES = new Set(['connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'fields', 'setup']);
+const CONFIG_PAGES = new Set(['connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'fields', 'users-config', 'setup']);
 const MENU_PAGE_ICONS = {
   velocity: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
   'data-gaps': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',

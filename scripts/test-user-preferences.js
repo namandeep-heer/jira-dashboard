@@ -254,6 +254,8 @@ assert.ok(dashboard.includes('Using the category default.'));
 assert.ok(proxy.includes("app.put('/api/user-preferences/sort-configs/:category'"));
 assert.ok(dashboard.includes('function setPhaseVisibility'));
 assert.ok(dashboard.includes('function issueHiddenFromListing'));
+assert.ok(dashboard.includes('issueMatchesListingSearchAndCols(proj, issue)'));
+assert.ok(dashboard.includes('class="issues-empty-note"'));
 assert.ok(dashboard.includes('class="phase-visibility"'));
 assert.ok(dashboard.includes('phaseTicketsShown(label)'));
 assert.ok(proxy.includes("app.put('/api/user-preferences/phase-visibility'"));

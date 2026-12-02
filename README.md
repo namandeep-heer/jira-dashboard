@@ -57,24 +57,37 @@ BUILD STANDALONE DOWNLOADS
 FIRST TIME USE
 --------------
   1. Copy `config/.env.example` to `config/.env` (or edit the existing file).
-    Set `JIRA_URL`, `JIRA_CREDENTIAL_ENCRYPTION_KEY`, and `ADMIN_EMAIL`.
+    Set `JIRA_URL`, `JIRA_CREDENTIAL_ENCRYPTION_KEY`, and the role emails
+    `SUPERADMIN_EMAIL`, `ADMIN_EMAIL`, and `USER_EMAIL`.
     Keep the encryption key private and do not commit `.env`.
   2. Open the dashboard and choose "Create an account".
   3. Enter your email, password (at least 8 characters), and Jira API token
     (Generate token at: https://id.atlassian.com/manage-profile/security/api-tokens)
   4. The dashboard verifies Jira access and encrypts the token before storing it
     in the local data file on this machine.
-  5. The account whose email matches `ADMIN_EMAIL` becomes the administrator
-    automatically. Other accounts are created as viewers.
+  5. The first account created is an admin and is added to `config/users.json`.
+    Later accounts are added there as users, unless the file or `.env` already
+    names a role. An account that is not in that file uses `SUPERADMIN_EMAIL`,
+    `ADMIN_EMAIL`, or `USER_EMAIL` from `config/.env`. Each of those can list
+    more than one address, separated by commas. If an address is in more than
+    one env list, superadmin wins, then admin. Editing `config/users.json`
+    applies on reload. Restart `node proxy.js` after editing `config/.env`.
   6. Open "Jira Setup" and click "Test connection".
 
   Access roles
   ------------
   Users sign in with email and password stored locally by the proxy. During
   registration, they verify their email and API token against the Jira URL in
-  `config/.env`. The account matching `ADMIN_EMAIL` is an administrator; later
-  accounts are viewers. Administrators can change configuration; viewers can
-  read the shared dashboard but cannot change it.
+  `config/.env`. `config/users.json` lists each account and its role (`user`,
+  `admin`, or `superadmin`). That file wins. An account missing from it uses
+  `SUPERADMIN_EMAIL`, `ADMIN_EMAIL`, or `USER_EMAIL`. An address listed in more
+  than one env value keeps the higher role: superadmin, then admin, then user.
+  Other accounts are users (stored as `viewer`). Administrators and superadmins
+  can change configuration. Users can read the shared dashboard but cannot
+  change it. Config includes a Users page. An admin can add an email as User
+  or Admin. A superadmin can also assign Superadmin. That page writes
+  `config/users.json`. An admin cannot change a superadmin. The last
+  superadmin cannot be demoted.
 
   Local persistence
   -----------------
@@ -84,6 +97,7 @@ FIRST TIME USE
     config/projects.json    Projects, JQL overrides, enable/disable
     config/releases.json    Market releases, patches, milestones
     config/fields.json      Visible columns and custom field IDs
+    config/users.json       Account emails and roles
     config/status-pipeline.json  Daily Progress forward/backward status ranks
 
   These files are pretty-printed so you can edit them by hand. Quotes inside
@@ -115,8 +129,10 @@ FIRST TIME USE
     1. Start the proxy and open the dashboard.
     2. Choose "Create an account" and enter your email, password, and Jira API token.
       The account email is used as the Jira email. Jira access is verified before registration.
-    3. If the account email matches `ADMIN_EMAIL`, that account is created as `admin`.
-      Other accounts are assigned `viewer`.
+    3. A row in `config/users.json` sets that account's role. If the email is not
+      listed, `SUPERADMIN_EMAIL` is a superadmin, `ADMIN_EMAIL` is an admin, and
+      `USER_EMAIL` is a user. Any other account is a viewer. Reload after editing
+      the user file. Restart the proxy after editing `.env`.
     4. The header shows the assigned role after sign-in.
 
     Credential security

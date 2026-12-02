@@ -19,7 +19,10 @@ function store(extra = {}) {
     dataDir: tmpDir,
     filePath: path.join(tmpDir, extra.fileName || 'store.json'),
     encryptionKey,
-    adminEmail: extra.adminEmail || 'admin@example.com',
+    adminEmail: Object.prototype.hasOwnProperty.call(extra, 'adminEmail') ? extra.adminEmail : 'admin@example.com',
+    superadminEmail: extra.superadminEmail || '',
+    userEmail: extra.userEmail || '',
+    usersFile: extra.usersFile || '',
     sessionTtlMs: extra.sessionTtlMs,
   });
 }
@@ -111,6 +114,180 @@ const other = store({ fileName: 'promote.json', adminEmail: 'new-admin@example.c
 other.createUser({ email: 'new-admin@example.com', password: 'secret123' });
 const newAdminLogin = other.login({ email: 'new-admin@example.com', password: 'secret123' });
 assert.strictEqual(newAdminLogin.user.role, 'admin');
+
+const superStore = store({
+  fileName: 'super.json',
+  adminEmail: 'admin@example.com',
+  superadminEmail: 'root@example.com',
+});
+const root = superStore.createUser({ email: 'root@example.com', password: 'secret123' });
+assert.strictEqual(root.role, 'superadmin');
+const stillAdmin = superStore.createUser({ email: 'admin@example.com', password: 'secret123' });
+assert.strictEqual(stillAdmin.role, 'admin');
+const person = superStore.createUser({ email: 'person@example.com', password: 'viewerpass' });
+assert.strictEqual(person.role, 'viewer');
+assert.strictEqual(superStore.setUserRole(person.id, 'admin').role, 'admin');
+assert.throws(() => superStore.setUserRole(stillAdmin.id, 'superadmin'), /ADMIN_EMAIL/);
+assert.throws(() => superStore.setUserRole(root.id, 'admin'), /SUPERADMIN_EMAIL/);
+assert.throws(() => superStore.setUserRole(stillAdmin.id, 'viewer'), /ADMIN_EMAIL/);
+assert.throws(() => superStore.setUserRole('missing', 'admin'), /not found/);
+assert.throws(() => superStore.setUserRole(person.id, 'owner'), /Choose/);
+const listed = superStore.listUsers();
+assert.deepStrictEqual(listed.map(row => row.email), [
+  'admin@example.com',
+  'person@example.com',
+  'root@example.com',
+]);
+assert.ok(listed.every(row => !('passwordHash' in row)));
+assert.strictEqual(listed.find(row => row.email === 'root@example.com').floor, 'superadmin');
+assert.strictEqual(listed.find(row => row.email === 'admin@example.com').floor, 'admin');
+
+const sameEmail = store({
+  fileName: 'same-email.json',
+  adminEmail: 'root@example.com',
+  superadminEmail: 'root@example.com',
+});
+assert.strictEqual(
+  sameEmail.createUser({ email: 'root@example.com', password: 'secret123' }).role,
+  'superadmin'
+);
+
+const promotedSuper = store({
+  fileName: 'super.json',
+  adminEmail: 'admin@example.com',
+  superadminEmail: 'person@example.com',
+});
+assert.strictEqual(
+  promotedSuper.login({ email: 'person@example.com', password: 'viewerpass' }).user.role,
+  'superadmin'
+);
+
+const pinned = store({
+  fileName: 'pinned.json',
+  adminEmail: '',
+  superadminEmail: 'boss@example.com',
+});
+const boss = pinned.createUser({ email: 'boss@example.com', password: 'secret123' });
+assert.strictEqual(boss.role, 'superadmin');
+const asAdmin = store({
+  fileName: 'pinned.json',
+  adminEmail: 'boss@example.com',
+  superadminEmail: '',
+});
+assert.strictEqual(
+  asAdmin.login({ email: 'boss@example.com', password: 'secret123' }).user.role,
+  'admin'
+);
+const asUser = store({
+  fileName: 'pinned.json',
+  adminEmail: 'other@example.com',
+  superadminEmail: '',
+  userEmail: 'boss@example.com',
+});
+assert.strictEqual(
+  asUser.login({ email: 'boss@example.com', password: 'secret123' }).user.role,
+  'viewer'
+);
+assert.strictEqual(asUser.listUsers().find(row => row.email === 'boss@example.com').floor, 'viewer');
+assert.throws(() => asUser.setUserRole(boss.id, 'admin'), /USER_EMAIL/);
+const both = store({
+  fileName: 'pinned.json',
+  adminEmail: 'boss@example.com',
+  superadminEmail: '',
+  userEmail: 'boss@example.com',
+});
+assert.strictEqual(
+  both.login({ email: 'boss@example.com', password: 'secret123' }).user.role,
+  'admin'
+);
+
+const roleFile = path.join(tmpDir, 'users.json');
+fs.writeFileSync(roleFile, JSON.stringify({
+  users: [{ email: 'boss@example.com', role: 'user' }],
+}));
+const fromFile = store({
+  fileName: 'from-file.json',
+  adminEmail: '',
+  superadminEmail: 'boss@example.com',
+  usersFile: roleFile,
+});
+const filed = fromFile.createUser({ email: 'boss@example.com', password: 'secret123' });
+assert.strictEqual(filed.role, 'viewer');
+fs.writeFileSync(roleFile, JSON.stringify({
+  users: [{ email: 'Boss@example.com', role: 'admin' }],
+}));
+assert.strictEqual(
+  fromFile.login({ email: 'boss@example.com', password: 'secret123' }).user.role,
+  'admin'
+);
+fs.writeFileSync(roleFile, JSON.stringify({ users: [{ email: 'boss@example.com', role: 'owner' }] }));
+assert.strictEqual(
+  fromFile.login({ email: 'boss@example.com', password: 'secret123' }).user.role,
+  'superadmin'
+);
+fs.writeFileSync(roleFile, JSON.stringify({
+  users: [{ email: 'boss@example.com', role: 'user' }],
+}));
+assert.strictEqual(
+  fromFile.login({ email: 'boss@example.com', password: 'secret123' }).user.role,
+  'viewer'
+);
+assert.strictEqual(fromFile.listUsers().find(row => row.email === 'boss@example.com').floor, null);
+const extra = fromFile.createUser({ email: 'other@example.com', password: 'secret123' });
+assert.strictEqual(fromFile.setUserRole(extra.id, 'admin').role, 'admin');
+const written = JSON.parse(fs.readFileSync(roleFile, 'utf8'));
+assert.deepStrictEqual(written.users, [
+  { email: 'boss@example.com', role: 'user' },
+  { email: 'other@example.com', role: 'admin' },
+]);
+assert.strictEqual(
+  fromFile.login({ email: 'other@example.com', password: 'secret123' }).user.role,
+  'admin'
+);
+
+const signupFile = path.join(tmpDir, 'signup-users.json');
+fs.writeFileSync(signupFile, JSON.stringify({ users: [] }));
+const signup = store({
+  fileName: 'signup.json',
+  adminEmail: '',
+  superadminEmail: '',
+  usersFile: signupFile,
+});
+const first = signup.createUser({ email: 'first@example.com', password: 'secret123' });
+assert.strictEqual(first.role, 'admin');
+const second = signup.createUser({ email: 'second@example.com', password: 'secret123' });
+assert.strictEqual(second.role, 'viewer');
+assert.deepStrictEqual(JSON.parse(fs.readFileSync(signupFile, 'utf8')).users, [
+  { email: 'first@example.com', role: 'admin' },
+  { email: 'second@example.com', role: 'user' },
+]);
+assert.strictEqual(signup.assignDirectoryRole('admin', 'second@example.com', 'admin').role, 'admin');
+assert.throws(() => signup.assignDirectoryRole('admin', 'new@example.com', 'superadmin'), /admin can assign/);
+assert.strictEqual(signup.assignDirectoryRole('superadmin', 'lead@example.com', 'superadmin', 'other@example.com').role, 'superadmin');
+assert.throws(() => signup.assignDirectoryRole('superadmin', 'lead@example.com', 'admin', 'lead@example.com'), /own role/);
+assert.throws(() => signup.assignDirectoryRole('admin', 'lead@example.com', 'admin'), /cannot change a superadmin/);
+assert.strictEqual(signup.assignDirectoryRole('superadmin', 'invite@example.com', 'user').registered, false);
+assert.deepStrictEqual(
+  signup.listRoleDirectory().map(row => row.email),
+  ['first@example.com', 'invite@example.com', 'lead@example.com', 'second@example.com']
+);
+
+const proxySource = fs.readFileSync(path.join(__dirname, '..', 'proxy.js'), 'utf8');
+const dashboardSource = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
+assert.ok(proxySource.includes('superadminEmail'));
+assert.ok(proxySource.includes('userEmail'));
+assert.ok(proxySource.includes("usersFile: path.join(CONFIG_DIR, 'users.json')"));
+assert.ok(proxySource.includes("app.get('/api/users'"));
+assert.ok(proxySource.includes("app.post('/api/users'"));
+assert.ok(proxySource.includes("app.put('/api/users/:id/role'"));
+assert.ok(proxySource.includes("user.role !== 'admin' && user.role !== 'superadmin'"));
+assert.ok(dashboardSource.includes('function isSuperAdmin()'));
+assert.ok(dashboardSource.includes('id="page-users-config"'));
+assert.ok(dashboardSource.includes('id="nav-users-config"'));
+assert.ok(dashboardSource.includes('function normalizeDashboardRole(role)'));
+assert.ok(dashboardSource.includes('id="menu-config" hidden'));
+assert.ok(dashboardSource.includes('section.hidden = !isAdmin()'));
+assert.ok(dashboardSource.includes('id = configPageForRole(id)'));
 
 fs.rmSync(tmpDir, { recursive: true, force: true });
 console.log('local-store: ok');

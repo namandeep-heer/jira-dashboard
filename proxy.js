@@ -52,13 +52,18 @@ function loadEnvFile(filePath) {
 const localEnv = loadEnvFile(path.join(CONFIG_DIR, '.env'));
 const credentialEncryptionKey = process.env.JIRA_CREDENTIAL_ENCRYPTION_KEY || localEnv.JIRA_CREDENTIAL_ENCRYPTION_KEY || '';
 const xaiApiKey = process.env.XAI_API_KEY || localEnv.XAI_API_KEY || '';
-const adminEmail = String(process.env.ADMIN_EMAIL || localEnv.ADMIN_EMAIL || '').trim().toLowerCase();
+const adminEmail = process.env.ADMIN_EMAIL || localEnv.ADMIN_EMAIL || '';
+const superadminEmail = process.env.SUPERADMIN_EMAIL || localEnv.SUPERADMIN_EMAIL || '';
+const userEmail = process.env.USER_EMAIL || localEnv.USER_EMAIL || '';
 const jiraBaseUrl = String(process.env.JIRA_URL || localEnv.JIRA_URL || '').replace(/\/+$/, '');
 const DATA_DIR = path.join(ROOT, 'data');
 const store = createLocalStore({
   dataDir: DATA_DIR,
   encryptionKey: credentialEncryptionKey,
   adminEmail,
+  superadminEmail,
+  userEmail,
+  usersFile: path.join(CONFIG_DIR, 'users.json'),
 });
 const ticketNotes = createTicketNotes({ filePath: path.join(DATA_DIR, 'ticket-notes.json') });
 const workspaces = createWorkspaces({ filePath: path.join(DATA_DIR, 'workspaces.json') });
@@ -139,8 +144,18 @@ function requireUser(req, res) {
 function requireAdmin(req, res) {
   const user = requireUser(req, res);
   if (!user) return null;
-  if (user.role !== 'admin') {
+  if (user.role !== 'admin' && user.role !== 'superadmin') {
     res.status(403).json({ error: 'Only dashboard admins can change configuration.' });
+    return null;
+  }
+  return user;
+}
+
+function requireSuperAdmin(req, res) {
+  const user = requireUser(req, res);
+  if (!user) return null;
+  if (user.role !== 'superadmin') {
+    res.status(403).json({ error: 'Only a superadmin can change accounts.' });
     return null;
   }
   return user;
@@ -310,6 +325,41 @@ app.get('/api/auth/session', (req, res) => {
   const user = requireUser(req, res);
   if (!user) return;
   res.json({ user });
+});
+
+app.get('/api/users', (req, res) => {
+  const user = requireAdmin(req, res);
+  if (!user) return;
+  try {
+    res.json({ users: store.listRoleDirectory() });
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.post('/api/users', (req, res) => {
+  const user = requireAdmin(req, res);
+  if (!user) return;
+  try {
+    res.json({ user: store.assignDirectoryRole(user.role, req.body?.email, req.body?.role, user.email) });
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.put('/api/users/:id/role', (req, res) => {
+  const user = requireSuperAdmin(req, res);
+  if (!user) return;
+  try {
+    const target = store.listUsers().find(row => row.id === req.params.id);
+    if (target && target.email === user.email) {
+      res.status(403).json({ error: 'You cannot change your own role.' });
+      return;
+    }
+    res.json({ user: store.setUserRole(req.params.id, req.body?.role) });
+  } catch (err) {
+    sendStoreError(res, err);
+  }
 });
 
 app.get('/api/dashboard', async (req, res) => {

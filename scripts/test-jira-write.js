@@ -48,6 +48,15 @@ assert.deepStrictEqual(
   normalizeChange({ type: 'option', fieldId: 'customfield_13981', optionId: null, multiple: true }).fields.customfield_13981,
   []
 );
+assert.deepStrictEqual(
+  normalizeChange({ type: 'option', fieldId: 'customfield_13981', multiple: true, optionIds: ['10001', '10002', '10001'] }).fields.customfield_13981,
+  [{ id: '10001' }, { id: '10002' }]
+);
+assert.deepStrictEqual(
+  normalizeChange({ type: 'option', fieldId: 'customfield_13981', multiple: true, optionIds: [] }).fields.customfield_13981,
+  []
+);
+throws(() => normalizeChange({ type: 'option', fieldId: 'customfield_13981', multiple: true, optionIds: ['bad id'] }), /option/);
 
 assert.deepStrictEqual(normalizeChange({ type: 'priority', priorityId: '3' }).fields.priority, { id: '3' });
 assert.deepStrictEqual(
@@ -411,6 +420,9 @@ assert.ok(writeUi.includes('function choiceField'));
 assert.ok(writeUi.includes('S._ticketIssue'));
 assert.ok(writeUi.includes('function choiceEntries'));
 assert.ok(writeUi.includes('class="jw-multi"'));
+assert.ok(writeUi.includes("state.control = 'options'"));
+assert.ok(writeUi.includes('optionIds'));
+assert.ok(writeUi.includes('cf_custint'));
 assert.ok(writeUi.includes('data-multiple="1"'));
 assert.ok(writeUi.includes('class="jw-choice"'));
 assert.ok(dashboard.includes('JiraWrite.choiceField'));

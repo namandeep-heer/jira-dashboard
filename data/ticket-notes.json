@@ -499,6 +499,23 @@
           "createdAt": "2026-11-20T21:04:40.737Z"
         }
       ]
+    },
+    "FAA-120": {
+      "note": "",
+      "comments": [
+        {
+          "id": "15ded993-b3ac-4ee6-85b5-02f168300729",
+          "body": "Two Phase Commit - Changes on GL, NLA",
+          "author": "namandeep.heer@nakisa.com",
+          "createdAt": "2026-12-01T21:46:23.643Z"
+        },
+        {
+          "id": "c4b48054-a190-480b-b1a0-e8f877aa1dd1",
+          "body": "How it will impact reports and Period close on GL",
+          "author": "namandeep.heer@nakisa.com",
+          "createdAt": "2026-12-01T21:49:09.115Z"
+        }
+      ]
     }
   }
 }
