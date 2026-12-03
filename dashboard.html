@@ -1734,9 +1734,13 @@ body.plan-fs #main { width: 100%; }
 .plan-head .plan-cell.is-frozen { z-index: 8; }
 .plan-cell.is-frozen-end { box-shadow: 1px 0 0 var(--border); }
 .plan-group-cell { gap: 8px; padding-left: 12px; }
-.plan-h { align-items: flex-end; height: auto; padding: 0 6px 6px; font-size: 10px; font-weight: 600; letter-spacing: .04em; line-height: 1.15; text-transform: uppercase; color: var(--text3); white-space: normal; overflow: hidden; }
-.plan-h:first-child { padding-left: 4px; }
-.plan-head-grip { width: 24px; flex-shrink: 0; }
+.plan-h { align-items: flex-end; justify-content: center; height: auto; padding: 0 4px 6px; font-size: 10px; font-weight: 600; letter-spacing: .04em; line-height: 1.15; text-transform: uppercase; color: var(--text3); white-space: normal; overflow: hidden; text-align: center; }
+.plan-h-label { display: block; line-height: 1.2; text-align: center; }
+.plan-h-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; min-width: 0; }
+.plan-h-filter { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: none; border-radius: 4px; background: none; color: inherit; cursor: pointer; opacity: .4; flex-shrink: 0; }
+.plan-h-filter:hover, .plan-h-filter.active, .plan-h-filter.has-filter { opacity: 1; color: var(--blue); background: var(--blue-bg); }
+.plan-h-filter svg { width: 11px; height: 11px; }
+.plan-h-filter:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .plan-timehead { display: flex; flex-direction: column; }
 .plan-months, .plan-dates { display: flex; }
 .plan-band, .plan-band-label { flex: 0 0 auto; box-sizing: border-box; height: 22px; display: flex; align-items: center; padding-left: 6px; font-size: 11px; font-weight: 600; color: var(--text2); border-bottom: 0.5px solid var(--border); overflow: hidden; white-space: nowrap; }
@@ -1749,7 +1753,8 @@ body.plan-fs #main { width: 100%; }
 .plan-ms { font-size: 9px; font-weight: 700; letter-spacing: .03em; height: 12px; line-height: 12px; }
 .plan-ms-spacer { visibility: hidden; }
 .plan-name-cell { display: flex; gap: 4px; min-width: 0; align-items: center; width: 100%; padding-left: 2px; }
-.plan-name-cell .type-epic, .plan-name-cell .type-enh { flex-shrink: 0; }
+.plan-name-cell .plan-type { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; padding: 0; border-radius: 4px; flex-shrink: 0; }
+.plan-name-cell .plan-type svg { width: 12px; height: 12px; }
 .plan-ignore-cell { justify-content: center; padding: 0; }
 .plan-ignore { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text3); cursor: pointer; }
 .plan-ignore svg { width: 14px; height: 14px; }
@@ -2311,6 +2316,17 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <div class="ms-footer">
         <button type="button" onclick="selectVisibleBreakdownListValues()">Select visible</button>
         <button type="button" onclick="clearBreakdownListFilter()">Clear</button>
+      </div>
+    </div>
+
+    <div id="plan-col-filter-pop" class="proj-col-filter-pop" role="dialog" aria-label="Column filter">
+      <div class="ms-dropdown-search">
+        <input type="text" id="plan-col-filter-search" placeholder="Search values…" aria-label="Search filter values" oninput="planFilterColOptions()" />
+      </div>
+      <div class="ms-options" id="plan-col-filter-opts"></div>
+      <div class="ms-footer">
+        <button type="button" onclick="planSelectVisibleHeaderValues()">Select visible</button>
+        <button type="button" onclick="planClearHeaderFilter()">Clear</button>
       </div>
     </div>
 
@@ -18432,10 +18448,12 @@ function planState() {
       freeze: 'all',
       projects: [],
       scopes: [],
+      header: {},
     };
   }
   if (!Array.isArray(S._plan.projects)) S._plan.projects = [];
   if (!Array.isArray(S._plan.scopes)) S._plan.scopes = [];
+  if (!S._plan.header || typeof S._plan.header !== 'object' || Array.isArray(S._plan.header)) S._plan.header = {};
   const colDefaults = { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, developer: true, status: true };
   const prevCols = S._plan.cols || {};
   const cols = {};
@@ -19265,6 +19283,7 @@ function planPlaceFloat(el, anchor) {
 
 function planDismissPops() {
   planCloseFloats();
+  planCloseColFilter();
 }
 
 function planShowPop(id) {
@@ -19292,6 +19311,190 @@ function planPhaseCardsHtml(counts, phases) {
   }).join('');
 }
 
+function planHeaderState() {
+  const state = planState();
+  const header = state.header || {};
+  const clean = {};
+  ['ticket', 'type', 'prd', 'developer', 'qa', 'est', 'actual', 'status'].forEach(id => {
+    const list = Array.isArray(header[id]) ? header[id] : [];
+    clean[id] = list.map(item => String(item == null ? '' : item)).filter(Boolean);
+  });
+  clean.scope = state.scopes.slice();
+  return clean;
+}
+
+function planHeaderValue(ticket, id) {
+  if (id === 'scope') return planScopeLabel(ticket);
+  if (window.ReleasePlan && typeof ReleasePlan.headerValue === 'function') return ReleasePlan.headerValue(ticket, id);
+  return '';
+}
+
+function planHeaderCatalog(id, tickets) {
+  const seen = new Set();
+  (tickets || []).forEach(ticket => seen.add(planHeaderValue(ticket, id)));
+  const values = [...seen].filter(value => value !== '');
+  if (id === 'scope') return planScopeCatalog(tickets);
+  if (id === 'est' || id === 'actual') {
+    const empty = id === 'est' ? 'No estimate' : 'No actual';
+    return values.sort((a, b) => {
+      if (a === empty) return 1;
+      if (b === empty) return -1;
+      return Number(String(a).replace(/d$/, '')) - Number(String(b).replace(/d$/, ''));
+    });
+  }
+  return values.sort((a, b) => a.localeCompare(b));
+}
+
+function planHeaderOptionLabel(id, value, tickets) {
+  if (id !== 'ticket') return value;
+  const ticket = (tickets || []).find(item => planHeaderValue(item, 'ticket') === value);
+  const summary = ticket && ticket.summary ? String(ticket.summary).trim() : '';
+  return summary ? value + '  ' + summary : value;
+}
+
+function planCloseColFilter() {
+  const pop = document.getElementById('plan-col-filter-pop');
+  if (pop) pop.classList.remove('open');
+  document.querySelectorAll('.plan-h-filter.active').forEach(el => el.classList.remove('active'));
+  S._planColFilter = '';
+  S._planColAnchor = '';
+}
+
+function planPlaceColFilter(button) {
+  const pop = document.getElementById('plan-col-filter-pop');
+  if (!pop || !button) return;
+  const rect = button.getBoundingClientRect();
+  const width = pop.getBoundingClientRect().width || 240;
+  pop.style.position = 'fixed';
+  pop.style.zIndex = '400';
+  pop.style.top = Math.round(rect.bottom + 4) + 'px';
+  pop.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + 'px';
+}
+
+function planFillColFilter(id) {
+  const opts = document.getElementById('plan-col-filter-opts');
+  if (!opts) return;
+  const selected = new Set(planHeaderState()[id] || []);
+  const tickets = S._planFilterTickets || [];
+  const catalog = planHeaderCatalog(id, tickets);
+  opts.innerHTML = catalog.length
+    ? catalog.map(value => {
+      const label = planHeaderOptionLabel(id, value, tickets);
+      return '<label class="ms-option">'
+        + '<input type="checkbox" data-plan-filter-value="' + esc(value) + '"' + (selected.has(value) ? ' checked' : '') + '>'
+        + '<span class="ms-option-label" title="' + esc(label) + '">' + esc(label) + '</span></label>';
+    }).join('')
+    : '<div class="plan-proj-empty">No values in this column.</div>';
+  planFilterColOptions();
+}
+
+function planOpenColFilter(button) {
+  const id = button && button.getAttribute('data-plan-filter');
+  const anchor = button && button.getAttribute('data-plan-col') || '';
+  const pop = document.getElementById('plan-col-filter-pop');
+  if (!id || !pop) return;
+  if (S._planColFilter === id && S._planColAnchor === anchor && pop.classList.contains('open')) {
+    planCloseColFilter();
+    return;
+  }
+  planCloseFloats();
+  S._planColFilter = id;
+  S._planColAnchor = anchor;
+  document.querySelectorAll('.plan-h-filter.active').forEach(el => el.classList.remove('active'));
+  button.classList.add('active');
+  planFillColFilter(id);
+  pop.classList.add('open');
+  planPlaceColFilter(button);
+  const search = document.getElementById('plan-col-filter-search');
+  if (search) {
+    search.value = '';
+    search.focus();
+  }
+}
+
+function planRestoreColFilter() {
+  const id = S._planColFilter;
+  const pop = document.getElementById('plan-col-filter-pop');
+  if (!id || !pop || !pop.classList.contains('open')) return;
+  const button = S._planColAnchor
+    ? document.querySelector('.plan-h-filter[data-plan-col="' + S._planColAnchor + '"]')
+    : document.querySelector('.plan-h-filter[data-plan-filter="' + id + '"]');
+  if (!button) {
+    planCloseColFilter();
+    return;
+  }
+  button.classList.add('active');
+  const search = document.getElementById('plan-col-filter-search');
+  const query = search ? search.value : '';
+  planFillColFilter(id);
+  if (search) search.value = query;
+  planFilterColOptions();
+  planPlaceColFilter(button);
+}
+
+function planFilterColOptions() {
+  const q = (document.getElementById('plan-col-filter-search')?.value || '').trim().toLowerCase();
+  document.querySelectorAll('#plan-col-filter-opts .ms-option').forEach(el => {
+    const text = (el.textContent || '').toLowerCase();
+    el.style.display = !q || text.includes(q) ? '' : 'none';
+  });
+}
+
+function planSetHeaderValues(id, values) {
+  const next = [];
+  (values || []).forEach(item => {
+    const value = String(item == null ? '' : item);
+    if (!value || next.includes(value) || next.length >= 500) return;
+    next.push(value);
+  });
+  if (id === 'scope') {
+    planState().scopes = next;
+    return;
+  }
+  planState().header[id] = next;
+}
+
+function planToggleHeaderValue(id, value, checked) {
+  if (!id) return;
+  const current = (planHeaderState()[id] || []).filter(item => item !== value);
+  if (checked) current.push(value);
+  planSetHeaderValues(id, current);
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+function planSelectVisibleHeaderValues() {
+  const id = S._planColFilter;
+  if (!id) return;
+  const selected = new Set(planHeaderState()[id] || []);
+  document.querySelectorAll('#plan-col-filter-opts .ms-option').forEach(option => {
+    if (option.style.display === 'none') return;
+    const box = option.querySelector('input[type="checkbox"]');
+    if (!box) return;
+    box.checked = true;
+    selected.add(box.getAttribute('data-plan-filter-value') || '');
+  });
+  planSetHeaderValues(id, [...selected].filter(Boolean));
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+function planClearHeaderFilter() {
+  const id = S._planColFilter;
+  if (!id) return;
+  planSetHeaderValues(id, []);
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+function planHeaderFilterClick(event) {
+  const button = event.target.closest && event.target.closest('.plan-h-filter');
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  planOpenColFilter(button);
+}
+
 function planRenderPhaseCards(state, tickets) {
   const root = document.getElementById('plan-phase-cards');
   if (!root || !window.ReleasePlan || typeof ReleasePlan.phaseCardCounts !== 'function') return;
@@ -19299,6 +19502,7 @@ function planRenderPhaseCards(state, tickets) {
     query: document.getElementById('plan-search')?.value || '',
     projects: state.projects.length ? state.projects : null,
     scopes: state.scopes.length ? state.scopes : null,
+    headerFilters: planHeaderState(),
   });
   root.innerHTML = planPhaseCardsHtml(counts, state.phases);
 }
@@ -19920,6 +20124,8 @@ function renderReleasePlan(opts) {
   planRenderIgnored(allTickets);
   planPruneProjects(tickets);
   planPruneScopes(tickets);
+  S._planFilterTickets = tickets;
+  const headerFilters = planHeaderState();
   const model = ReleasePlan.buildReleasePlan({
     today: planToday(),
     capacityThrough: horizon.capacityThrough,
@@ -19933,6 +20139,7 @@ function renderReleasePlan(opts) {
     phases: state.phases,
     projects: state.projects.length ? state.projects : null,
     scopes: state.scopes.length ? state.scopes : null,
+    headerFilters,
     query: document.getElementById('plan-search')?.value || '',
     overrides: planOverrides(),
     order: planOrders(),
@@ -19946,6 +20153,7 @@ function renderReleasePlan(opts) {
     linkBase: String((S.creds && S.creds.url) || _jiraBaseUrl || '').replace(/\/+$/, ''),
     collapsed: planCollapsed(),
     ticketActions: function (ticket) { return ticketRowTools(ticket.key, ticket.summary); },
+    headerFilters,
   });
   const releaseEl = document.getElementById('plan-title-release');
   if (releaseEl) releaseEl.textContent = horizon.releaseName || 'No market release selected';
@@ -19967,6 +20175,7 @@ function renderReleasePlan(opts) {
   } else if (scroll) {
     requestAnimationFrame(() => planScrollToToday(false));
   }
+  planRestoreColFilter();
 }
 
 function planSet(key, value) {
@@ -20050,6 +20259,7 @@ function bindReleasePlan() {
   S._planBound = true;
   const board = document.getElementById('plan-board');
   board.addEventListener('click', planGroupToggleClick);
+  board.addEventListener('click', planHeaderFilterClick);
   board.addEventListener('click', planIgnoreClick);
   board.addEventListener('click', planEditClick);
   board.addEventListener('pointerdown', planPointerDown);
@@ -20058,11 +20268,17 @@ function bindReleasePlan() {
   board.addEventListener('keydown', planGripKeydown);
   document.addEventListener('click', event => {
     const target = event.target;
-    if (target && target.closest && (target.closest('.plan-pop') || target.closest('[data-plan-pop]') || target.closest('.ms-wrap'))) return;
+    if (target && target.closest && (target.closest('.plan-pop') || target.closest('[data-plan-pop]') || target.closest('.ms-wrap') || target.closest('#plan-col-filter-pop') || target.closest('.plan-h-filter'))) return;
     if (target && target.isConnected === false && target.tagName === 'INPUT') return;
     planDismissPops();
   });
   document.getElementById('plan-top')?.addEventListener('scroll', () => planDismissPops(), { passive: true });
+  document.getElementById('plan-scroll')?.addEventListener('scroll', () => planCloseColFilter(), { passive: true });
+  document.getElementById('plan-col-filter-pop')?.addEventListener('change', event => {
+    const box = event.target.closest && event.target.closest('input[data-plan-filter-value]');
+    if (!box) return;
+    planToggleHeaderValue(S._planColFilter, box.getAttribute('data-plan-filter-value') || '', box.checked);
+  });
 }
 
 function planGroupToggleClick(event) {

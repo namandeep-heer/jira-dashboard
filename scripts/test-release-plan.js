@@ -233,7 +233,7 @@ const nameOnly = plan.layoutColumns({ prd: true, est: true, developer: true, sta
 assert.strictEqual(nameOnly.cols[0].id, 'name');
 assert.strictEqual(nameOnly.cols[0].frozen, true);
 assert.strictEqual(nameOnly.cols[1].frozen, false);
-assert.strictEqual(nameOnly.frozenWidth, 450);
+assert.strictEqual(nameOnly.frozenWidth, 478);
 assert.ok(!nameOnly.cols.some(col => col.id === 'days'));
 const throughHidden = plan.layoutColumns({ est: true }, 'prd');
 assert.strictEqual(throughHidden.cols.filter(col => col.frozen).pop().id, 'name');
@@ -488,9 +488,9 @@ const grid = plan.renderReleasePlanBoard(plan.buildReleasePlan({
   columns: { scope: true, est: true, actual: true },
   linkBase: 'https://jira.example',
 });
-assert.match(grid, /Scope commitment/);
-assert.match(grid, /Dev estimate/);
-assert.match(grid, /Dev actual/);
+assert.match(grid, /Scope<br>commitment/);
+assert.match(grid, /Dev<br>estimate/);
+assert.match(grid, /Dev<br>actual/);
 assert.match(grid, /data-plan-edit="cf_scope"/);
 assert.match(grid, />Committed</);
 assert.match(grid, /data-field="cf_devest"/);
@@ -500,8 +500,81 @@ assert.deepStrictEqual(
   ['name', 'scope', 'est', 'actual']
 );
 const visible = plan.layoutColumns({ scope: true, est: true, actual: true, developer: true, status: true }, 'all');
-assert.strictEqual(visible.metaWidth, 944);
-assert.strictEqual(visible.cols.find(col => col.id === 'name').width, 450);
+assert.strictEqual(visible.metaWidth, 976);
+assert.strictEqual(visible.cols.find(col => col.id === 'name').width, 478);
+assert.strictEqual(visible.cols.find(col => col.id === 'scope').width, 108);
+assert.strictEqual(plan.headerValue(ticket({ key: 'GL-9', product: '', developer: '', assignee: 'Ada Lowe', estimate: null, actual: null, status: '' }), 'ticket'), 'GL-9');
+assert.strictEqual(plan.headerValue(ticket({ type: 'Epic' }), 'type'), 'Epic');
+assert.strictEqual(plan.headerValue(ticket({ type: '' }), 'type'), 'No type');
+assert.strictEqual(plan.headerValue(ticket({ product: '' }), 'prd'), 'Unassigned');
+assert.strictEqual(plan.headerValue(ticket({ developer: 'Ada Lowe', assignee: 'Ada Lowe' }), 'qa'), 'None');
+assert.strictEqual(plan.headerValue(ticket({ developer: 'Ada Lowe', assignee: 'Uma Shah' }), 'qa'), 'Uma Shah');
+assert.strictEqual(plan.headerValue(ticket({ estimate: 3 }), 'est'), '3d');
+assert.strictEqual(plan.headerValue(ticket({ estimate: null }), 'est'), 'No estimate');
+assert.strictEqual(plan.headerValue(ticket({ actual: 1.5, hasActual: true }), 'actual'), '1.5d');
+assert.strictEqual(plan.headerValue(ticket({ actual: null }), 'actual'), 'No actual');
+const headerFiltered = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  headerFilters: { developer: ['Ben Cho'], est: ['1d'] },
+  tickets: [
+    ticket({ key: 'GL-1', developer: 'Ben Cho', estimate: 1, status: 'Dev-Pending', commitment: 'Stretch' }),
+    ticket({ key: 'GL-2', developer: 'Ben Cho', estimate: 3, status: 'Dev-Pending', commitment: 'Stretch' }),
+    ticket({ key: 'GL-3', developer: 'Ada Lowe', estimate: 1, status: 'Dev-Pending', commitment: 'Committed' }),
+  ],
+});
+assert.strictEqual(headerFiltered.shown, 1);
+assert.strictEqual(headerFiltered.people[0].tickets[0].key, 'GL-1');
+const headerScope = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  scopes: ['Stretch'],
+  headerFilters: { status: ['Dev-Pending'] },
+  tickets: [
+    ticket({ key: 'GL-1', developer: 'Ada Lowe', estimate: 1, status: 'Dev-Pending', commitment: 'Stretch' }),
+    ticket({ key: 'GL-2', developer: 'Ada Lowe', estimate: 1, status: 'Closed', commitment: 'Stretch', phase: 'Closed' }),
+    ticket({ key: 'GL-3', developer: 'Ada Lowe', estimate: 1, status: 'Dev-Pending', commitment: 'Committed' }),
+  ],
+});
+assert.strictEqual(headerScope.shown, 1);
+assert.strictEqual(headerScope.people[0].tickets[0].key, 'GL-1');
+const headerBoard = plan.renderReleasePlanBoard(plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  tickets: [ticket({ key: 'GL-9', commitment: 'Committed', estimate: 3, actual: 1, hasActual: true, developer: 'Ada Lowe' })],
+}), {
+  columns: { prd: true, dev: true, scope: true, est: true, actual: true, developer: true, status: true },
+  headerFilters: { developer: ['Ada Lowe'], scope: ['Committed'] },
+});
+assert.match(headerBoard, /class="plan-h-filter" data-plan-filter="type" data-plan-col="type"/);
+assert.match(headerBoard, /Filter issue type/);
+assert.match(headerBoard, /class="plan-h-filter" data-plan-filter="ticket" data-plan-col="name"/);
+const typeFiltered = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  headerFilters: { type: ['Epic'] },
+  tickets: [
+    ticket({ key: 'GL-1', type: 'Epic', developer: 'Ada Lowe', estimate: 1 }),
+    ticket({ key: 'GL-2', type: 'Enhancement', developer: 'Ada Lowe', estimate: 1 }),
+  ],
+});
+assert.strictEqual(typeFiltered.shown, 1);
+assert.strictEqual(typeFiltered.people[0].tickets[0].key, 'GL-1');
+assert.match(headerBoard, /class="plan-h-filter has-filter" data-plan-filter="developer" data-plan-col="dev"/);
+assert.match(headerBoard, /class="plan-h-filter has-filter" data-plan-filter="developer" data-plan-col="developer"/);
+assert.match(headerBoard, /class="plan-h-filter has-filter" data-plan-filter="scope" data-plan-col="scope"/);
+assert.match(headerBoard, /data-plan-filter="prd"/);
+assert.match(headerBoard, /data-plan-filter="est"/);
+assert.match(headerBoard, /data-plan-filter="actual"/);
+assert.match(headerBoard, /data-plan-filter="status"/);
+assert.match(dashboard, /id="plan-col-filter-pop"/);
+assert.match(dashboard, /function planOpenColFilter/);
+assert.match(dashboard, /function planHeaderState/);
+const headerCounts = plan.phaseCardCounts([
+  ticket({ key: 'GL-1', phase: 'QA', developer: 'Ben Cho' }),
+  ticket({ key: 'GL-2', phase: 'QA', developer: 'Ada Lowe' }),
+], { headerFilters: { developer: ['Ben Cho'] } });
+assert.strictEqual(headerCounts.QA, 1);
 assert.match(grid, /title="Work"/);
 assert.match(grid, /title="Committed"/);
 const phaseCounts = plan.phaseCardCounts([
@@ -530,14 +603,16 @@ const epicBoard = plan.renderReleasePlanBoard(plan.buildReleasePlan({
   capacityThrough: horizon,
   tickets: [ticket({ key: 'NFS-EP', type: 'Epic', summary: 'Roadmap folder', estimate: 3, developer: 'Ada Lowe' })],
 }), { columns: { est: true } });
-assert.match(epicBoard, /type-epic">Epic</);
+assert.match(epicBoard, /plan-type type-epic" title="Epic"/);
 assert.ok(epicBoard.indexOf('type-epic') < epicBoard.indexOf('plan-key'));
+assert.doesNotMatch(epicBoard, />Epic</);
 const enhBoard = plan.renderReleasePlanBoard(plan.buildReleasePlan({
   today,
   capacityThrough: horizon,
   tickets: [ticket({ key: 'NFS-EN', type: 'Enhancement', summary: 'A change', estimate: 1, developer: 'Ada Lowe' })],
 }), { columns: { est: true } });
-assert.match(enhBoard, /type-enh">Enhancement</);
+assert.match(enhBoard, /plan-type type-enh" title="Enhancement"/);
+assert.doesNotMatch(enhBoard, />Enhancement</);
 assert.ok(enhBoard.indexOf('type-enh') < enhBoard.indexOf('plan-key'));
 assert.match(epicBoard, /class="plan-ignore"[^>]*data-key="NFS-EP"/);
 assert.match(epicBoard, /plan-ignore-cell/);
