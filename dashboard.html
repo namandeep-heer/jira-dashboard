@@ -1749,6 +1749,16 @@ body.plan-fs #main { width: 100%; }
 .plan-ms { font-size: 9px; font-weight: 700; letter-spacing: .03em; height: 12px; line-height: 12px; }
 .plan-ms-spacer { visibility: hidden; }
 .plan-name-cell { display: flex; gap: 4px; min-width: 0; align-items: center; width: 100%; padding-left: 2px; }
+.plan-name-cell .type-epic, .plan-name-cell .type-enh { flex-shrink: 0; }
+.plan-ignore-cell { justify-content: center; padding: 0; }
+.plan-ignore { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text3); cursor: pointer; }
+.plan-ignore svg { width: 14px; height: 14px; }
+.plan-ignore:hover, .plan-ignore:focus-visible { background: var(--bg3); color: var(--text); }
+.plan-ignore:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.plan-ignored-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
+.plan-ignored-key { flex-shrink: 0; font-size: 12px; font-weight: 650; }
+.plan-ignored-sum { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text2); }
+#plan-ignored { width: 420px; }
 .plan-name-cell .ticket-notes-btn { min-width: 22px; height: 22px; padding: 0 5px; }
 .plan-name-cell .ws-add-btn { width: 22px; height: 22px; }
 .plan-row-grip { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 22px; padding: 0; border: none; border-radius: 4px; background: none; color: var(--text3); cursor: grab; opacity: .45; flex-shrink: 0; touch-action: none; }
@@ -1788,6 +1798,7 @@ body.plan-fs #main { width: 100%; }
 .plan-project-dot { width: 8px; height: 8px; border-radius: 99px; }
 .plan-project-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--text3); }
 .plan-project-count { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text3); }
+.plan-ticket-count { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--bg3); color: var(--text2); }
 @media (prefers-reduced-motion: reduce) {
   .plan-group-toggle svg { transition: none; }
 }
@@ -3220,6 +3231,10 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 <button type="button" class="plan-menu-btn" data-plan-pop="plan-phases" aria-haspopup="true" aria-expanded="false" title="Which phases appear on the plan" onclick="planTogglePop('plan-phases')">Phases<span class="ms-badge" id="plan-phases-count" style="display:none">0</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
                 <div class="plan-pop" id="plan-phases"></div>
               </div>
+              <div class="plan-pop-wrap">
+                <button type="button" class="plan-menu-btn" id="plan-ignored-btn" data-plan-pop="plan-ignored" aria-haspopup="true" aria-expanded="false" title="Tickets hidden from this plan. Restore a folder epic here." onclick="planTogglePop('plan-ignored')">Ignored<span class="ms-badge" id="plan-ignored-count" style="display:none">0</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <div class="plan-pop" id="plan-ignored"></div>
+              </div>
               </div>
               <div class="plan-phase-cards" id="plan-phase-cards" role="group" aria-label="QA, rejected, and closed"></div>
               <span id="plan-count" class="plan-count"></span>
@@ -3273,7 +3288,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 </div>
                 <div class="plan-pop" id="plan-legend">
                   <div id="plan-legend-swatches"></div>
-                  <p class="plan-legend-copy">Bars use working days from the dev estimate. In-development work sits across today. The rest packs in until feature freeze, then stays off the calendar as days to distribute. Drag the handle beside a ticket to move it up or down. The bars pack again in that order, and a pinned date on those tickets is cleared. Drag a bar to pin its start. Double-click, or press Delete, to reset that pin. Summary, people, status, and the dev estimate save to Jira. Freeze keeps columns on the left while the calendar scrolls. QA is the assignee when they are not the developer. Export saves this release's pinned dates, ticket order, and view. Import merges the file: only a pin, a developer's order, or a view field that the file includes is replaced. A pin set to null clears that pin. Anything the file leaves out stays. Choose Project under Rows to group tickets by Jira project. The arrow beside a project shows or hides its tickets, and this browser remembers that for the current release.</p>
+                  <p class="plan-legend-copy">Bars use working days from the dev estimate. In-development work sits across today. The rest packs in until feature freeze, then stays off the calendar as days to distribute. Drag the handle beside a ticket to move it up or down. The bars pack again in that order, and a pinned date on those tickets is cleared. Drag a bar to pin its start. Double-click, or press Delete, to reset that pin. Summary, people, status, and the dev estimate save to Jira. Freeze keeps columns on the left while the calendar scrolls. QA is the assignee when they are not the developer. Epics are included. Ignore hides a ticket, such as a folder epic, until you restore it from Ignored. Export saves this release's pinned dates, ticket order, ignored tickets, and view. Import merges the file: only a pin, a developer's order, an ignored list, or a view field that the file includes is replaced. A pin set to null clears that pin. An empty ignored list clears ignored tickets. Anything the file leaves out stays. Choose Project under Rows to group tickets by Jira project. The arrow beside a project shows or hides its tickets, and this browser remembers that for the current release.</p>
                   <button type="button" class="plan-text-btn" onclick="planResetPins()">Reset pinned dates</button>
                   <button type="button" class="plan-text-btn" onclick="planResetOrder()">Reset ticket order</button>
                 </div>
@@ -3281,8 +3296,8 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
               <div class="plan-pop-wrap">
                 <button type="button" class="plan-menu-btn" id="plan-more-btn" data-plan-pop="plan-more" aria-haspopup="true" aria-expanded="false" title="Export or import this release's plan" onclick="planTogglePop('plan-more')">File<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
                 <div class="plan-pop" id="plan-more">
-                  <button type="button" class="plan-choice" onclick="planExport()" title="Download this release's pinned dates, ticket order, and view">Export</button>
-                  <button type="button" class="plan-choice" onclick="planImportChoose()" title="Merge a plan file. Only the pins, orders, and view fields in the file change.">Import</button>
+                  <button type="button" class="plan-choice" onclick="planExport()" title="Download this release's pinned dates, ticket order, ignored tickets, and view">Export</button>
+                  <button type="button" class="plan-choice" onclick="planImportChoose()" title="Merge a plan file. Only the pins, orders, ignored tickets, and view fields in the file change.">Import</button>
                 </div>
               </div>
               <button type="button" class="plan-text-btn" id="plan-fs" aria-pressed="false" title="Full screen" aria-label="Full screen" onclick="togglePlanFullscreen()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span class="plan-fs-label">Full screen</span></button>
@@ -18402,6 +18417,7 @@ const PLAN_FREEZE_LEVELS = [
 const PLAN_STORE_KEY = 'jira-dashboard.release-plan';
 const PLAN_ORDER_KEY = 'jira-dashboard.release-plan-order';
 const PLAN_COLLAPSE_KEY = 'jira-dashboard.release-plan-collapsed';
+const PLAN_IGNORE_KEY = 'jira-dashboard.release-plan-ignored';
 
 function planState() {
   if (!S._plan) {
@@ -18608,6 +18624,7 @@ function planExportPayload() {
     release: planOverrideBucket(),
     pins: planOverrides(),
     order: planOrders(),
+    ignored: planIgnored(),
     view: {
       rows: state.rows,
       zoom: state.zoom,
@@ -18628,7 +18645,7 @@ function planExport() {
   const payload = planExportPayload();
   const stem = (payload.release && payload.release !== 'all' ? payload.release : 'release-plan').replace(/[^\w.-]+/g, '-').replace(/^-|-$/g, '') || 'release-plan';
   triggerFileDownload(new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }), stem + '-plan.json');
-  planTransferMessage('Exported pinned dates, ticket order, and the view for this release.');
+  planTransferMessage('Exported pinned dates, ticket order, ignored tickets, and the view for this release.');
 }
 
 function planApplyTransferView(patch) {
@@ -18676,6 +18693,8 @@ function planTransferSummary(stats, viewApplied) {
   if (stats.clearedPins) parts.push('cleared ' + stats.clearedPins + (stats.clearedPins === 1 ? ' pin' : ' pins'));
   if (stats.orders) parts.push('order for ' + stats.orders + (stats.orders === 1 ? ' developer' : ' developers'));
   if (stats.clearedOrders) parts.push('cleared order for ' + stats.clearedOrders + (stats.clearedOrders === 1 ? ' developer' : ' developers'));
+  if (stats.ignored) parts.push(stats.ignored + (stats.ignored === 1 ? ' ignored ticket' : ' ignored tickets'));
+  if (stats.clearedIgnored) parts.push('cleared ignored tickets');
   if (viewApplied.length) parts.push('view');
   if (!parts.length) {
     return stats.skipped
@@ -18698,11 +18717,13 @@ function planImportText(text) {
   const result = ReleasePlan.mergePlanTransfer({
     pins: planOverrideMap(),
     order: planOrderMap(),
+    ignored: planIgnoreMap(),
   }, parsed, planOverrideBucket());
   if (!result.ok) { planTransferMessage(result.error); return; }
   try {
     localStorage.setItem(PLAN_STORE_KEY, JSON.stringify(result.pins));
     localStorage.setItem(PLAN_ORDER_KEY, JSON.stringify(result.order));
+    localStorage.setItem(PLAN_IGNORE_KEY, JSON.stringify(result.ignored || {}));
   } catch (e) {
     planTransferMessage('Could not save the merged plan in this browser.');
     return;
@@ -18759,6 +18780,104 @@ function planFieldUser(issue, fieldId) {
   return extractUserName(issue.fields?.[jiraId(field)]) || '';
 }
 
+function planCleanKey(key) {
+  const trimmed = String(key || '').trim().toUpperCase();
+  if (!/^[A-Z][A-Z0-9]+-\d+$/.test(trimmed) || trimmed.length > 40) return '';
+  return trimmed;
+}
+
+function planIgnoreMap() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PLAN_IGNORE_KEY) || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function planIgnored() {
+  const raw = planIgnoreMap()[planOverrideBucket()];
+  const keys = [];
+  (Array.isArray(raw) ? raw : []).forEach(item => {
+    const key = planCleanKey(item);
+    if (!key || keys.includes(key) || keys.length >= 500) return;
+    keys.push(key);
+  });
+  return keys;
+}
+
+function planWriteIgnored(keys) {
+  const all = planIgnoreMap();
+  const next = [];
+  (keys || []).forEach(item => {
+    const key = planCleanKey(item);
+    if (!key || next.includes(key) || next.length >= 500) return;
+    next.push(key);
+  });
+  if (next.length) all[planOverrideBucket()] = next;
+  else delete all[planOverrideBucket()];
+  try { localStorage.setItem(PLAN_IGNORE_KEY, JSON.stringify(all)); } catch (e) { /* ignore quota */ }
+}
+
+function planIgnoreTicket(key) {
+  const cleaned = planCleanKey(key);
+  if (!cleaned) return;
+  const next = planIgnored();
+  if (!next.includes(cleaned)) next.push(cleaned);
+  planWriteIgnored(next);
+  renderReleasePlan({ keepScroll: true });
+}
+
+function planRestoreTicket(key) {
+  const cleaned = planCleanKey(key);
+  planWriteIgnored(planIgnored().filter(item => item !== cleaned));
+  renderReleasePlan({ keepScroll: true });
+  planShowPop('plan-ignored');
+}
+
+function planRestoreAllIgnored() {
+  planWriteIgnored([]);
+  renderReleasePlan({ keepScroll: true });
+}
+
+function planRenderIgnored(tickets) {
+  const root = document.getElementById('plan-ignored');
+  const badge = document.getElementById('plan-ignored-count');
+  const btn = document.getElementById('plan-ignored-btn');
+  const keys = planIgnored();
+  if (badge) {
+    badge.textContent = String(keys.length);
+    badge.style.display = keys.length ? '' : 'none';
+  }
+  if (btn) btn.classList.toggle('has-selection', keys.length > 0);
+  if (!root) return;
+  const byKey = new Map();
+  (tickets || []).forEach(ticket => {
+    const key = planCleanKey(ticket && ticket.key);
+    if (key && !byKey.has(key)) byKey.set(key, ticket);
+  });
+  const intro = '<div class="plan-pop-h">Ignored</div><p class="plan-legend-copy">Hidden from this plan only. The ticket stays in Jira. Restore a folder epic when it is real work.</p>';
+  if (!keys.length) {
+    root.innerHTML = intro;
+    return;
+  }
+  const rows = keys.map(key => {
+    const ticket = byKey.get(key);
+    const summary = ticket ? (ticket.summary || '') : 'Not on this plan';
+    const epic = ticket && /^epic$/i.test(ticket.type) ? '<span class="type-epic">Epic</span>' : '';
+    return '<div class="plan-ignored-row">'
+      + '<span class="plan-ignored-key">' + esc(key) + '</span>'
+      + epic
+      + '<span class="plan-ignored-sum" title="' + esc(summary) + '">' + esc(summary) + '</span>'
+      + '<button type="button" class="plan-text-btn" onclick="planRestoreTicket(decodeURIComponent(\'' + encodeURIComponent(key) + '\'))">Restore</button>'
+      + '</div>';
+  }).join('');
+  const restoreAll = keys.length > 1
+    ? '<button type="button" class="plan-text-btn" onclick="planRestoreAllIgnored()">Restore all</button>'
+    : '';
+  root.innerHTML = intro + rows + restoreAll;
+}
+
 function collectPlanTickets() {
   const tickets = [];
   getDeliveryProjects().forEach(proj => {
@@ -18767,7 +18886,6 @@ function collectPlanTickets() {
     (data.issues || []).forEach(issue => {
       if (!issue || !issue.key) return;
       const type = issue.fields?.issuetype?.name || '';
-      if (/^epic$/i.test(type)) return;
       const status = issue.fields?.status?.name || '';
       const timing = window.ReleasePlan ? ReleasePlan.devWindow(issue) : { devStarted: '', leftDev: '' };
       const hasEst = hasIssueDays(issue, 'cf_devest', 'customfield_14042');
@@ -18780,6 +18898,7 @@ function collectPlanTickets() {
         projectName: proj.name || proj.key,
         projectColor: proj.color || '',
         summary: issue.fields?.summary || '',
+        type,
         status,
         phase: planPhaseLabel(status),
         estimate: hasEst ? getIssueDays(issue, 'cf_devest', 'customfield_14042') : null,
@@ -19795,7 +19914,10 @@ function renderReleasePlan(opts) {
   const keepLeft = opts && opts.keepScroll && scroll ? scroll.scrollLeft : null;
   const keepTop = opts && opts.keepScroll && scroll ? scroll.scrollTop : null;
   const horizon = planHorizonDates();
-  const tickets = collectPlanTickets();
+  const allTickets = collectPlanTickets();
+  const ignoredKeys = new Set(planIgnored());
+  const tickets = allTickets.filter(ticket => !ignoredKeys.has(planCleanKey(ticket.key)));
+  planRenderIgnored(allTickets);
   planPruneProjects(tickets);
   planPruneScopes(tickets);
   const model = ReleasePlan.buildReleasePlan({
@@ -19928,6 +20050,7 @@ function bindReleasePlan() {
   S._planBound = true;
   const board = document.getElementById('plan-board');
   board.addEventListener('click', planGroupToggleClick);
+  board.addEventListener('click', planIgnoreClick);
   board.addEventListener('click', planEditClick);
   board.addEventListener('pointerdown', planPointerDown);
   board.addEventListener('dblclick', planBarDblClick);
@@ -19947,6 +20070,14 @@ function planGroupToggleClick(event) {
   if (!button) return;
   event.preventDefault();
   planToggleProjectGroup(button.getAttribute('data-project'));
+}
+
+function planIgnoreClick(event) {
+  const button = event.target.closest && event.target.closest('.plan-ignore');
+  if (!button) return;
+  event.preventDefault();
+  event.stopPropagation();
+  planIgnoreTicket(button.dataset.key);
 }
 
 function planEditClick(event) {

@@ -219,6 +219,7 @@ const html = plan.renderReleasePlanBoard(built, {
 });
 assert.match(html, /plan-bar/);
 assert.match(html, /plan-row-grip/);
+assert.match(html, /class="plan-ignore"/);
 assert.match(html, /data-dev="Ada Lowe"/);
 assert.ok(html.indexOf('NFS-B') < html.indexOf('NFS-C'));
 assert.match(html, /data-plan-edit="summary"/);
@@ -254,6 +255,9 @@ assert.strictEqual(estCount, ticketCount);
 assert.match(html, /https:\/\/jira\.example\/browse\/NFS-A/);
 assert.match(html, /is-today/);
 assert.match(html, /Development/);
+assert.match(html, /plan-ticket-count" title="5 tickets">5 tickets</);
+assert.match(html, /plan-person">Ada Lowe<\/span><span class="plan-ticket-count" title="4 tickets">4 tickets</);
+assert.match(html, /plan-person">Ben Cho<\/span><span class="plan-ticket-count" title="1 ticket">1 ticket</);
 assert.match(html, /class="plan-caps"/);
 assert.match(html, /Dev estimate/);
 assert.match(html, /working days/);
@@ -517,6 +521,49 @@ assert.match(dashboard, /data-col="scope"/);
 assert.match(dashboard, /data-col="actual"/);
 assert.match(dashboard, /Through scope commitment/);
 assert.match(dashboard, /onclick="planExport\(\)"/);
+assert.match(dashboard, /id="plan-ignored"/);
+assert.match(dashboard, /function planIgnoreTicket/);
+assert.match(dashboard, /function planRestoreTicket/);
+assert.doesNotMatch(dashboard, /if \(\/\^epic\$\/i\.test\(type\)\) return/);
+const epicBoard = plan.renderReleasePlanBoard(plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  tickets: [ticket({ key: 'NFS-EP', type: 'Epic', summary: 'Roadmap folder', estimate: 3, developer: 'Ada Lowe' })],
+}), { columns: { est: true } });
+assert.match(epicBoard, /type-epic">Epic</);
+assert.ok(epicBoard.indexOf('type-epic') < epicBoard.indexOf('plan-key'));
+const enhBoard = plan.renderReleasePlanBoard(plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  tickets: [ticket({ key: 'NFS-EN', type: 'Enhancement', summary: 'A change', estimate: 1, developer: 'Ada Lowe' })],
+}), { columns: { est: true } });
+assert.match(enhBoard, /type-enh">Enhancement</);
+assert.ok(enhBoard.indexOf('type-enh') < enhBoard.indexOf('plan-key'));
+assert.match(epicBoard, /class="plan-ignore"[^>]*data-key="NFS-EP"/);
+assert.match(epicBoard, /plan-ignore-cell/);
+assert.doesNotMatch(epicBoard, />Ignore</);
+assert.match(epicBoard, /Roadmap folder/);
+const keptIgnore = plan.mergePlanTransfer(
+  { ignored: { 'N2027.R1': ['GL-1'] } },
+  { release: 'N2027.R1', pins: {} },
+  'N2027.R1'
+);
+assert.deepStrictEqual(keptIgnore.ignored['N2027.R1'], ['GL-1']);
+const replacedIgnore = plan.mergePlanTransfer(
+  { ignored: { 'N2027.R1': ['GL-1'], 'N2026.R2': ['NFS-9'] } },
+  { release: 'N2027.R1', ignored: ['NFS-19853', 'nope'] },
+  'N2027.R1'
+);
+assert.deepStrictEqual(replacedIgnore.ignored['N2027.R1'], ['NFS-19853']);
+assert.deepStrictEqual(replacedIgnore.ignored['N2026.R2'], ['NFS-9']);
+assert.strictEqual(replacedIgnore.stats.ignored, 1);
+const clearedIgnore = plan.mergePlanTransfer(
+  { ignored: { 'N2027.R1': ['GL-1'] } },
+  { release: 'N2027.R1', ignored: [] },
+  'N2027.R1'
+);
+assert.strictEqual(clearedIgnore.ignored['N2027.R1'], undefined);
+assert.strictEqual(clearedIgnore.stats.clearedIgnored, 1);
 assert.match(dashboard, /id="plan-import-file"/);
 assert.match(dashboard, /function planImportText/);
 
