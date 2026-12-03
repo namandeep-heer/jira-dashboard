@@ -3,7 +3,10 @@
     {
       "id": "tm_nvps8awq",
       "name": "GL & SPB Team",
-      "projects": [],
+      "projects": [
+        "INC",
+        "GL"
+      ],
       "devManager": "Kaveh Vakili",
       "prodManager": "Bhavin Topiwala",
       "developers": [
