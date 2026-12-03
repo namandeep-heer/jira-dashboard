@@ -59,6 +59,21 @@ assert.strictEqual(plan.shiftVisibleDay(
   1,
   { '2026-10-30': { kind: 'holiday', label: 'Holiday' } }
 ), '2026-11-02');
+assert.strictEqual(plan.shiftVisibleDay(
+  ['2026-10-29', '2026-10-30', '2026-11-02', '2026-11-03'],
+  '2026-10-29',
+  -1
+), '2026-10-28');
+assert.strictEqual(plan.shiftVisibleDay(
+  ['2026-10-29', '2026-10-30', '2026-11-02', '2026-11-03'],
+  '2026-11-03',
+  1
+), '2026-11-04');
+assert.strictEqual(plan.shiftVisibleDay(
+  ['2026-11-02', '2026-11-03', '2026-11-04'],
+  '2026-10-20',
+  -2
+), '2026-10-16');
 
 const windowed = plan.devWindow({
   fields: { status: { name: 'Dev-Developing' } },
@@ -156,6 +171,33 @@ const pinned = plan.buildReleasePlan({
 const ben = pinned.people[0].tickets[0];
 assert.strictEqual(ben.bar.start, '2026-11-02');
 assert.strictEqual(ben.bar.pinned, true);
+
+const pastFreeze = plan.buildReleasePlan({
+  today: '2026-12-02',
+  capacityThrough: '2027-02-04',
+  viewThrough: '2027-04-15',
+  zoom: 'day',
+  overrides: { 'NFS-G': '2026-10-15' },
+  milestones: [
+    { id: 'SC', date: '2026-11-05', label: 'SC', color: '#185FA5' },
+    { id: 'FF', date: '2027-02-04', label: 'FF', color: '#185FA5' },
+    { id: 'GA', date: '2027-04-15', label: 'GA', color: '#185FA5' },
+  ],
+  tickets: [ticket({ key: 'NFS-G', status: 'Prod-Groomed', estimate: 8, developer: 'Ben Cho', commitment: 'Opportunistic' })],
+});
+assert.ok(pastFreeze.days[0].iso <= '2026-10-15', 'the grid keeps room before a bar dragged earlier than the default window');
+assert.ok(pastFreeze.days.some(day => day.iso === '2027-02-04' && day.milestone && day.milestone.id === 'FF'));
+assert.ok(pastFreeze.days[pastFreeze.days.length - 1].iso >= '2027-04-15', 'day zoom runs through General Availability, past Feature Freeze');
+assert.strictEqual(pastFreeze.people[0].tickets[0].bar.start, '2026-10-15');
+const longBar = plan.buildReleasePlan({
+  today: '2026-12-02',
+  capacityThrough: '2027-02-04',
+  viewThrough: '2027-04-15',
+  zoom: 'day',
+  tickets: [ticket({ key: 'NFS-LONG', status: 'Dev-Pending', estimate: 80, developer: 'Ben Cho' })],
+});
+assert.ok(longBar.people[0].tickets[0].bar.end > '2027-02-04', 'a bar that starts before Feature Freeze continues past it');
+assert.ok(longBar.days.some(day => day.iso === longBar.people[0].tickets[0].bar.end));
 
 const hidden = plan.buildReleasePlan({
   today,
