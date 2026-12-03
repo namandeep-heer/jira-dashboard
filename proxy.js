@@ -31,7 +31,7 @@ const { createLocalStore } = require('./lib/local-store');
 const { createTicketNotes } = require('./lib/ticket-notes');
 const { createWorkspaces } = require('./lib/workspaces');
 const { createUserPreferences } = require('./lib/user-preferences');
-const { slimDashboardState, dashboardStateForClient } = require('./lib/slim-cache');
+const { slimDashboardState, dashboardStateForClient, preserveChangelogAuthors } = require('./lib/slim-cache');
 const { createPageConfig } = require('./lib/page-config');
 const { createConnectorLastRun } = require('./lib/connector-last-run');
 const { ensureStatusPipelineFile, loadStatusPipeline } = require('./lib/status-pipeline');
@@ -83,6 +83,7 @@ try { ensureStatusPipelineFile(CONFIG_DIR); } catch (err) {
 
 function persistDashboardState(state, opts) {
   const slimmed = slimDashboardState(state);
+  preserveChangelogAuthors(slimmed, store.getSharedState());
   connectorLastRun.rememberFromState(slimmed);
   if (!opts || opts.pages !== false) pageConfig.writeFromState(slimmed);
   store.setSharedState(pageConfig.stripFromState(slimmed));

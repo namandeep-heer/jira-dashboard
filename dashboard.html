@@ -5907,7 +5907,15 @@ function slimIssueForCache(issue) {
     const items = (history.items || [])
       .filter(item => isKeptChangelogItem(item))
       .map(item => slimKeptChangelogItem(item));
-    return items.length ? { created: history.created, items } : null;
+    if (!items.length) return null;
+    const author = window.ScopeChange && typeof ScopeChange.changelogAuthorName === 'function'
+      ? ScopeChange.changelogAuthorName(history)
+      : (typeof history.author === 'string'
+        ? history.author.trim()
+        : String((history.author && (history.author.displayName || history.author.name)) || '').trim());
+    const row = { created: history.created, items };
+    if (author) row.author = author;
+    return row;
   }).filter(Boolean);
   const out = { key: issue.key, fields };
   if (issue.id != null) out.id = issue.id;
@@ -21207,6 +21215,7 @@ function scopeEventTableHtml(events, collapseKey) {
       <td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left">${esc(event.summary)}</td>
       <td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${event.projectColor || '#888780'}"></span>${esc(event.projectName || '')}</span></td>
       <td style="color:${kindColor};font-weight:600">${kindLabel}</td>
+      <td style="font-size:12px">${esc(event.by || '—')}</td>
       ${showSpan ? `<td style="font-size:11px">${esc(event.spanLabel || '')}</td>` : ''}
       <td style="font-size:11px">${esc(formatScopeMove(event))}</td>
       <td style="text-align:right;font-variant-numeric:tabular-nums">${esc(effortLabel)}</td>
@@ -21219,7 +21228,7 @@ function scopeEventTableHtml(events, collapseKey) {
     : '';
   return `${collapse}<table class="issues" style="width:100%;font-size:12px">
     <thead><tr>
-      <th>Key</th><th style="text-align:left">Summary</th><th>Project</th><th>Change</th>${showSpan ? '<th>Span</th>' : ''}<th>Fix versions</th><th style="text-align:right">Effort</th><th>When</th>
+      <th>Key</th><th style="text-align:left">Summary</th><th>Project</th><th>Change</th><th>Who</th>${showSpan ? '<th>Span</th>' : ''}<th>Fix versions</th><th style="text-align:right">Effort</th><th>When</th>
     </tr></thead>
     <tbody>${detail}</tbody>
   </table>`;
@@ -22089,6 +22098,10 @@ function renderScopeChange() {
   const estimateNote = measure === 'effort' && estimated
     ? `${estimated} change${estimated === 1 ? '' : 's'} use Dev Estimate because Dev Actual is missing.`
     : '';
+  const missingWho = visibleEvents.filter(event => event && !event.by).length;
+  const whoNote = missingWho
+    ? `${missingWho} change${missingWho === 1 ? '' : 's'} ha${missingWho === 1 ? 's' : 've'} no person on file. Sync the release again to record who added or removed them.`
+    : '';
 
   const periodRows = periods.filter(row => row.addedCount || row.removedCount);
   const rowsHtml = periodRows.map(row => {
@@ -22218,6 +22231,7 @@ function renderScopeChange() {
       <div class="stat-card"><div class="sl">Net</div><div class="sv">${esc(formatScopeMeasure(net, measure))}</div></div>
     </div>
     ${historyNote ? `<div class="info-box" style="margin-bottom:12px">${esc(historyNote)}</div>` : ''}
+    ${whoNote ? `<div class="info-box" style="margin-bottom:12px">${esc(whoNote)}</div>` : ''}
     ${estimateNote ? `<div class="info-box" style="margin-bottom:12px">${esc(estimateNote)}</div>` : ''}
     ${periods.length ? `<div class="card scope-chart-card${S.scopeChartFullscreen === 'trend' ? ' is-fullscreen' : ''}" id="scope-trend-card" style="margin-bottom:20px">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:4px">

@@ -46,6 +46,18 @@ const createdOnly = collectScopeEvents(issue(), {
 assert.strictEqual(createdOnly.length, 1);
 assert.strictEqual(createdOnly[0].kind, 'added');
 assert.strictEqual(createdOnly[0].initial, true);
+assert.strictEqual(createdOnly[0].by, '');
+
+const createdBy = collectScopeEvents(issue({
+  fields: {
+    created: '2026-11-01T15:00:00.000Z',
+    summary: 'Add report',
+    fixVersions: [{ name: 'N2026.R2' }],
+    creator: { displayName: 'Ada Lovelace' },
+  },
+}), { scopeNames: ['N2026.R2'], effort: { actual: null, estimate: 1 } });
+assert.strictEqual(createdBy[0].by, 'Ada Lovelace');
+assert.strictEqual(createdBy[0].initial, true);
 assert.strictEqual(createdOnly[0].days, 2);
 assert.strictEqual(createdOnly[0].source, 'estimate');
 assert.deepStrictEqual(createdOnly[0].to, ['N2026.R2']);
@@ -64,6 +76,7 @@ const movedIn = collectScopeEvents(issue({
     _includesFixVersions: true,
     histories: [{
       created: '2026-11-20T15:00:00.000Z',
+      author: { displayName: 'Ada Lovelace', avatarUrls: { '48x48': 'https://example/a.png' } },
       items: [{ field: 'Fix Version', fieldId: 'fixVersions', fromString: 'N2027.R1', toString: 'N2026.R2' }],
     }],
   },
@@ -71,6 +84,7 @@ const movedIn = collectScopeEvents(issue({
 assert.strictEqual(movedIn.length, 1);
 assert.strictEqual(movedIn[0].kind, 'added');
 assert.strictEqual(movedIn[0].initial, false);
+assert.strictEqual(movedIn[0].by, 'Ada Lovelace');
 assert.strictEqual(movedIn[0].source, 'actual');
 assert.strictEqual(movedIn[0].days, 3);
 
@@ -79,6 +93,7 @@ const addedThenRemoved = collectScopeEvents(issue({
     _includesFixVersions: true,
     histories: [{
       created: '2026-11-20T15:00:00.000Z',
+      author: 'Grace Hopper',
       items: [{
         field: 'Fix Version',
         fieldId: 'fixVersions',
@@ -92,6 +107,7 @@ assert.strictEqual(addedThenRemoved.length, 2);
 assert.strictEqual(addedThenRemoved[0].kind, 'added');
 assert.strictEqual(addedThenRemoved[0].initial, true);
 assert.strictEqual(addedThenRemoved[1].kind, 'removed');
+assert.strictEqual(addedThenRemoved[1].by, 'Grace Hopper');
 assert.deepStrictEqual(addedThenRemoved[1].from, ['N2026.R2', 'N2026.R2.01']);
 assert.deepStrictEqual(addedThenRemoved[1].to, ['N2027.R1']);
 
@@ -259,6 +275,8 @@ assert.ok(html.includes('scopeBreakdownMatrixHtml'));
 assert.ok(html.includes('scope-matrix-net'));
 assert.ok(html.includes('>Collapse</button>'));
 assert.ok(html.includes('showScopePeriodList'));
+assert.ok(html.includes('<th>Who</th>'));
+assert.ok(html.includes('event.by'));
 assert.ok(html.includes('id="scope-change-chart-list"'));
 assert.ok(html.includes('deck-opt-scopeChange'));
 assert.ok(html.includes('buildScopeChangeDeckSummary'));

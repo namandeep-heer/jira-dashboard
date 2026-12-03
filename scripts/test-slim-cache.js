@@ -11,6 +11,7 @@ const {
   slimChangelog,
   slimDashboardState,
   dashboardStateForClient,
+  preserveChangelogAuthors,
 } = require('../lib/slim-cache');
 
 const fatIssue = {
@@ -75,7 +76,44 @@ assert.deepStrictEqual(slimmedIssue.changelog.histories[0].items, [
     toString: 'N2027.R1',
   },
 ]);
-assert.ok(!slimmedIssue.changelog.histories[0].author);
+assert.strictEqual(slimmedIssue.changelog.histories[0].author, 'Ada');
+
+const kept = preserveChangelogAuthors({
+  releaseCache: {
+    'N2026.R2': {
+      NFS: {
+        issues: [{
+          key: 'NFS-1',
+          changelog: {
+            histories: [{
+              created: '2026-08-01T12:00:00.000Z',
+              items: [{ fieldId: 'fixVersions', fromString: 'N2026.R2', toString: 'N2027.R1' }],
+            }],
+          },
+        }],
+      },
+    },
+  },
+}, {
+  releaseCache: {
+    'N2026.R2': {
+      NFS: {
+        issues: [{
+          key: 'NFS-1',
+          changelog: {
+            histories: [{
+              created: '2026-08-01T12:00:00.000Z',
+              author: 'Ada',
+              items: [{ fieldId: 'fixVersions', fromString: 'N2026.R2', toString: 'N2027.R1' }],
+            }],
+          },
+        }],
+      },
+    },
+  },
+});
+assert.strictEqual(kept.releaseCache['N2026.R2'].NFS.issues[0].changelog.histories[0].author, 'Ada');
+assert.ok(!JSON.stringify(slimmedIssue.changelog).includes('avatarUrls'));
 
 const changelog = slimChangelog({
   histories: [{ created: 'x', items: [{ field: 'status', toString: 'QA' }] }],
