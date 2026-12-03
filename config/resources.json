@@ -22,7 +22,9 @@
     {
       "id": "tm_8d73752k",
       "name": "FOS Team",
-      "projects": [],
+      "projects": [
+        "FCO"
+      ],
       "devManager": "Asad Khalid",
       "prodManager": "Bhavin Topiwala",
       "developers": [
@@ -38,7 +40,9 @@
     {
       "id": "tm_had7s7gp",
       "name": "AP Team",
-      "projects": [],
+      "projects": [
+        "P2P"
+      ],
       "devManager": "Minh Vu",
       "prodManager": "Muhammad Zubair",
       "developers": [
@@ -54,7 +58,9 @@
     {
       "id": "tm_hsfptcda",
       "name": "NLA Team",
-      "projects": [],
+      "projects": [
+        "NFS"
+      ],
       "devManager": "Habib Faid",
       "prodManager": "Ryan Donaldson",
       "developers": [
@@ -82,7 +88,9 @@
     {
       "id": "tm_3b2xfpd1",
       "name": "AA Team",
-      "projects": [],
+      "projects": [
+        "FAA"
+      ],
       "devManager": "Kaveh Vakili",
       "prodManager": "Bhavin Topiwala",
       "developers": [
