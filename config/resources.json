@@ -480,5 +480,51 @@
       ]
     }
   ],
-  "timeOff": []
+  "timeOff": [
+    {
+      "id": "off_qown6j6s",
+      "person": "Muhammad Shahzil",
+      "type": "sick",
+      "start": "2026-10-28",
+      "end": "2026-10-28",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_cbz6dmhr",
+      "person": "Muhammad Shahzil",
+      "type": "vacation",
+      "start": "2026-11-10",
+      "end": "2026-11-10",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_m6ivazef",
+      "person": "Muhammad Shahzil",
+      "type": "vacation",
+      "start": "2026-11-16",
+      "end": "2026-11-18",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_elk265fh",
+      "person": "Muhammad Shahzil",
+      "type": "vacation",
+      "start": "2026-11-27",
+      "end": "2026-11-27",
+      "hours": null,
+      "note": "24/Nov Half Day and 27/Nov Half day"
+    },
+    {
+      "id": "off_7bt1x900",
+      "person": "Muhammad Shahzil",
+      "type": "vacation",
+      "start": "2026-12-01",
+      "end": "2026-12-01",
+      "hours": 5,
+      "note": "1/Dec Half Day"
+    }
+  ]
 }

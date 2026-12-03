@@ -53,6 +53,8 @@ assert.strictEqual(index['ben cho']['2026-08-03'].kind, 'holiday');
 assert.strictEqual(index['sam patel']['2026-01-26'].kind, 'holiday');
 assert.ok(!index['sam patel']['2026-08-03']);
 assert.strictEqual(index['ada lowe']['2026-12-14'].kind, 'vacation');
+assert.strictEqual(index['ada lowe']['2026-12-14'].hours, 8);
+assert.strictEqual(index['ada lowe']['2026-08-03'].hours, 8);
 assert.strictEqual(index['ada lowe']['2026-12-16'].kind, 'vacation');
 assert.ok(!index['ada lowe']['2026-12-13']);
 assert.strictEqual(index['rae dawn']['2026-12-01'].kind, 'sick');
@@ -289,17 +291,22 @@ const overlap = resources.normalizeResources({
 const overlapHtml = resources.renderPage(overlap, { section: 'time', today: '2026-12-02' });
 assert.match(overlapHtml, /Ada%20Lowe'\),'2026-12'\)">3</);
 const addHtml = resources.renderPage(data, { section: 'time', editor: { kind: 'timeoff', id: 'new', teamId: 'tm_core' } });
+assert.match(addHtml, /class="res-pop-pair res-who-row"/);
 assert.match(addHtml, /id="res-edit-team"/);
-assert.match(addHtml, /Filter by team/);
-assert.match(addHtml, /<option value="">All people<\/option>/);
+assert.match(addHtml, />Team</);
+assert.match(addHtml, /title="Optional\. Filters the name list\."/);
+assert.match(addHtml, /<option value="">All<\/option>/);
 assert.match(addHtml, /<option value="tm_core" selected>Core<\/option>/);
 assert.match(addHtml, /id="res-edit-person"/);
-assert.match(addHtml, /placeholder="Search a name"/);
+assert.match(addHtml, /placeholder="Search or select"/);
+assert.match(addHtml, /aria-label="Show names"/);
+assert.match(addHtml, /class="res-combo-btn"[^>]*>\s*<svg/);
 assert.match(addHtml, /data-name="Uma Shah"/);
+assert.match(addHtml, /id="res-edit-end"[^>]*data-mirror=""/);
 assert.doesNotMatch(addHtml, /<select id="res-edit-person"/);
 assert.match(addHtml, /role="dialog"/);
 const openAdd = resources.renderPage(data, { section: 'time', today: '2026-12-02', editor: { kind: 'timeoff', id: 'new' } });
-assert.match(openAdd, /<option value="">All people<\/option>/);
+assert.match(openAdd, /<option value="">All<\/option>/);
 assert.doesNotMatch(openAdd, /option value="tm_core" selected/);
 assert.match(openAdd, /data-name="Ada Lowe"/);
 const timeFromTab = resources.renderPage(data, { tab: 'time', teamId: 'tm_core' });
@@ -334,7 +341,85 @@ assert.match(dashboard, /function resourceShiftYear/);
 assert.match(dashboard, /function resourceOpenMonth/);
 assert.match(dashboard, /function resourceTimeSearch/);
 assert.match(dashboard, /function resourceFilterPerson/);
+assert.match(dashboard, /function resourceTogglePersonList/);
+assert.match(dashboard, /function resourceSyncOffEnd/);
 assert.match(dashboard, /function resourceResolvePerson/);
 assert.match(dashboard, /closures: planClosures\(\)/);
+assert.match(dashboard, /draft\.mode === 'hours'/);
+assert.match(dashboard, /item\.hours/);
+
+const partial = resources.normalizeResources({
+  teams: [],
+  timeOff: [{ id: 'hx', person: 'Ada Lowe', type: 'vacation', start: '2026-12-02', end: '2026-12-05', hours: 4 }],
+});
+assert.strictEqual(partial.timeOff[0].hours, 4);
+assert.strictEqual(partial.timeOff[0].start, '2026-12-02');
+assert.strictEqual(partial.timeOff[0].end, '2026-12-02');
+assert.strictEqual(resources.normalizeResources({
+  timeOff: [{ id: 'o1', person: 'Ada Lowe', type: 'vacation', start: '2026-12-14', end: '2026-12-16' }],
+}).timeOff[0].hours, null);
+assert.strictEqual(resources.normalizeResources({
+  timeOff: [{ id: 'h8', person: 'Ada Lowe', type: 'sick', start: '2026-12-02', end: '2026-12-04', hours: 8 }],
+}).timeOff[0].end, '2026-12-02');
+const stacked = resources.closureIndex(resources.normalizeResources({
+  timeOff: [
+    { person: 'Ada Lowe', type: 'vacation', start: '2026-12-02', end: '2026-12-02', hours: 4 },
+    { person: 'Ada Lowe', type: 'personal', start: '2026-12-02', end: '2026-12-02', hours: 5 },
+  ],
+}));
+assert.strictEqual(stacked['ada lowe']['2026-12-02'].hours, 8);
+assert.strictEqual(resources.closureIndex(partial)['ada lowe']['2026-12-02'].hours, 4);
+assert.ok(resources.closureIndex(partial)['ada lowe']['2026-12-02'].label.indexOf('4 hours') !== -1);
+assert.ok(!resources.closureIndex(partial)['ada lowe']['2026-12-03']);
+
+const hourData = resources.normalizeResources({
+  teams: stored.teams,
+  holidays: [],
+  timeOff: [{ id: 'hx', person: 'Ada Lowe', type: 'vacation', start: '2026-12-02', end: '2026-12-02', hours: 4 }],
+});
+const hourHtml = resources.renderPage(hourData, { section: 'time', today: '2026-12-02' });
+assert.match(hourHtml, /8 hours is a full day/);
+assert.match(hourHtml, /aria-label="Ada Lowe Dec 2026, 0\.5 days"/);
+assert.match(hourHtml, /resourceOpenMonth\(decodeURIComponent\('Ada%20Lowe'\),'2026-12'\)">0\.5</);
+const hourMonth = resources.renderPage(hourData, {
+  section: 'time',
+  today: '2026-12-02',
+  editor: { kind: 'month', person: 'Ada Lowe', month: '2026-12' },
+});
+assert.match(hourMonth, /4 hours/);
+assert.match(hourMonth, /0\.5 days off this month/);
+const hourEditor = resources.renderPage(data, {
+  section: 'time',
+  editor: { kind: 'timeoff', id: 'new', draft: { mode: 'hours', hours: '4', start: '2026-12-02' } },
+});
+assert.match(hourEditor, /<h3>Add days off<\/h3>/);
+assert.match(hourEditor, /class="res-book-note"/);
+assert.match(hourEditor, /name="res-edit-mode"/);
+assert.match(hourEditor, /value="hours" checked/);
+assert.match(hourEditor, /id="res-edit-hours"[^>]*value="4"/);
+const defaultHours = resources.renderPage(data, {
+  section: 'time',
+  editor: { kind: 'timeoff', id: 'new', draft: { mode: 'hours' } },
+});
+assert.match(defaultHours, /id="res-edit-hours"[^>]*value="8"/);
+const sameEnd = resources.renderPage(data, {
+  section: 'time',
+  editor: { kind: 'timeoff', id: 'new', draft: { start: '2026-12-03' } },
+});
+assert.match(sameEnd, /id="res-edit-end"[^>]*data-mirror="2026-12-03"[^>]*value="2026-12-03"/);
+const keptEnd = resources.renderPage(data, {
+  section: 'time',
+  editor: { kind: 'timeoff', id: 'o1' },
+});
+assert.match(keptEnd, /id="res-edit-end"[^>]*value="2026-12-16"/);
+assert.doesNotMatch(keptEnd, /data-mirror="2026-12-16"/);
+assert.match(hourEditor, /8 hours is a full day/);
+assert.doesNotMatch(hourEditor, /id="res-edit-end"/);
+const dayEditor = resources.renderPage(data, { section: 'time', editor: { kind: 'timeoff', id: 'new' } });
+assert.match(dayEditor, /<h3>Add days off<\/h3>/);
+assert.match(dayEditor, /class="res-book-note"/);
+assert.match(dayEditor, /value="days" checked/);
+assert.match(dayEditor, /id="res-edit-end"/);
+assert.doesNotMatch(dayEditor, /id="res-edit-hours"/);
 
 console.log('resources: ok');

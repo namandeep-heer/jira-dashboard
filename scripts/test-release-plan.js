@@ -367,6 +367,25 @@ assert.strictEqual((offBoard.match(/class="plan-bar /g) || []).length, 2);
 assert.match(offBoard, /plan-bar-bridge/);
 assert.match(offBoard, /is-cont-start/);
 assert.match(offBoard, /is-cont-end/);
+const partialBlocked = { '2026-10-30': { kind: 'vacation', label: 'Vacation · 4 hours', hours: 4 } };
+assert.strictEqual(plan.countWeekdays(today, horizon, partialBlocked), 6.5);
+const partialPlan = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  zoom: 'day',
+  size: 'L',
+  closures: { 'ada lowe': partialBlocked },
+  tickets: [ticket({ key: 'NFS-HRS', status: 'Dev-Pending', estimate: 2, developer: 'Ada Lowe' })],
+});
+const partialAda = partialPlan.people[0];
+assert.strictEqual(partialAda.capacity, 6.5);
+assert.strictEqual(partialAda.tickets[0].bar.start, '2026-10-29');
+assert.strictEqual(partialAda.tickets[0].bar.end, '2026-11-02');
+assert.ok(partialAda.tickets[0].bar.endFraction < 1);
+const partialBoard = plan.renderReleasePlanBoard(partialPlan, { columns: { est: true } });
+assert.match(partialBoard, /plan-off is-vacation is-partial/);
+assert.match(partialBoard, /title="Vacation · 4 hours"/);
+assert.doesNotMatch(partialBoard, /plan-bar-bridge/);
 const weekendBoard = plan.renderReleasePlanBoard(plan.buildReleasePlan({
   today,
   capacityThrough: horizon,
@@ -657,7 +676,13 @@ const clearedIgnore = plan.mergePlanTransfer(
 assert.strictEqual(clearedIgnore.ignored['N2027.R1'], undefined);
 assert.strictEqual(clearedIgnore.stats.clearedIgnored, 1);
 assert.match(dashboard, /id="plan-import-file"/);
+assert.match(dashboard, /id="plan-transfer"/);
 assert.match(dashboard, /function planImportText/);
+assert.match(dashboard, /function planTransferConfirm/);
+assert.strictEqual(plan.planFileName('General Ledger', 'namandeep.heer', new Date(2026, 11, 3, 16, 30, 45)), 'General-Ledger-namandeep.heer-20261203-163045.json');
+assert.strictEqual(plan.planFileName('NetSuite', 'namandeep.heer', new Date(2026, 11, 3, 16, 30, 45)), 'NetSuite-namandeep.heer-20261203-163045.json');
+assert.match(dashboard, /projects: \[key\]/);
+assert.match(dashboard, /Each checked project is saved as its own file/);
 
 const stored = {
   pins: { 'N2027.R1': { 'GL-1': '2026-12-01', 'GL-2': '2026-12-02' }, 'N2026.R2': { 'NFS-9': '2026-11-01' } },
@@ -700,6 +725,74 @@ assert.strictEqual(rejected.ok, false);
 const fallback = plan.mergePlanTransfer(stored, { pins: { 'GL-7': '2026-12-03' } }, 'N2027.R1');
 assert.strictEqual(fallback.pins['N2027.R1']['GL-7'], '2026-12-03');
 assert.strictEqual(fallback.pins['N2027.R1']['GL-1'], '2026-12-01');
+
+const projectFile = plan.buildPlanProjectFile({
+  release: 'R',
+  projects: ['NFS'],
+  tickets: [
+    { key: 'NFS-1', projectKey: 'NFS', projectName: 'NetSuite' },
+    { key: 'NFS-2', projectKey: 'NFS', projectName: 'NetSuite' },
+    { key: 'GL-1', projectKey: 'GL', projectName: 'Ledger' },
+  ],
+  pins: { 'NFS-1': '2026-12-05', 'GL-1': '2026-12-08' },
+  order: { 'Ada Lowe': ['NFS-2', 'GL-1', 'NFS-1'] },
+  ignored: ['NFS-3', 'GL-9'],
+  exportedBy: 'namandeep.heer',
+  exportedAt: '2026-12-03T21:30:45.000Z',
+});
+assert.strictEqual(projectFile.ok, true);
+assert.strictEqual(projectFile.file.projects.GL, undefined);
+assert.strictEqual(projectFile.file.projects.NFS.name, 'NetSuite');
+assert.strictEqual(projectFile.file.projects.NFS.pins['NFS-1'], '2026-12-05');
+assert.strictEqual(projectFile.file.projects.NFS.pins['GL-1'], undefined);
+assert.deepStrictEqual(projectFile.file.projects.NFS.order['Ada Lowe'], ['NFS-2', 'NFS-1']);
+assert.deepStrictEqual(projectFile.file.projects.NFS.ignored, ['NFS-3']);
+const described = plan.planFileProjects(projectFile.file, 'R');
+assert.strictEqual(described.ok, true);
+assert.strictEqual(described.explicit, true);
+assert.deepStrictEqual(described.projects.map(item => item.key), ['NFS']);
+const sideBySide = {
+  pins: { R: { 'NFS-1': '2026-12-01', 'GL-1': '2026-12-02' } },
+  order: { R: { 'Ada Lowe': ['NFS-1', 'GL-1', 'NFS-2'] } },
+  ignored: { R: ['NFS-9', 'GL-9'] },
+};
+const importedNfs = plan.mergePlanProjects(sideBySide, projectFile.file, { release: 'R', projects: ['NFS'] });
+assert.strictEqual(importedNfs.ok, true);
+assert.strictEqual(importedNfs.pins.R['NFS-1'], '2026-12-05');
+assert.strictEqual(importedNfs.pins.R['GL-1'], '2026-12-02');
+assert.deepStrictEqual(importedNfs.order.R['Ada Lowe'], ['NFS-2', 'GL-1', 'NFS-1']);
+assert.deepStrictEqual(importedNfs.ignored.R, ['GL-9', 'NFS-3']);
+assert.strictEqual(sideBySide.pins.R['NFS-1'], '2026-12-01');
+const ledgerFile = plan.buildPlanProjectFile({
+  release: 'R',
+  projects: ['GL'],
+  tickets: [{ key: 'GL-1', projectKey: 'GL', projectName: 'Ledger' }],
+  pins: { 'GL-1': '2026-12-20' },
+  order: { 'Ada Lowe': ['GL-1'] },
+  ignored: [],
+  exportedBy: 'other.person',
+});
+const importedBoth = plan.mergePlanProjects(importedNfs, ledgerFile.file, { release: 'R', projects: ['GL'] });
+assert.strictEqual(importedBoth.pins.R['NFS-1'], '2026-12-05');
+assert.strictEqual(importedBoth.pins.R['GL-1'], '2026-12-20');
+assert.deepStrictEqual(importedBoth.order.R['Ada Lowe'], ['NFS-2', 'GL-1', 'NFS-1']);
+assert.deepStrictEqual(importedBoth.ignored.R, ['NFS-3']);
+const legacyBoth = plan.mergePlanProjects(sideBySide, {
+  kind: 'jira-dashboard.release-plan',
+  release: 'R',
+  pins: { 'NFS-1': '2026-12-11', 'GL-1': '2026-12-12' },
+  order: { 'Ada Lowe': ['GL-1', 'NFS-1', 'NFS-2'] },
+  ignored: ['NFS-8', 'GL-8'],
+}, { release: 'R', projects: ['NFS'] });
+assert.strictEqual(legacyBoth.ok, true);
+assert.strictEqual(legacyBoth.pins.R['NFS-1'], '2026-12-11');
+assert.strictEqual(legacyBoth.pins.R['GL-1'], '2026-12-02');
+assert.deepStrictEqual(legacyBoth.order.R['Ada Lowe'], ['NFS-1', 'GL-1', 'NFS-2']);
+assert.ok(legacyBoth.ignored.R.indexOf('GL-9') !== -1);
+assert.ok(legacyBoth.ignored.R.indexOf('NFS-8') !== -1);
+assert.ok(legacyBoth.ignored.R.indexOf('NFS-9') === -1);
+const skippedProject = plan.mergePlanProjects(sideBySide, projectFile.file, { release: 'R', projects: [] });
+assert.strictEqual(skippedProject.ok, false);
 
 const projectRows = plan.buildReleasePlan({
   today,

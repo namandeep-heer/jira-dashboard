@@ -1676,6 +1676,19 @@ body.plan-fs #main { width: 100%; }
 .plan-end .plan-search-wrap { margin-left: 0; flex: 0 1 200px; }
 .plan-transfer-msg:empty { display: none; }
 .plan-import-file { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+.plan-transfer { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.45); display: flex; align-items: flex-start; justify-content: center; padding: max(24px, 10vh) 16px 16px; }
+.plan-transfer[hidden] { display: none; }
+.plan-transfer-card { width: min(440px, 100%); max-height: min(80vh, 640px); overflow: auto; background: var(--bg); border: 0.5px solid var(--border2); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.35); padding: 20px 22px; }
+.plan-transfer-card h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.plan-transfer-copy { margin: 0 0 12px; font-size: 13px; line-height: 1.45; color: var(--text2); }
+.plan-transfer-tools { display: flex; gap: 8px; margin: 0 0 8px; }
+.plan-transfer-list { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; }
+.plan-transfer-list label { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.plan-transfer-list label:hover { background: var(--bg2); }
+.plan-transfer-list input { width: auto; margin-top: 2px; accent-color: var(--blue); }
+.plan-transfer-list small { display: block; color: var(--text3); font-size: 12px; font-weight: 400; }
+.plan-transfer-file { margin: 0 0 12px; min-height: 1.4em; font-size: 12px; line-height: 1.4; color: var(--text3); word-break: break-all; white-space: pre-line; }
+.plan-transfer-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .plan-phase-cards { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; }
 .stat-card.is-mini { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; min-width: 0; padding: 2px 3px 2px 8px; border-radius: 8px; cursor: default; white-space: nowrap; }
 .stat-card.is-mini .sl { margin: 0; font-size: 12px; font-weight: 600; }
@@ -1914,10 +1927,17 @@ body.plan-fs #main { width: 100%; }
 .res-act { width: 72px; text-align: right; }
 .res-grid th.res-days, .res-grid td.res-days { width: 64px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .res-pop { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.res-pop:has(.res-pop-card.is-time) { align-items: flex-start; padding-top: max(24px, 10vh); }
 .res-pop-card { background: var(--bg); border: 0.5px solid var(--border2); border-radius: var(--radius-lg); padding: 20px 22px; width: min(440px, 100%); max-height: min(85vh, 720px); overflow: auto; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
 .res-pop-card.is-wide { width: min(680px, 100%); }
-.res-pop-card.is-time { overflow: visible; }
-.res-pop-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.res-pop-card.is-time { overflow: visible; width: min(520px, 100%); }
+.res-pop-card.is-time .res-pop-pair > .res-pop-field { min-width: 0; }
+.res-pop-card.is-time .res-field { height: 36px; }
+.res-pop-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.res-book { display: flex; gap: 16px; margin: 0 0 12px; }
+.res-book-note { height: 2.9em; margin: 0 0 12px; font-size: 12px; line-height: 1.45; color: var(--text3); }
+.res-book label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--text); }
+.res-book input { width: auto; accent-color: var(--blue); }
 .res-lead-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
 .res-pop-people { border-top: 0.5px solid var(--border); margin: 4px 0 0; padding-top: 12px; }
 .res-pop-people-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -1932,7 +1952,15 @@ body.plan-fs #main { width: 100%; }
 .res-pop-card h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
 .res-pop-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: 12px; font-weight: 500; color: var(--text2); }
 .res-pop-field .res-field { width: 100%; }
-.res-combo { position: relative; }
+.res-who-row { align-items: end; margin-bottom: 12px; }
+.res-who-row .res-pop-field { margin-bottom: 0; }
+.res-combo { position: relative; display: flex; width: 100%; min-width: 0; align-items: stretch; }
+.res-combo .res-field { flex: 1 1 auto; width: auto; min-width: 0; border-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.res-combo .res-field:focus { outline: none; }
+.res-combo:focus-within { outline: 2px solid var(--blue); outline-offset: -1px; border-radius: var(--radius); }
+.res-combo-btn { flex: 0 0 36px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 0.5px solid var(--border2); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; background: var(--bg); color: var(--text2); cursor: pointer; }
+.res-combo-btn svg { display: block; }
+.res-combo-btn:hover, .res-combo-btn:focus-visible { background: var(--bg3); color: var(--text); outline: none; }
 .res-person-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px; max-height: 168px; overflow: auto; border: 0.5px solid var(--border2); border-radius: 8px; background: var(--bg); box-shadow: 0 8px 24px rgba(0,0,0,.18); }
 .res-person-list[hidden] { display: none; }
 .res-person-list button { display: block; width: 100%; text-align: left; border: 0; border-radius: 6px; background: transparent; color: var(--text); font: inherit; font-size: 13px; padding: 6px 8px; cursor: pointer; }
@@ -3310,7 +3338,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 </div>
                 <div class="plan-pop" id="plan-legend">
                   <div id="plan-legend-swatches"></div>
-                  <p class="plan-legend-copy">Bars use working days from the dev estimate. In-development work sits across today. The rest packs in until feature freeze, then stays off the calendar as days to distribute. Drag the handle beside a ticket to move it up or down. The bars pack again in that order, and a pinned date on those tickets is cleared. Drag a bar to pin its start. Double-click, or press Delete, to reset that pin. Summary, people, status, and the dev estimate save to Jira. Freeze keeps columns on the left while the calendar scrolls. QA is the assignee when they are not the developer. Epics are included. Ignore hides a ticket, such as a folder epic, until you restore it from Ignored. Export saves this release's pinned dates, ticket order, ignored tickets, and view. Import merges the file: only a pin, a developer's order, an ignored list, or a view field that the file includes is replaced. A pin set to null clears that pin. An empty ignored list clears ignored tickets. Anything the file leaves out stays. Choose Project under Rows to group tickets by Jira project. The arrow beside a project shows or hides its tickets, and this browser remembers that for the current release.</p>
+                  <p class="plan-legend-copy">Bars use working days from the dev estimate. In-development work sits across today. The rest packs in until feature freeze, then stays off the calendar as days to distribute. Drag the handle beside a ticket to move it up or down. The bars pack again in that order, and a pinned date on those tickets is cleared. Drag a bar to pin its start. Double-click, or press Delete, to reset that pin. Summary, people, status, and the dev estimate save to Jira. Freeze keeps columns on the left while the calendar scrolls. QA is the assignee when they are not the developer. Epics are included. Ignore hides a ticket, such as a folder epic, until you restore it from Ignored. Export writes one file per project you check: pinned dates, ticket order, and ignored tickets. The file name is that project, your username, and the time. Import reads one project file and changes only that project. Choose Project under Rows to group tickets by Jira project. The arrow beside a project shows or hides its tickets, and this browser remembers that for the current release.</p>
                   <button type="button" class="plan-text-btn" onclick="planResetPins()">Reset pinned dates</button>
                   <button type="button" class="plan-text-btn" onclick="planResetOrder()">Reset ticket order</button>
                 </div>
@@ -3318,12 +3346,28 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
               <div class="plan-pop-wrap">
                 <button type="button" class="plan-menu-btn" id="plan-more-btn" data-plan-pop="plan-more" aria-haspopup="true" aria-expanded="false" title="Export or import this release's plan" onclick="planTogglePop('plan-more')">File<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
                 <div class="plan-pop" id="plan-more">
-                  <button type="button" class="plan-choice" onclick="planExport()" title="Download this release's pinned dates, ticket order, ignored tickets, and view">Export</button>
-                  <button type="button" class="plan-choice" onclick="planImportChoose()" title="Merge a plan file. Only the pins, orders, ignored tickets, and view fields in the file change.">Import</button>
+                  <button type="button" class="plan-choice" onclick="planExport()" title="Choose projects and download their pinned dates, ticket order, and ignored tickets">Export</button>
+                  <button type="button" class="plan-choice" onclick="planImportChoose()" title="Choose which projects in a file to bring in. Other projects stay as they are.">Import</button>
                 </div>
               </div>
               <button type="button" class="plan-text-btn" id="plan-fs" aria-pressed="false" title="Full screen" aria-label="Full screen" onclick="togglePlanFullscreen()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span class="plan-fs-label">Full screen</span></button>
               <input id="plan-import-file" class="plan-import-file" type="file" accept="application/json,.json" aria-label="Import a release plan file" onchange="planImportPick(this)">
+              <div id="plan-transfer" class="plan-transfer" hidden onclick="if(event.target===this)planTransferClose()">
+                <div class="plan-transfer-card" role="dialog" aria-modal="true" aria-labelledby="plan-transfer-title">
+                  <h3 id="plan-transfer-title">Export projects</h3>
+                  <p id="plan-transfer-copy" class="plan-transfer-copy"></p>
+                  <div class="plan-transfer-tools">
+                    <button type="button" class="plan-text-btn" onclick="planTransferCheck(true)">All</button>
+                    <button type="button" class="plan-text-btn" onclick="planTransferCheck(false)">None</button>
+                  </div>
+                  <div id="plan-transfer-list" class="plan-transfer-list"></div>
+                  <p id="plan-transfer-file" class="plan-transfer-file"></p>
+                  <div class="plan-transfer-actions">
+                    <button type="button" class="btn btn-sm" onclick="planTransferClose()">Cancel</button>
+                    <button type="button" class="btn btn-sm primary" id="plan-transfer-go" onclick="planTransferConfirm()">Export</button>
+                  </div>
+                </div>
+              </div>
               </div>
               </div>
           </div>
@@ -18639,39 +18683,71 @@ function planToggleProjectGroup(projectKey) {
 
 function planTransferMessage(text) {
   const el = document.getElementById('plan-transfer-msg');
-  if (el) el.textContent = text || '';
+  if (!el) return;
+  el.textContent = text || '';
+  el.title = text || '';
 }
 
-function planExportPayload() {
-  const state = planState();
-  return {
-    kind: 'jira-dashboard.release-plan',
-    version: 1,
-    release: planOverrideBucket(),
-    pins: planOverrides(),
-    order: planOrders(),
-    ignored: planIgnored(),
-    view: {
-      rows: state.rows,
-      zoom: state.zoom,
-      size: state.size,
-      colour: state.colour,
-      hideUnused: !!state.hideUnused,
-      phases: state.phases.slice(),
-      cols: Object.assign({}, state.cols),
-      freeze: state.freeze,
-      projects: state.projects.slice(),
-      scopes: state.scopes.slice(),
-    },
-  };
+let _planTransfer = null;
+
+function planTransferUser() {
+  const email = currentUserEmail();
+  const at = email.indexOf('@');
+  const name = at > 0 ? email.slice(0, at) : email;
+  return name || 'user';
+}
+
+function planTransferStamp(iso) {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+function planTransferDetail(item) {
+  const parts = [];
+  if (item.tickets) parts.push(item.tickets + (item.tickets === 1 ? ' ticket' : ' tickets'));
+  if (item.pins) parts.push(item.pins + (item.pins === 1 ? ' pin' : ' pins'));
+  if (item.developers) parts.push('order for ' + item.developers + (item.developers === 1 ? ' person' : ' people'));
+  if (item.ignored) parts.push(item.ignored + ' ignored');
+  if (!parts.length) parts.push('No pins, order, or ignored tickets');
+  return parts.join(' · ');
 }
 
 function planExport() {
   planDismissPops();
-  const payload = planExportPayload();
-  const stem = (payload.release && payload.release !== 'all' ? payload.release : 'release-plan').replace(/[^\w.-]+/g, '-').replace(/^-|-$/g, '') || 'release-plan';
-  triggerFileDownload(new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' }), stem + '-plan.json');
-  planTransferMessage('Exported pinned dates, ticket order, ignored tickets, and the view for this release.');
+  if (!window.ReleasePlan || typeof ReleasePlan.buildPlanProjectFile !== 'function') {
+    planTransferMessage('Release plan is unavailable.');
+    return;
+  }
+  const tickets = collectPlanTickets();
+  const catalog = planProjectCatalog(tickets);
+  if (!catalog.length) {
+    planTransferMessage('There are no projects on this release to export.');
+    return;
+  }
+  const pins = planOverrides();
+  const ignored = new Set(planIgnored());
+  _planTransfer = {
+    mode: 'export',
+    release: planOverrideBucket(),
+    tickets,
+    stamp: new Date(),
+    projects: catalog.map(item => {
+      const mine = tickets.filter(ticket => ticket.projectKey === item.key);
+      const pinCount = Object.keys(pins).filter(key => ReleasePlan.ticketProjectKey(key) === item.key).length;
+      const ignoredCount = [...ignored].filter(key => ReleasePlan.ticketProjectKey(key) === item.key).length;
+      return {
+        key: item.key,
+        name: item.name && item.name !== item.key ? item.name : item.key,
+        checked: false,
+        tickets: mine.length,
+        pins: pinCount,
+        ignored: ignoredCount,
+      };
+    }),
+  };
+  planTransferRender(true);
 }
 
 function planApplyTransferView(patch) {
@@ -18732,19 +18808,138 @@ function planTransferSummary(stats, viewApplied) {
   return text;
 }
 
-function planImportText(text) {
-  let parsed;
-  try { parsed = JSON.parse(String(text || '')); }
-  catch (e) { planTransferMessage('That file is not valid JSON.'); return; }
-  if (!window.ReleasePlan || typeof ReleasePlan.mergePlanTransfer !== 'function') {
-    planTransferMessage('Release plan is unavailable.');
-    return;
+function planTransferRender(focus) {
+  const root = document.getElementById('plan-transfer');
+  const draft = _planTransfer;
+  if (!root || !draft) return;
+  const title = document.getElementById('plan-transfer-title');
+  const copy = document.getElementById('plan-transfer-copy');
+  const list = document.getElementById('plan-transfer-list');
+  const file = document.getElementById('plan-transfer-file');
+  const go = document.getElementById('plan-transfer-go');
+  const exporting = draft.mode === 'export';
+  if (title) title.textContent = exporting ? 'Export projects' : 'Import projects';
+  const tools = root.querySelector('.plan-transfer-tools');
+  if (tools) tools.hidden = !exporting;
+  if (copy) {
+    copy.textContent = exporting
+      ? 'Each checked project is saved as its own file. The name is the project, your username, and the time.'
+      : (draft.projects.length > 1
+        ? 'This file has more than one project. Choose one. A project file changes only that project.'
+        : 'This file is one project. Importing it replaces only that project’s pins, order, and ignored tickets.');
   }
-  const result = ReleasePlan.mergePlanTransfer({
+  if (list) {
+    list.innerHTML = draft.projects.map(item => {
+      const label = item.name && item.name !== item.key ? item.name + ' (' + item.key + ')' : item.key;
+      const detail = '<small>' + esc(planTransferDetail(item)) + '</small>';
+      const type = exporting ? 'checkbox' : 'radio';
+      return '<label><input type="' + type + '" name="plan-transfer-project" value="' + esc(item.key) + '"' + (item.checked ? ' checked' : '') + ' onchange="planTransferToggle(this)">'
+        + '<span>' + esc(label) + detail + '</span></label>';
+    }).join('');
+  }
+  const picked = draft.projects.filter(item => item.checked);
+  if (file) file.textContent = planTransferFileText(draft, picked);
+  if (go) {
+    go.textContent = exporting ? (picked.length > 1 ? 'Export ' + picked.length + ' files' : 'Export') : 'Import';
+    go.disabled = !picked.length;
+  }
+  root.hidden = false;
+  if (focus) {
+    const first = list && list.querySelector('input');
+    if (first) first.focus();
+  }
+}
+
+function planTransferFileText(draft, picked) {
+  if (!draft) return '';
+  if (draft.mode === 'export') {
+    if (!picked.length || !window.ReleasePlan) return 'Select at least one project.';
+    const when = draft.stamp || new Date();
+    return picked.map(item => ReleasePlan.planFileName(item.name || item.key, planTransferUser(), when)).join('\n');
+  }
+  const who = draft.exportedBy ? 'From ' + draft.exportedBy : '';
+  const when = planTransferStamp(draft.exportedAt);
+  const where = draft.release && draft.release !== planOverrideBucket() ? 'Release ' + draft.release : '';
+  return [who, when, where].filter(Boolean).join(' · ');
+}
+
+function planTransferSync() {
+  const draft = _planTransfer;
+  const file = document.getElementById('plan-transfer-file');
+  const go = document.getElementById('plan-transfer-go');
+  if (!draft || !file || !go) return;
+  const picked = draft.projects.filter(item => item.checked);
+  file.textContent = planTransferFileText(draft, picked);
+  go.textContent = draft.mode === 'export' ? (picked.length > 1 ? 'Export ' + picked.length + ' files' : 'Export') : 'Import';
+  go.disabled = !picked.length;
+}
+
+function planTransferToggle(input) {
+  const draft = _planTransfer;
+  if (!draft || !input) return;
+  if (draft.mode === 'import') {
+    draft.projects.forEach(project => { project.checked = project.key === input.value; });
+  } else {
+    const item = draft.projects.find(project => project.key === input.value);
+    if (item) item.checked = !!input.checked;
+  }
+  planTransferSync();
+}
+
+function planTransferCheck(on) {
+  const draft = _planTransfer;
+  if (!draft) return;
+  draft.projects.forEach(item => { item.checked = !!on; });
+  planTransferRender();
+}
+
+function planTransferClose() {
+  _planTransfer = null;
+  const root = document.getElementById('plan-transfer');
+  if (root) root.hidden = true;
+}
+
+function planTransferConfirm() {
+  const draft = _planTransfer;
+  if (!draft || !window.ReleasePlan) return;
+  const picked = draft.projects.filter(item => item.checked).map(item => item.key);
+  if (!picked.length) return;
+  if (draft.mode === 'export') planTransferDownload(draft, picked);
+  else planTransferApply(draft, picked);
+}
+
+function planTransferDownload(draft, picked) {
+  const when = draft.stamp || new Date();
+  const who = planTransferUser();
+  const names = [];
+  for (let index = 0; index < picked.length; index += 1) {
+    const key = picked[index];
+    const item = draft.projects.find(project => project.key === key);
+    const built = ReleasePlan.buildPlanProjectFile({
+      release: draft.release,
+      projects: [key],
+      tickets: draft.tickets,
+      pins: planOverrides(),
+      order: planOrders(),
+      ignored: planIgnored(),
+      exportedBy: who,
+      exportedAt: when.toISOString(),
+    });
+    if (!built.ok) { planTransferMessage(built.error); return; }
+    const name = (item && item.name) || key;
+    triggerFileDownload(new Blob([JSON.stringify(built.file, null, 2) + '\n'], { type: 'application/json' }), ReleasePlan.planFileName(name, who, when));
+    names.push(name);
+  }
+  planTransferClose();
+  planTransferMessage(names.length === 1 ? 'Exported ' + names[0] + '.' : 'Exported ' + names.length + ' files, one per project.');
+}
+
+function planTransferApply(draft, picked) {
+  const result = ReleasePlan.mergePlanProjects({
     pins: planOverrideMap(),
     order: planOrderMap(),
     ignored: planIgnoreMap(),
-  }, parsed, planOverrideBucket());
+  }, draft.file, { release: draft.release || planOverrideBucket(), projects: picked });
   if (!result.ok) { planTransferMessage(result.error); return; }
   try {
     localStorage.setItem(PLAN_STORE_KEY, JSON.stringify(result.pins));
@@ -18754,10 +18949,40 @@ function planImportText(text) {
     planTransferMessage('Could not save the merged plan in this browser.');
     return;
   }
-  const applied = planApplyTransferView(result.viewPatch);
+  planTransferClose();
   renderReleasePlan({ keepScroll: true });
   if (!_routeNavigating) syncRoute();
-  planTransferMessage(planTransferSummary(result.stats, applied));
+  const names = (result.stats.projects || picked).join(', ');
+  planTransferMessage('Imported ' + names + '. ' + planTransferSummary(result.stats, []));
+}
+
+function planImportText(text) {
+  let parsed;
+  try { parsed = JSON.parse(String(text || '')); }
+  catch (e) { planTransferMessage('That file is not valid JSON.'); return; }
+  if (!window.ReleasePlan || typeof ReleasePlan.planFileProjects !== 'function') {
+    planTransferMessage('Release plan is unavailable.');
+    return;
+  }
+  const described = ReleasePlan.planFileProjects(parsed, planOverrideBucket());
+  if (!described.ok) { planTransferMessage(described.error); return; }
+  _planTransfer = {
+    mode: 'import',
+    release: described.release || planOverrideBucket(),
+    file: parsed,
+    exportedBy: described.exportedBy,
+    exportedAt: described.exportedAt,
+    projects: described.projects.map(item => ({
+      key: item.key,
+      name: item.name,
+      checked: described.projects.length === 1,
+      tickets: item.tickets,
+      pins: item.pins,
+      developers: item.developers,
+      ignored: item.ignored,
+    })),
+  };
+  planTransferRender(true);
 }
 
 function planImportChoose() {
@@ -19664,6 +19889,8 @@ function renderResourcesConfig() {
   }
   const data = Resources.normalizeResources(S.resources);
   if (S._resourceTeamId && !data.teams.some(team => team.id === S._resourceTeamId)) S._resourceTeamId = '';
+  const scroller = document.getElementById('content');
+  const scrollTop = scroller ? scroller.scrollTop : 0;
   page.innerHTML = Resources.renderPage(data, {
     section: section,
     teamId: S._resourceTeamId || '',
@@ -19684,10 +19911,18 @@ function renderResourcesConfig() {
       if (search.setSelectionRange) search.setSelectionRange(end, end);
     }
     S._resourceTimeFocus = '';
+  } else if (S._resourceEditor && S._resourceEditor.focus) {
+    const want = S._resourceEditor.focus;
+    S._resourceEditor.focus = '';
+    const target = want === 'days' || want === 'hours'
+      ? page.querySelector('input[name="res-edit-mode"][value="' + want + '"]')
+      : page.querySelector('#' + want);
+    if (target) target.focus();
   } else {
     const focus = page.querySelector('.res-pop .res-field');
     if (focus) focus.focus();
   }
+  if (scroller) scroller.scrollTop = scrollTop;
 }
 
 function resourceCommit(next, rerender) {
@@ -19815,6 +20050,8 @@ function resourceEditorDraft() {
     province: value('res-edit-province'),
     start: value('res-edit-start'),
     end: value('res-edit-end'),
+    hours: value('res-edit-hours'),
+    mode: (document.querySelector('input[name="res-edit-mode"]:checked') || {}).value || 'days',
     note: value('res-edit-note'),
     teamId: value('res-edit-team'),
     type: value('res-edit-type') || 'vacation',
@@ -19928,8 +20165,14 @@ function resourceSaveEditor() {
     item.person = draft.person;
     item.type = draft.type;
     item.start = draft.start;
-    item.end = draft.end;
     item.note = draft.note;
+    if (draft.mode === 'hours') {
+      item.hours = draft.hours === '' ? 8 : draft.hours;
+      item.end = draft.start;
+    } else {
+      item.hours = null;
+      item.end = draft.end;
+    }
   }
   S._resourceEditor = null;
   resourceCommit(data, true);
@@ -19965,8 +20208,14 @@ function resourceTimeSearch(value) {
 function resourceTimeRefresh() {
   const editor = S._resourceEditor;
   if (!editor || editor.kind !== 'timeoff') return;
-  editor.draft = resourceEditorDraft();
-  editor.teamId = editor.draft.teamId;
+  const prev = editor.draft || {};
+  const draft = resourceEditorDraft();
+  if (!document.getElementById('res-edit-end')) draft.end = prev.end || '';
+  if (!document.getElementById('res-edit-hours')) draft.hours = prev.hours || '';
+  editor.draft = draft;
+  editor.teamId = draft.teamId;
+  const active = document.activeElement;
+  editor.focus = active && active.name === 'res-edit-mode' ? active.value : (active && active.id ? active.id : '');
   renderResourcesConfig();
 }
 
@@ -19999,11 +20248,11 @@ function resourceResolvePerson(value) {
   return hits.length === 1 ? hits[0] : '';
 }
 
-function resourceFilterPerson() {
+function resourceFilterPerson(showAll) {
   const input = document.getElementById('res-edit-person');
   const list = document.getElementById('res-person-list');
   if (!input || !list) return;
-  const q = input.value.trim().toLowerCase();
+  const q = showAll === true ? '' : input.value.trim().toLowerCase();
   let shown = 0;
   list.querySelectorAll('button[data-name]').forEach(btn => {
     const name = (btn.getAttribute('data-name') || '').toLowerCase();
@@ -20014,6 +20263,26 @@ function resourceFilterPerson() {
   const empty = list.querySelector('.res-combo-empty');
   if (empty) empty.hidden = shown > 0;
   list.hidden = false;
+}
+
+function resourceTogglePersonList() {
+  const list = document.getElementById('res-person-list');
+  if (!list) return;
+  if (!list.hidden) {
+    list.hidden = true;
+    return;
+  }
+  resourceFilterPerson(true);
+}
+
+function resourceSyncOffEnd(input) {
+  const end = document.getElementById('res-edit-end');
+  if (!input || !end || !end.hasAttribute('data-mirror')) return;
+  const mirror = end.getAttribute('data-mirror');
+  if (!end.value || end.value === mirror) {
+    end.value = input.value || '';
+    end.setAttribute('data-mirror', end.value);
+  }
 }
 
 function resourcePickPerson(name) {
@@ -20133,7 +20402,7 @@ function resourceRemoveTimeOff(id) {
 function resourceSetTimeOff(id, field, value) {
   const data = Resources.normalizeResources(S.resources);
   const item = data.timeOff.find(entry => entry.id === id);
-  if (!item || (field !== 'type' && field !== 'start' && field !== 'end' && field !== 'note' && field !== 'person')) return;
+  if (!item || (field !== 'type' && field !== 'start' && field !== 'end' && field !== 'note' && field !== 'person' && field !== 'hours')) return;
   item[field] = value;
   resourceCommit(data, field !== 'note');
 }
