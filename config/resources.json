@@ -3,6 +3,7 @@
     {
       "id": "tm_nvps8awq",
       "name": "GL & SPB Team",
+      "projects": [],
       "devManager": "Kaveh Vakili",
       "prodManager": "Bhavin Topiwala",
       "developers": [
@@ -18,6 +19,7 @@
     {
       "id": "tm_8d73752k",
       "name": "FOS Team",
+      "projects": [],
       "devManager": "Asad Khalid",
       "prodManager": "Bhavin Topiwala",
       "developers": [
@@ -33,6 +35,7 @@
     {
       "id": "tm_had7s7gp",
       "name": "AP Team",
+      "projects": [],
       "devManager": "Minh Vu",
       "prodManager": "Muhammad Zubair",
       "developers": [
@@ -48,6 +51,7 @@
     {
       "id": "tm_hsfptcda",
       "name": "NLA Team",
+      "projects": [],
       "devManager": "Habib Faid",
       "prodManager": "Ryan Donaldson",
       "developers": [
@@ -75,6 +79,7 @@
     {
       "id": "tm_3b2xfpd1",
       "name": "AA Team",
+      "projects": [],
       "devManager": "Kaveh Vakili",
       "prodManager": "Bhavin Topiwala",
       "developers": [

@@ -681,8 +681,8 @@ assert.match(dashboard, /function planImportText/);
 assert.match(dashboard, /function planTransferConfirm/);
 assert.strictEqual(plan.planFileName('General Ledger', 'namandeep.heer', new Date(2026, 11, 3, 16, 30, 45)), 'General-Ledger-namandeep.heer-20261203-163045.json');
 assert.strictEqual(plan.planFileName('NetSuite', 'namandeep.heer', new Date(2026, 11, 3, 16, 30, 45)), 'NetSuite-namandeep.heer-20261203-163045.json');
-assert.match(dashboard, /projects: \[key\]/);
-assert.match(dashboard, /Each checked project is saved as its own file/);
+assert.match(dashboard, /ReleasePlan\.buildPlanTeamFile\(/);
+assert.match(dashboard, /Each checked team is saved as its own file/);
 
 const stored = {
   pins: { 'N2027.R1': { 'GL-1': '2026-12-01', 'GL-2': '2026-12-02' }, 'N2026.R2': { 'NFS-9': '2026-11-01' } },
@@ -793,6 +793,76 @@ assert.ok(legacyBoth.ignored.R.indexOf('NFS-8') !== -1);
 assert.ok(legacyBoth.ignored.R.indexOf('NFS-9') === -1);
 const skippedProject = plan.mergePlanProjects(sideBySide, projectFile.file, { release: 'R', projects: [] });
 assert.strictEqual(skippedProject.ok, false);
+
+// A file is one team, with its projects and days off under it.
+const teamFile = plan.buildPlanTeamFile({
+  release: 'R',
+  team: { id: 'tm_fin', name: 'Finance' },
+  projects: ['NFS', 'GL'],
+  daysOff: [
+    { person: 'Ada Lowe', type: 'vacation', start: '2026-12-14', end: '2026-12-16', hours: null, note: 'Trip' },
+    { person: 'Ben Cho', type: 'sick', start: '2026-12-01', end: '2026-11-01', hours: 4 },
+    { person: '', start: '2026-12-01' },
+    { person: 'Bad Date', start: 'soon' },
+  ],
+  tickets: [
+    { key: 'NFS-1', projectKey: 'NFS', projectName: 'NetSuite' },
+    { key: 'GL-1', projectKey: 'GL', projectName: 'Ledger' },
+    { key: 'AP-1', projectKey: 'AP', projectName: 'Payables' },
+  ],
+  pins: { 'NFS-1': '2026-12-05', 'GL-1': '2026-12-08', 'AP-1': '2026-12-09' },
+  order: { 'Ada Lowe': ['GL-1', 'AP-1', 'NFS-1'] },
+  ignored: ['GL-9', 'AP-9'],
+  exportedBy: 'someone',
+});
+assert.strictEqual(teamFile.ok, true);
+assert.strictEqual(teamFile.file.version, 3);
+assert.strictEqual(teamFile.file.projects, undefined);
+assert.deepStrictEqual(Object.keys(teamFile.file.teams), ['tm_fin']);
+const finance = teamFile.file.teams.tm_fin;
+assert.deepStrictEqual(Object.keys(finance), ['id', 'name', 'projects', 'daysOff']);
+assert.strictEqual(finance.name, 'Finance');
+assert.deepStrictEqual(Object.keys(finance.projects), ['NFS', 'GL']);
+assert.strictEqual(finance.projects.GL.pins['GL-1'], '2026-12-08');
+assert.strictEqual(finance.projects.GL.pins['AP-1'], undefined);
+assert.deepStrictEqual(finance.projects.GL.ignored, ['GL-9']);
+assert.deepStrictEqual(finance.daysOff, [
+  { person: 'Ada Lowe', type: 'vacation', start: '2026-12-14', end: '2026-12-16', hours: null, note: 'Trip' },
+  { person: 'Ben Cho', type: 'sick', start: '2026-12-01', end: '2026-12-01', hours: 4, note: '' },
+]);
+const looseFile = plan.buildPlanTeamFile({ release: 'R', projects: ['AP'], tickets: [{ key: 'AP-1', projectKey: 'AP' }] });
+assert.deepStrictEqual(Object.keys(looseFile.file.teams), [plan.NO_TEAM_KEY]);
+assert.strictEqual(looseFile.file.teams[plan.NO_TEAM_KEY].name, 'No team');
+assert.deepStrictEqual(looseFile.file.teams[plan.NO_TEAM_KEY].daysOff, []);
+const offOnly = plan.buildPlanTeamFile({ release: 'R', team: { id: 'tm_x', name: 'X' }, projects: [], daysOff: [{ person: 'Ada Lowe', start: '2026-12-14' }] });
+assert.strictEqual(offOnly.ok, true);
+assert.deepStrictEqual(offOnly.file.teams.tm_x.projects, {});
+assert.strictEqual(plan.buildPlanTeamFile({ team: { id: 'tm_x' }, projects: [] }).ok, false);
+const teamDescribed = plan.planFileTeams(teamFile.file, 'R');
+assert.strictEqual(teamDescribed.ok, true);
+assert.strictEqual(teamDescribed.teams.length, 1);
+assert.strictEqual(teamDescribed.teams[0].key, 'tm_fin');
+assert.deepStrictEqual(teamDescribed.teams[0].projects.map(item => item.key), ['NFS', 'GL']);
+assert.strictEqual(teamDescribed.teams[0].daysOff, 2);
+assert.strictEqual(teamDescribed.teams[0].people, 2);
+assert.deepStrictEqual(plan.planFileTeams(projectFile.file, 'R').teams, []);
+assert.strictEqual(plan.planFileTeams({ kind: 'other' }, 'R').ok, false);
+assert.strictEqual(plan.planFileDaysOff(teamFile.file, 'tm_fin').daysOff.length, 2);
+assert.strictEqual(plan.planFileDaysOff(teamFile.file, 'tm_other'), null);
+assert.strictEqual(plan.planFileDaysOff(projectFile.file, 'tm_fin'), null);
+assert.deepStrictEqual(plan.planFileProjects(teamFile.file, 'R').projects.map(item => item.key), ['NFS', 'GL']);
+const teamLocal = {
+  pins: { R: { 'NFS-1': '2026-12-01', 'GL-1': '2026-12-02', 'AP-1': '2026-12-03' } },
+  order: { R: { 'Ada Lowe': ['NFS-1', 'GL-1', 'AP-1'] } },
+  ignored: { R: ['AP-9'] },
+};
+const teamImported = plan.mergePlanProjects(teamLocal, teamFile.file, { release: 'R', team: 'tm_fin', projects: ['NFS', 'GL'] });
+assert.strictEqual(teamImported.ok, true);
+assert.strictEqual(teamImported.pins.R['NFS-1'], '2026-12-05');
+assert.strictEqual(teamImported.pins.R['GL-1'], '2026-12-08');
+assert.strictEqual(teamImported.pins.R['AP-1'], '2026-12-03');
+assert.deepStrictEqual(teamImported.ignored.R, ['AP-9', 'GL-9']);
+assert.strictEqual(plan.mergePlanProjects(teamLocal, teamFile.file, { release: 'R', team: 'tm_other', projects: ['NFS'] }).ok, false);
 
 const projectRows = plan.buildReleasePlan({
   today,

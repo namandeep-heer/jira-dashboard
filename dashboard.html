@@ -1687,6 +1687,7 @@ body.plan-fs #main { width: 100%; }
 .plan-transfer-list label:hover { background: var(--bg2); }
 .plan-transfer-list input { width: auto; margin-top: 2px; accent-color: var(--blue); }
 .plan-transfer-list small { display: block; color: var(--text3); font-size: 12px; font-weight: 400; }
+.plan-transfer-list small b { font-weight: 600; color: var(--text2); }
 .plan-transfer-file { margin: 0 0 12px; min-height: 1.4em; font-size: 12px; line-height: 1.4; color: var(--text3); word-break: break-all; white-space: pre-line; }
 .plan-transfer-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .plan-phase-cards { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; }
@@ -1868,9 +1869,11 @@ body.plan-fs #main { width: 100%; }
 .res-teams td:nth-child(2),
 .res-teams th:nth-child(3),
 .res-teams td:nth-child(3),
-.res-teams th:nth-child(5),
-.res-teams td:nth-child(5),
+.res-teams th:nth-child(4),
+.res-teams td:nth-child(4),
 .res-teams th:nth-child(6),
+.res-teams td:nth-child(6),
+.res-teams th:nth-child(7),
 .res-teams td.res-act { width: 1%; white-space: nowrap; }
 .res-teams td { white-space: normal; vertical-align: top; }
 .res-teams td.res-devs { width: auto; }
@@ -1971,6 +1974,9 @@ body.plan-fs #main { width: 100%; }
 .res-pop-provinces { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .res-pop-provinces label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; color: var(--text); }
 .res-pop-provinces input { width: auto; accent-color: var(--blue); }
+.res-required { font-style: normal; font-weight: 400; color: var(--text3); margin-left: 4px; }
+.res-pop-error { margin: 2px 0 0; font-size: 12px; font-weight: 500; color: var(--red); }
+.res-pop-error[hidden] { display: none; }
 .res-team { margin-top: 14px; padding: 12px; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--bg2); display: flex; flex-direction: column; gap: 8px; }
 .res-line, .res-actions, .res-provinces { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .res-label { flex: 0 0 110px; font-size: 12px; font-weight: 500; color: var(--text2); }
@@ -3346,15 +3352,15 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
               <div class="plan-pop-wrap">
                 <button type="button" class="plan-menu-btn" id="plan-more-btn" data-plan-pop="plan-more" aria-haspopup="true" aria-expanded="false" title="Export or import this release's plan" onclick="planTogglePop('plan-more')">File<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
                 <div class="plan-pop" id="plan-more">
-                  <button type="button" class="plan-choice" onclick="planExport()" title="Choose projects and download their pinned dates, ticket order, and ignored tickets">Export</button>
-                  <button type="button" class="plan-choice" onclick="planImportChoose()" title="Choose which projects in a file to bring in. Other projects stay as they are.">Import</button>
+                  <button type="button" class="plan-choice" onclick="planExport()" title="Choose teams and download each team's projects (pinned dates, ticket order, ignored tickets) and days off">Export</button>
+                  <button type="button" class="plan-choice" onclick="planImportChoose()" title="Bring in a team file: its projects and days off. Other teams and projects stay as they are.">Import</button>
                 </div>
               </div>
               <button type="button" class="plan-text-btn" id="plan-fs" aria-pressed="false" title="Full screen" aria-label="Full screen" onclick="togglePlanFullscreen()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span class="plan-fs-label">Full screen</span></button>
               <input id="plan-import-file" class="plan-import-file" type="file" accept="application/json,.json" aria-label="Import a release plan file" onchange="planImportPick(this)">
               <div id="plan-transfer" class="plan-transfer" hidden onclick="if(event.target===this)planTransferClose()">
                 <div class="plan-transfer-card" role="dialog" aria-modal="true" aria-labelledby="plan-transfer-title">
-                  <h3 id="plan-transfer-title">Export projects</h3>
+                  <h3 id="plan-transfer-title">Export teams</h3>
                   <p id="plan-transfer-copy" class="plan-transfer-copy"></p>
                   <div class="plan-transfer-tools">
                     <button type="button" class="plan-text-btn" onclick="planTransferCheck(true)">All</button>
@@ -18722,38 +18728,71 @@ function planTransferDetail(item) {
   return parts.join(' · ');
 }
 
+function planTransferTeamDetail(item) {
+  const projects = item.projectList.length
+    ? item.projectList.join(', ') + ' · ' + planTransferDetail(item)
+    : 'none on this release';
+  let off = 'none booked';
+  if (item.daysOff) {
+    off = item.daysOff + (item.daysOff === 1 ? ' booking' : ' bookings');
+    if (item.people) off += ' for ' + item.people + (item.people === 1 ? ' person' : ' people');
+  }
+  if (!item.teamId) off = 'not included, these projects have no team';
+  return '<small><b>Projects:</b> ' + esc(projects) + '</small><small><b>Days off:</b> ' + esc(off) + '</small>';
+}
+
+function planExportTeamItem(team, projects, tickets, pins, ignored) {
+  const keys = projects.map(item => item.key);
+  const entries = team && window.Resources ? Resources.teamDaysOff(S.resources, team.id) : [];
+  return {
+    key: team ? team.id : ReleasePlan.NO_TEAM_KEY,
+    teamId: team ? team.id : '',
+    name: team ? (team.name || 'Untitled team') : 'No team',
+    checked: false,
+    projectKeys: keys,
+    projectList: projects.map(item => item.name && item.name !== item.key ? item.name : item.key),
+    tickets: tickets.filter(ticket => keys.includes(ticket.projectKey)).length,
+    pins: Object.keys(pins).filter(key => keys.includes(ReleasePlan.ticketProjectKey(key))).length,
+    ignored: ignored.filter(key => keys.includes(ReleasePlan.ticketProjectKey(key))).length,
+    daysOff: entries.length,
+    people: new Set(entries.map(entry => entry.person.toLowerCase())).size,
+    daysOffEntries: entries,
+  };
+}
+
 function planExport() {
   planDismissPops();
-  if (!window.ReleasePlan || typeof ReleasePlan.buildPlanProjectFile !== 'function') {
+  if (!window.ReleasePlan || typeof ReleasePlan.buildPlanTeamFile !== 'function') {
     planTransferMessage('Release plan is unavailable.');
     return;
   }
   const tickets = collectPlanTickets();
   const catalog = planProjectCatalog(tickets);
-  if (!catalog.length) {
-    planTransferMessage('There are no projects on this release to export.');
+  const pins = planOverrides();
+  const ignored = planIgnored();
+  const teams = window.Resources ? Resources.normalizeResources(S.resources).teams : [];
+  const linked = new Set();
+  const items = [];
+  teams.forEach(team => {
+    const wanted = team.projects.map(key => String(key).toLowerCase());
+    const mine = catalog.filter(project => wanted.includes(project.key.toLowerCase()));
+    mine.forEach(project => linked.add(project.key));
+    const item = planExportTeamItem(team, mine, tickets, pins, ignored);
+    if (mine.length || item.daysOff) items.push(item);
+  });
+  const loose = catalog.filter(project => !linked.has(project.key));
+  if (loose.length) items.push(planExportTeamItem(null, loose, tickets, pins, ignored));
+  if (!items.length) {
+    planTransferMessage('There are no teams or projects on this release to export.');
     return;
   }
-  const pins = planOverrides();
-  const ignored = new Set(planIgnored());
   _planTransfer = {
     mode: 'export',
+    unit: 'team',
     release: planOverrideBucket(),
     tickets,
     stamp: new Date(),
-    projects: catalog.map(item => {
-      const mine = tickets.filter(ticket => ticket.projectKey === item.key);
-      const pinCount = Object.keys(pins).filter(key => ReleasePlan.ticketProjectKey(key) === item.key).length;
-      const ignoredCount = [...ignored].filter(key => ReleasePlan.ticketProjectKey(key) === item.key).length;
-      return {
-        key: item.key,
-        name: item.name && item.name !== item.key ? item.name : item.key,
-        checked: false,
-        tickets: mine.length,
-        pins: pinCount,
-        ignored: ignoredCount,
-      };
-    }),
+    projects: items,
   };
   planTransferRender(true);
 }
@@ -18826,20 +18865,24 @@ function planTransferRender(focus) {
   const file = document.getElementById('plan-transfer-file');
   const go = document.getElementById('plan-transfer-go');
   const exporting = draft.mode === 'export';
-  if (title) title.textContent = exporting ? 'Export projects' : 'Import projects';
+  const byTeam = draft.unit === 'team';
+  if (title) title.textContent = exporting ? 'Export teams: projects and days off' : (byTeam ? 'Import a team: projects and days off' : 'Import projects');
   const tools = root.querySelector('.plan-transfer-tools');
   if (tools) tools.hidden = !exporting;
   if (copy) {
     copy.textContent = exporting
-      ? 'Each checked project is saved as its own file. The name is the project, your username, and the time.'
+      ? 'Each checked team is saved as its own file, holding its projects and its people’s days off. The name is the team, your username, and the time. Projects not linked to a team go under No team.'
+      : byTeam
+        ? (draft.projects.length > 1 ? 'This file has more than one team. Choose one. ' : '')
+          + 'Importing a team replaces the pins, order, and ignored tickets of its projects, and the days off of its people.'
       : (draft.projects.length > 1
         ? 'This file has more than one project. Choose one. A project file changes only that project.'
         : 'This file is one project. Importing it replaces only that project’s pins, order, and ignored tickets.');
   }
   if (list) {
     list.innerHTML = draft.projects.map(item => {
-      const label = item.name && item.name !== item.key ? item.name + ' (' + item.key + ')' : item.key;
-      const detail = '<small>' + esc(planTransferDetail(item)) + '</small>';
+      const label = byTeam ? (item.name || 'Untitled team') : (item.name && item.name !== item.key ? item.name + ' (' + item.key + ')' : item.key);
+      const detail = byTeam ? planTransferTeamDetail(item) : '<small>' + esc(planTransferDetail(item)) + '</small>';
       const type = exporting ? 'checkbox' : 'radio';
       return '<label><input type="' + type + '" name="plan-transfer-project" value="' + esc(item.key) + '"' + (item.checked ? ' checked' : '') + ' onchange="planTransferToggle(this)">'
         + '<span>' + esc(label) + detail + '</span></label>';
@@ -18861,7 +18904,7 @@ function planTransferRender(focus) {
 function planTransferFileText(draft, picked) {
   if (!draft) return '';
   if (draft.mode === 'export') {
-    if (!picked.length || !window.ReleasePlan) return 'Select at least one project.';
+    if (!picked.length || !window.ReleasePlan) return 'Select at least one team.';
     const when = draft.stamp || new Date();
     return picked.map(item => ReleasePlan.planFileName(item.name || item.key, planTransferUser(), when)).join('\n');
   }
@@ -18921,11 +18964,13 @@ function planTransferDownload(draft, picked) {
   const who = planTransferUser();
   const names = [];
   for (let index = 0; index < picked.length; index += 1) {
-    const key = picked[index];
-    const item = draft.projects.find(project => project.key === key);
-    const built = ReleasePlan.buildPlanProjectFile({
+    const item = draft.projects.find(entry => entry.key === picked[index]);
+    if (!item) continue;
+    const built = ReleasePlan.buildPlanTeamFile({
       release: draft.release,
-      projects: [key],
+      team: { id: item.teamId, name: item.name },
+      projects: item.projectKeys,
+      daysOff: item.daysOffEntries,
       tickets: draft.tickets,
       pins: planOverrides(),
       order: planOrders(),
@@ -18934,15 +18979,53 @@ function planTransferDownload(draft, picked) {
       exportedAt: when.toISOString(),
     });
     if (!built.ok) { planTransferMessage(built.error); return; }
-    const name = (item && item.name) || key;
-    triggerFileDownload(new Blob([JSON.stringify(built.file, null, 2) + '\n'], { type: 'application/json' }), ReleasePlan.planFileName(name, who, when));
-    names.push(name);
+    triggerFileDownload(new Blob([JSON.stringify(built.file, null, 2) + '\n'], { type: 'application/json' }), ReleasePlan.planFileName(item.name, who, when));
+    names.push(item.name);
   }
   planTransferClose();
-  planTransferMessage(names.length === 1 ? 'Exported ' + names[0] + '.' : 'Exported ' + names.length + ' files, one per project.');
+  planTransferMessage(names.length === 1 ? 'Exported ' + names[0] + '.' : 'Exported ' + names.length + ' files, one per team.');
+}
+
+function planTransferApplyTeam(draft, item) {
+  let result = null;
+  if (item.projectKeys.length) {
+    result = ReleasePlan.mergePlanProjects({
+      pins: planOverrideMap(),
+      order: planOrderMap(),
+      ignored: planIgnoreMap(),
+    }, draft.file, { release: draft.release || planOverrideBucket(), team: item.key, projects: item.projectKeys });
+    if (!result.ok) { planTransferMessage(result.error); return; }
+    try {
+      localStorage.setItem(PLAN_STORE_KEY, JSON.stringify(result.pins));
+      localStorage.setItem(PLAN_ORDER_KEY, JSON.stringify(result.order));
+      localStorage.setItem(PLAN_IGNORE_KEY, JSON.stringify(result.ignored || {}));
+    } catch (e) {
+      planTransferMessage('Could not save the merged plan in this browser.');
+      return;
+    }
+  }
+  let offText = '';
+  const off = item.key === ReleasePlan.NO_TEAM_KEY ? null : ReleasePlan.planFileDaysOff(draft.file, item.key);
+  if (off && window.Resources) {
+    const swapped = Resources.replaceTeamDaysOff(S.resources, { id: off.id, name: off.name }, off.daysOff);
+    if (swapped.added || swapped.removed) {
+      resourceCommit(swapped.data, false);
+      offText = ' Days off: ' + swapped.added + (swapped.added === 1 ? ' booking' : ' bookings') + ' for the team'
+        + (swapped.removed ? ', replacing ' + swapped.removed + '.' : '.');
+    }
+  }
+  planTransferClose();
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+  planTransferMessage('Imported ' + item.name + '.' + (result ? ' ' + planTransferSummary(result.stats, []) : '') + offText);
 }
 
 function planTransferApply(draft, picked) {
+  if (draft.unit === 'team') {
+    const item = draft.projects.find(entry => entry.key === picked[0]);
+    if (item) planTransferApplyTeam(draft, item);
+    return;
+  }
   const result = ReleasePlan.mergePlanProjects({
     pins: planOverrideMap(),
     order: planOrderMap(),
@@ -18970,6 +19053,34 @@ function planImportText(text) {
   catch (e) { planTransferMessage('That file is not valid JSON.'); return; }
   if (!window.ReleasePlan || typeof ReleasePlan.planFileProjects !== 'function') {
     planTransferMessage('Release plan is unavailable.');
+    return;
+  }
+  const byTeam = typeof ReleasePlan.planFileTeams === 'function' ? ReleasePlan.planFileTeams(parsed, planOverrideBucket()) : null;
+  if (byTeam && !byTeam.ok) { planTransferMessage(byTeam.error); return; }
+  if (byTeam && byTeam.teams.length) {
+    const sum = (team, field) => team.projects.reduce((total, project) => total + (project[field] || 0), 0);
+    _planTransfer = {
+      mode: 'import',
+      unit: 'team',
+      release: byTeam.release || planOverrideBucket(),
+      file: parsed,
+      exportedBy: byTeam.exportedBy,
+      exportedAt: byTeam.exportedAt,
+      projects: byTeam.teams.map(team => ({
+        key: team.key,
+        teamId: team.id,
+        name: team.name,
+        checked: byTeam.teams.length === 1,
+        projectKeys: team.projects.map(project => project.key),
+        projectList: team.projects.map(project => project.name && project.name !== project.key ? project.name : project.key),
+        tickets: sum(team, 'tickets'),
+        pins: sum(team, 'pins'),
+        ignored: sum(team, 'ignored'),
+        daysOff: team.daysOff,
+        people: team.people,
+      })),
+    };
+    planTransferRender(true);
     return;
   }
   const described = ReleasePlan.planFileProjects(parsed, planOverrideBucket());
@@ -19909,6 +20020,7 @@ function renderResourcesConfig() {
       return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-01';
     })(),
     people: resourcePersonNames(),
+    projects: getDeliveryProjects().map(project => ({ key: project.key, name: project.name })),
     editor: S._resourceEditor || null,
   });
   if (S._resourceTimeFocus === 'search') {
@@ -20064,7 +20176,15 @@ function resourceEditorDraft() {
     teamId: value('res-edit-team'),
     type: value('res-edit-type') || 'vacation',
     provinces: [...document.querySelectorAll('input[name="res-edit-province"]:checked')].map(el => el.value),
+    projects: [...document.querySelectorAll('input[name="res-edit-project"]:checked')].map(el => el.value),
   };
+}
+
+function resourceProjectPicked() {
+  const editor = S._resourceEditor;
+  if (editor) editor.error = '';
+  const el = document.getElementById('res-project-error');
+  if (el) el.hidden = true;
 }
 
 function resourceEditCountry(value) {
@@ -20097,6 +20217,11 @@ function resourceSaveEditor() {
   const draft = resourceEditorDraft();
   let data = Resources.normalizeResources(S.resources);
   if (editor.kind === 'team') {
+    if (!draft.projects.length) {
+      editor.error = 'Pick at least one project for this team.';
+      resourceTeamRefresh();
+      return;
+    }
     let team;
     if (editor.id === 'new') {
       data = Resources.addTeam(data);
@@ -20107,6 +20232,7 @@ function resourceSaveEditor() {
     const prevProd = team.prodManager;
     const rows = resourceTeamRows();
     team.name = draft.name;
+    team.projects = draft.projects;
     team.devManager = rows.manager.name;
     team.prodManager = draft.prodManager;
     team.developers = rows.developers.filter(dev => String(dev.name || '').trim()).map(dev => ({ name: dev.name }));

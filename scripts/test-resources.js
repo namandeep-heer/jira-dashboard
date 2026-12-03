@@ -150,6 +150,77 @@ const renamed = resources.renamePerson(data, 'Ada Lowe', 'Ada Chen');
 assert.strictEqual(renamed.timeOff.find(item => item.id === 'o1').person, 'Ada Chen');
 assert.strictEqual(data.timeOff.find(item => item.id === 'o1').person, 'Ada Lowe');
 
+// A team is linked to the projects picked for it.
+assert.deepStrictEqual(data.teams[0].projects, []);
+const linked = resources.normalizeResources({
+  teams: [
+    { id: 'tm_a', name: 'A', projects: ['GL', ' gl ', 'SPB', '', null] },
+    { id: 'tm_b', name: 'B', projects: ['SPB'] },
+    { id: 'tm_c', name: 'C' },
+  ],
+});
+assert.deepStrictEqual(linked.teams[0].projects, ['GL', 'SPB']);
+assert.deepStrictEqual(linked.teams[2].projects, []);
+assert.deepStrictEqual(resources.teamsForProject(linked, 'spb').map(team => team.id), ['tm_a', 'tm_b']);
+assert.deepStrictEqual(resources.teamsForProject(linked, 'NOPE'), []);
+assert.deepStrictEqual(resources.addTeam(linked).teams[3].projects, []);
+const projectList = [{ key: 'GL', name: 'General Ledger' }, { key: 'AP', name: 'Payables' }];
+const linkedList = resources.renderPage(linked, { section: 'teams', projects: projectList });
+assert.match(linkedList, /<strong title="GL">General Ledger<\/strong>/);
+assert.match(linkedList, /<strong title="SPB">SPB<\/strong>/);
+assert.match(linkedList, /Pick a project/);
+const linkedEdit = resources.renderPage(linked, { section: 'teams', projects: projectList, editor: { kind: 'team', id: 'tm_a' } });
+assert.match(linkedEdit, /name="res-edit-project" value="GL" checked[^>]*> General Ledger \(GL\)/);
+assert.match(linkedEdit, /name="res-edit-project" value="AP" onchange/);
+assert.match(linkedEdit, /name="res-edit-project" value="SPB" checked/);
+assert.match(linkedEdit, /id="res-project-error" role="alert" hidden/);
+// A project linked to one team is not offered to another team.
+const newTeamEdit = resources.renderPage(linked, { section: 'teams', projects: projectList, editor: { kind: 'team', id: 'new' } });
+assert.doesNotMatch(newTeamEdit, /name="res-edit-project" value="GL"/);
+assert.match(newTeamEdit, /name="res-edit-project" value="AP"/);
+const otherTeamEdit = resources.renderPage(linked, { section: 'teams', projects: projectList, editor: { kind: 'team', id: 'tm_b' } });
+assert.doesNotMatch(otherTeamEdit, /name="res-edit-project" value="GL"/);
+assert.match(otherTeamEdit, /name="res-edit-project" value="SPB" checked/);
+const allTaken = resources.renderPage(linked, { section: 'teams', projects: [{ key: 'GL', name: 'General Ledger' }], editor: { kind: 'team', id: 'tm_c' } });
+assert.match(allTaken, /Every project is already linked to a team./);
+
+const linkedError = resources.renderPage(linked, {
+  section: 'teams',
+  projects: projectList,
+  editor: { kind: 'team', id: 'new', error: 'Pick at least one project for this team.', draft: { projects: [] } },
+});
+assert.match(linkedError, /id="res-project-error" role="alert">Pick at least one project for this team\./);
+assert.doesNotMatch(linkedError, /name="res-edit-project"[^>]* checked/);
+
+// Days off travel with the team in a release plan file.
+assert.deepStrictEqual(resources.teamDaysOff(data, 'tm_core').map(item => item.person + ' ' + item.start), [
+  'Ada Lowe 2026-12-14', 'Ben Cho 2026-12-18', 'Rae Dawn 2026-12-01', 'Sam Patel 2026-03-02',
+]);
+assert.deepStrictEqual(Object.keys(resources.teamDaysOff(data, 'tm_core')[0]), ['person', 'type', 'start', 'end', 'hours', 'note']);
+assert.deepStrictEqual(resources.teamDaysOff(data, ''), []);
+assert.deepStrictEqual(resources.teamDaysOff(data, 'tm_missing'), []);
+const withOutsider = resources.normalizeResources(Object.assign({}, data, {
+  timeOff: data.timeOff.concat([{ id: 'o9', person: 'Zed Other', type: 'vacation', start: '2026-12-02', end: '2026-12-02' }]),
+}));
+const swappedOff = resources.replaceTeamDaysOff(withOutsider, { id: 'tm_core' }, [
+  { person: 'Ada Lowe', type: 'sick', start: '2027-01-05', end: '2027-01-05', hours: 4, note: '' },
+  { person: '', start: '2027-01-06' },
+]);
+assert.strictEqual(swappedOff.matched, true);
+assert.strictEqual(swappedOff.added, 1);
+assert.strictEqual(swappedOff.removed, 4);
+assert.deepStrictEqual(swappedOff.data.timeOff.map(item => item.person + ' ' + item.start + ' ' + item.hours), ['Zed Other 2026-12-02 null', 'Ada Lowe 2027-01-05 4']);
+assert.strictEqual(withOutsider.timeOff.length, 5);
+const byName = resources.replaceTeamDaysOff(withOutsider, { id: 'tm_elsewhere', name: 'core' }, []);
+assert.strictEqual(byName.matched, true);
+assert.deepStrictEqual(byName.data.timeOff.map(item => item.person), ['Zed Other']);
+const unknownTeam = resources.replaceTeamDaysOff(withOutsider, { id: 'tm_elsewhere', name: 'Nope' }, [
+  { person: 'Zed Other', type: 'vacation', start: '2027-02-01', end: '2027-02-02' },
+]);
+assert.strictEqual(unknownTeam.matched, false);
+assert.strictEqual(unknownTeam.data.timeOff.length, 5);
+assert.strictEqual(unknownTeam.data.timeOff.filter(item => item.person === 'Zed Other')[0].start, '2027-02-01');
+
 const teamsHtml = resources.renderPage(data, {
   section: 'teams',
   people: {
@@ -164,7 +235,7 @@ assert.match(teamsHtml, /Prod manager/);
 assert.match(teamsHtml, /Product QA/);
 assert.match(teamsHtml, /class="res-grid/);
 assert.match(teamsHtml, /class="res-devs"/);
-assert.match(teamsHtml, /<th>Team<\/th><th>Dev manager<\/th><th>Prod manager<\/th><th>Developers<\/th><th>Product QAs<\/th>/);
+assert.match(teamsHtml, /<th>Team<\/th><th>Projects<\/th><th>Dev manager<\/th><th>Prod manager<\/th><th>Developers<\/th><th>Product QAs<\/th>/);
 assert.match(teamsHtml, /resourceOpenEditor\('team','tm_core'\)/);
 assert.match(teamsHtml, /Ada Lowe/);
 assert.match(teamsHtml, /Rae Dawn/);
