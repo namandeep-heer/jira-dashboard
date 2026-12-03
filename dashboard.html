@@ -1760,6 +1760,12 @@ body.plan-fs #main { width: 100%; }
 .plan-ignore svg { width: 14px; height: 14px; }
 .plan-ignore:hover, .plan-ignore:focus-visible { background: var(--bg3); color: var(--text); }
 .plan-ignore:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.plan-ignored-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 8px 0; }
+.plan-ignored-head .plan-pop-h { padding: 2px 0 6px; }
+.plan-ignored-only { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--bg2); color: var(--text); font: inherit; font-size: 12px; font-weight: 650; box-shadow: 0 0 0 0.5px var(--border); cursor: pointer; white-space: nowrap; }
+.plan-ignored-only:hover { background: var(--bg3); }
+.plan-ignored-only[aria-pressed="true"] { background: var(--blue-bg); color: var(--blue); box-shadow: 0 0 0 0.5px var(--blue); }
+.plan-ignored-only:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .plan-ignored-row { display: flex; align-items: center; gap: 8px; padding: 4px 8px; }
 .plan-ignored-key { flex-shrink: 0; font-size: 12px; font-weight: 650; }
 .plan-ignored-sum { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text2); }
@@ -3248,7 +3254,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 <div class="plan-pop" id="plan-phases"></div>
               </div>
               <div class="plan-pop-wrap">
-                <button type="button" class="plan-menu-btn" id="plan-ignored-btn" data-plan-pop="plan-ignored" aria-haspopup="true" aria-expanded="false" title="Tickets hidden from this plan. Restore a folder epic here." onclick="planTogglePop('plan-ignored')">Ignored<span class="ms-badge" id="plan-ignored-count" style="display:none">0</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+                <button type="button" class="plan-menu-btn" id="plan-ignored-btn" data-plan-pop="plan-ignored" aria-haspopup="true" aria-expanded="false" title="Tickets hidden from this plan. Restore a folder epic here." onclick="planTogglePop('plan-ignored')"><span id="plan-ignored-label">Ignored</span><span class="ms-badge" id="plan-ignored-count" style="display:none">0</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
                 <div class="plan-pop" id="plan-ignored"></div>
               </div>
               </div>
@@ -18449,11 +18455,13 @@ function planState() {
       projects: [],
       scopes: [],
       header: {},
+      ignoredOnly: false,
     };
   }
   if (!Array.isArray(S._plan.projects)) S._plan.projects = [];
   if (!Array.isArray(S._plan.scopes)) S._plan.scopes = [];
   if (!S._plan.header || typeof S._plan.header !== 'object' || Array.isArray(S._plan.header)) S._plan.header = {};
+  S._plan.ignoredOnly = !!S._plan.ignoredOnly;
   const colDefaults = { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, developer: true, status: true };
   const prevCols = S._plan.cols || {};
   const cols = {};
@@ -18855,7 +18863,19 @@ function planRestoreTicket(key) {
 
 function planRestoreAllIgnored() {
   planWriteIgnored([]);
+  planState().ignoredOnly = false;
   renderReleasePlan({ keepScroll: true });
+}
+
+function planSetIgnoredOnly(on, event) {
+  if (event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  const state = planState();
+  state.ignoredOnly = !!on && planIgnored().length > 0;
+  renderReleasePlan({ keepScroll: true });
+  planShowPop('plan-ignored');
 }
 
 function planRenderIgnored(tickets) {
@@ -18863,18 +18883,31 @@ function planRenderIgnored(tickets) {
   const badge = document.getElementById('plan-ignored-count');
   const btn = document.getElementById('plan-ignored-btn');
   const keys = planIgnored();
+  const ignoredOnly = !!planState().ignoredOnly && keys.length > 0;
   if (badge) {
     badge.textContent = String(keys.length);
     badge.style.display = keys.length ? '' : 'none';
   }
-  if (btn) btn.classList.toggle('has-selection', keys.length > 0);
+  if (btn) {
+    btn.classList.toggle('has-selection', keys.length > 0 || ignoredOnly);
+    btn.title = ignoredOnly
+      ? 'Showing only ignored tickets. Open this menu to go back to the plan.'
+      : 'Tickets hidden from this plan. Restore a folder epic here.';
+  }
   if (!root) return;
   const byKey = new Map();
   (tickets || []).forEach(ticket => {
     const key = planCleanKey(ticket && ticket.key);
     if (key && !byKey.has(key)) byKey.set(key, ticket);
   });
-  const intro = '<div class="plan-pop-h">Ignored</div><p class="plan-legend-copy">Hidden from this plan only. The ticket stays in Jira. Restore a folder epic when it is real work.</p>';
+  const onlyBtn = keys.length
+    ? '<button type="button" id="plan-ignored-only" class="plan-ignored-only" aria-pressed="' + (ignoredOnly ? 'true' : 'false') + '" title="' + esc(ignoredOnly ? 'Show the rest of the plan' : 'Show only ignored tickets') + '" onclick="planSetIgnoredOnly(' + (ignoredOnly ? 'false' : 'true') + ', event)">' + (ignoredOnly ? 'Back to the plan' : 'Show only ignored') + '</button>'
+    : '';
+  const intro = '<div class="plan-ignored-head"><div class="plan-pop-h">Ignored</div>' + onlyBtn + '</div><p class="plan-legend-copy">'
+    + (ignoredOnly
+      ? 'Only ignored tickets are on the plan.'
+      : 'Hidden from this plan only. The ticket stays in Jira. Restore a folder epic when it is real work.')
+    + '</p>';
   if (!keys.length) {
     root.innerHTML = intro;
     return;
@@ -20120,10 +20153,14 @@ function renderReleasePlan(opts) {
   const horizon = planHorizonDates();
   const allTickets = collectPlanTickets();
   const ignoredKeys = new Set(planIgnored());
-  const tickets = allTickets.filter(ticket => !ignoredKeys.has(planCleanKey(ticket.key)));
+  if (!ignoredKeys.size) state.ignoredOnly = false;
+  const tickets = allTickets.filter(ticket => {
+    const ignored = ignoredKeys.has(planCleanKey(ticket.key));
+    return state.ignoredOnly ? ignored : !ignored;
+  });
   planRenderIgnored(allTickets);
-  planPruneProjects(tickets);
-  planPruneScopes(tickets);
+  planPruneProjects(allTickets);
+  planPruneScopes(allTickets);
   S._planFilterTickets = tickets;
   const headerFilters = planHeaderState();
   const model = ReleasePlan.buildReleasePlan({
@@ -20154,6 +20191,8 @@ function renderReleasePlan(opts) {
     collapsed: planCollapsed(),
     ticketActions: function (ticket) { return ticketRowTools(ticket.key, ticket.summary); },
     headerFilters,
+    ignoredOnly: !!state.ignoredOnly,
+    emptyText: state.ignoredOnly && !tickets.length ? 'None of the ignored tickets are on this release.' : '',
   });
   const releaseEl = document.getElementById('plan-title-release');
   if (releaseEl) releaseEl.textContent = horizon.releaseName || 'No market release selected';
@@ -20293,7 +20332,8 @@ function planIgnoreClick(event) {
   if (!button) return;
   event.preventDefault();
   event.stopPropagation();
-  planIgnoreTicket(button.dataset.key);
+  if (button.hasAttribute('data-plan-restore')) planRestoreTicket(button.dataset.key);
+  else planIgnoreTicket(button.dataset.key);
 }
 
 function planEditClick(event) {

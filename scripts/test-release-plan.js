@@ -596,6 +596,23 @@ assert.match(dashboard, /Through scope commitment/);
 assert.match(dashboard, /onclick="planExport\(\)"/);
 assert.match(dashboard, /id="plan-ignored"/);
 assert.match(dashboard, /function planIgnoreTicket/);
+assert.match(dashboard, /function planSetIgnoredOnly/);
+assert.match(dashboard, /Show only ignored/);
+assert.match(dashboard, /Back to the plan/);
+const ignoredOnlyBoard = plan.renderReleasePlanBoard(plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  tickets: [ticket({ key: 'NFS-19853', estimate: 1, developer: 'Ada Lowe' })],
+}), { columns: { est: true }, ignoredOnly: true });
+assert.match(ignoredOnlyBoard, /data-plan-restore="1"/);
+assert.match(ignoredOnlyBoard, /Restore NFS-19853/);
+assert.doesNotMatch(ignoredOnlyBoard, /Ignore NFS-19853/);
+const ignoredEmpty = plan.renderReleasePlanBoard(plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  tickets: [],
+}), { emptyText: 'None of the ignored tickets are on this release.' });
+assert.match(ignoredEmpty, /None of the ignored tickets are on this release/);
 assert.match(dashboard, /function planRestoreTicket/);
 assert.doesNotMatch(dashboard, /if \(\/\^epic\$\/i\.test\(type\)\) return/);
 const epicBoard = plan.renderReleasePlanBoard(plan.buildReleasePlan({
