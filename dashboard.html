@@ -21327,67 +21327,207 @@ function showScopePeriodList(row, kind, period) {
   host.innerHTML = `<div style="font-size:13px;font-weight:600;margin:0 0 8px">${esc(title)}</div>${scopeEventTableHtml(events)}`;
 }
 
-// Filters shared by every scope change grid; applied in the DOM so charts and expanded rows stay put.
-const SCOPE_GRID_FILTERS = { q: '', change: '', project: '', who: '' };
+// Per-column filters (funnel icon + value checklist, like the other grids) shared by every scope change grid.
+// Applied in the DOM so charts and expanded rows stay put.
+const SCOPE_GRID_COLS = [
+  { id: 'key', label: 'Key' },
+  { id: 'summary', label: 'Summary' },
+  { id: 'project', label: 'Project' },
+  { id: 'change', label: 'Change' },
+  { id: 'who', label: 'Who' },
+  { id: 'span', label: 'Span' },
+  { id: 'versions', label: 'Fix versions' },
+  { id: 'effort', label: 'Effort' },
+];
+const SCOPE_GRID_SEL = {}; // col -> Set of allowed values; missing = no filter
+let _scopeGridPopOpen = null; // { col, grid, query }
 
-function scopeGridEffectiveFilters(container) {
-  const f = { q: SCOPE_GRID_FILTERS.q.trim().toLowerCase() };
-  ['change', 'project', 'who'].forEach(name => {
-    const select = container && container.querySelector('[data-scope-filter="' + name + '"]');
-    const value = SCOPE_GRID_FILTERS[name];
-    const ok = select && value && Array.from(select.options).some(opt => opt.value === value);
-    f[name] = ok ? value : '';
+function scopeGridRowValue(tr, col) {
+  return tr.getAttribute('data-c-' + col) || '';
+}
+
+function scopeGridValues(grid, col) {
+  const counts = new Map();
+  grid.querySelectorAll('tbody tr[data-c-key]').forEach(tr => {
+    const value = scopeGridRowValue(tr, col);
+    counts.set(value, (counts.get(value) || 0) + 1);
   });
-  return f;
+  return [...counts.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => {
+    if ((a.value === '') !== (b.value === '')) return a.value === '' ? 1 : -1;
+    return a.value.localeCompare(b.value, undefined, { numeric: true });
+  });
 }
 
-function scopeGridRowMatches(tr, f) {
-  const d = tr.dataset;
-  return (!f.q || (d.q || '').includes(f.q))
-    && (!f.change || d.change === f.change)
-    && (!f.project || d.project === f.project)
-    && (!f.who || d.who === f.who);
+function scopeGridActiveCols(grid) {
+  // A saved filter only applies to a grid that actually has some of its values.
+  return SCOPE_GRID_COLS.filter(col => {
+    const sel = SCOPE_GRID_SEL[col.id];
+    return sel && grid.querySelector('th[data-c="' + col.id + '"]')
+      && scopeGridValues(grid, col.id).some(item => sel.has(item.value));
+  }).map(col => col.id);
 }
 
-function applyScopeGridFilters(container) {
-  if (!container) return;
-  const f = scopeGridEffectiveFilters(container);
+function applyScopeGridFilters(grid) {
+  if (!grid) return;
+  const active = scopeGridActiveCols(grid);
   let shown = 0;
-  const rows = container.querySelectorAll('tbody tr[data-q]');
+  const rows = grid.querySelectorAll('tbody tr[data-c-key]');
   rows.forEach(tr => {
-    const match = scopeGridRowMatches(tr, f);
+    const match = active.every(col => SCOPE_GRID_SEL[col].has(scopeGridRowValue(tr, col)));
     tr.style.display = match ? '' : 'none';
     if (match) shown += 1;
   });
-  const count = container.querySelector('.scope-grid-count');
+  grid.querySelectorAll('.th-filter[data-scope-col]').forEach(btn => {
+    btn.classList.toggle('has-filter', active.indexOf(btn.getAttribute('data-scope-col')) !== -1);
+  });
+  const count = grid.querySelector('.scope-grid-count');
   if (count) count.textContent = shown === rows.length ? rows.length + ' changes' : shown + ' of ' + rows.length;
-  const empty = container.querySelector('.scope-grid-empty');
+  const empty = grid.querySelector('.scope-grid-empty');
   if (empty) empty.style.display = shown ? 'none' : '';
+  const clear = grid.querySelector('.scope-grid-clear');
+  if (clear) clear.style.display = active.length ? '' : 'none';
 }
 
-function setScopeGridFilter(el, name, value) {
-  SCOPE_GRID_FILTERS[name] = value;
-  document.querySelectorAll('.scope-grid').forEach(grid => {
-    grid.querySelectorAll('[data-scope-filter="' + name + '"]').forEach(input => { if (input !== el) input.value = value; });
-    applyScopeGridFilters(grid);
+function applyAllScopeGridFilters() {
+  document.querySelectorAll('.scope-grid').forEach(applyScopeGridFilters);
+}
+
+function ensureScopeGridPop() {
+  let pop = document.getElementById('scope-grid-filter-pop');
+  if (pop) return pop;
+  pop = document.createElement('div');
+  pop.id = 'scope-grid-filter-pop';
+  pop.className = 'proj-col-filter-pop';
+  pop.style.zIndex = '1100';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', 'Column filter');
+  pop.innerHTML = `<div class="ms-dropdown-search"><input type="text" id="scope-grid-filter-search" placeholder="Search values…" /></div>
+    <div class="ms-options" id="scope-grid-filter-opts"></div>
+    <div class="ms-footer">
+      <button type="button" id="scope-grid-filter-visible">Select visible</button>
+      <button type="button" id="scope-grid-filter-clear">Clear</button>
+    </div>`;
+  document.body.appendChild(pop);
+  pop.querySelector('#scope-grid-filter-search').addEventListener('input', event => {
+    if (_scopeGridPopOpen) _scopeGridPopOpen.query = event.target.value;
+    renderScopeGridFilterOptions();
   });
+  pop.querySelector('#scope-grid-filter-opts').addEventListener('change', event => {
+    const input = event.target.closest('input[type="checkbox"]');
+    const row = input && input.closest('.ms-option');
+    if (input && row) toggleScopeGridValue(row.getAttribute('data-value') || '', input.checked);
+  });
+  pop.querySelector('#scope-grid-filter-visible').addEventListener('click', () => {
+    const open = _scopeGridPopOpen;
+    if (!open) return;
+    const all = scopeGridValues(open.grid, open.col).map(item => item.value);
+    const selected = new Set(SCOPE_GRID_SEL[open.col] || all);
+    scopeGridVisibleValues().forEach(value => selected.add(value));
+    writeScopeGridSelection(open.col, selected, all);
+  });
+  pop.querySelector('#scope-grid-filter-clear').addEventListener('click', () => {
+    if (!_scopeGridPopOpen) return;
+    delete SCOPE_GRID_SEL[_scopeGridPopOpen.col];
+    applyAllScopeGridFilters();
+    renderScopeGridFilterOptions();
+  });
+  document.addEventListener('click', event => {
+    if (!_scopeGridPopOpen) return;
+    if (pop.contains(event.target) || event.target.closest('.th-filter[data-scope-col]')) return;
+    closeScopeGridFilter();
+  });
+  return pop;
+}
+
+function scopeGridVisibleValues() {
+  const open = _scopeGridPopOpen;
+  if (!open) return [];
+  const q = String(open.query || '').toLowerCase();
+  return scopeGridValues(open.grid, open.col).map(item => item.value)
+    .filter(value => !q || (value || '(blank)').toLowerCase().indexOf(q) !== -1);
+}
+
+function renderScopeGridFilterOptions() {
+  const open = _scopeGridPopOpen;
+  const opts = document.getElementById('scope-grid-filter-opts');
+  if (!open || !opts) return;
+  const selected = SCOPE_GRID_SEL[open.col];
+  const q = String(open.query || '').toLowerCase();
+  opts.innerHTML = scopeGridValues(open.grid, open.col).map(item => {
+    const label = item.value || '(Blank)';
+    const hide = q && label.toLowerCase().indexOf(q) === -1;
+    return `<label class="ms-option" data-value="${esc(item.value)}"${hide ? ' style="display:none"' : ''}>
+      <input type="checkbox" ${!selected || selected.has(item.value) ? 'checked' : ''} />
+      <span class="ms-option-label" title="${esc(label)}">${esc(label)}</span>
+      <span style="color:var(--text3);font-size:11px">${item.count}</span>
+    </label>`;
+  }).join('') || '<div style="padding:12px;font-size:12px;color:var(--text3)">No values</div>';
+}
+
+function writeScopeGridSelection(col, selected, all) {
+  if (all.length && all.every(value => selected.has(value))) delete SCOPE_GRID_SEL[col];
+  else SCOPE_GRID_SEL[col] = selected;
+  applyAllScopeGridFilters();
+  renderScopeGridFilterOptions();
+}
+
+function toggleScopeGridValue(value, checked) {
+  const open = _scopeGridPopOpen;
+  if (!open) return;
+  const all = scopeGridValues(open.grid, open.col).map(item => item.value);
+  const selected = new Set(SCOPE_GRID_SEL[open.col] || all);
+  if (checked) selected.add(value); else selected.delete(value);
+  writeScopeGridSelection(open.col, selected, all);
+}
+
+function closeScopeGridFilter() {
+  const pop = document.getElementById('scope-grid-filter-pop');
+  if (pop) pop.classList.remove('open');
+  document.querySelectorAll('.th-filter[data-scope-col].active').forEach(el => el.classList.remove('active'));
+  _scopeGridPopOpen = null;
+}
+
+function toggleScopeGridFilter(event, col) {
+  event.stopPropagation();
+  const btn = event.currentTarget;
+  const grid = btn.closest('.scope-grid');
+  if (!grid) return;
+  if (_scopeGridPopOpen && _scopeGridPopOpen.col === col && _scopeGridPopOpen.grid === grid) {
+    closeScopeGridFilter();
+    return;
+  }
+  const pop = ensureScopeGridPop();
+  closeScopeGridFilter();
+  _scopeGridPopOpen = { col, grid, query: '' };
+  const search = pop.querySelector('#scope-grid-filter-search');
+  search.value = '';
+  renderScopeGridFilterOptions();
+  btn.classList.add('active');
+  pop.classList.add('open');
+  const rect = btn.getBoundingClientRect();
+  let left = rect.left;
+  let top = rect.bottom + 4;
+  if (left + pop.offsetWidth > window.innerWidth - 8) left = Math.max(8, window.innerWidth - pop.offsetWidth - 8);
+  if (top + pop.offsetHeight > window.innerHeight - 8) top = Math.max(8, rect.top - pop.offsetHeight - 4);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+  search.focus();
 }
 
 function clearScopeGridFilters() {
-  Object.keys(SCOPE_GRID_FILTERS).forEach(name => { SCOPE_GRID_FILTERS[name] = ''; });
-  document.querySelectorAll('.scope-grid').forEach(grid => {
-    grid.querySelectorAll('[data-scope-filter]').forEach(input => { input.value = ''; });
-    applyScopeGridFilters(grid);
-  });
+  Object.keys(SCOPE_GRID_SEL).forEach(col => { delete SCOPE_GRID_SEL[col]; });
+  closeScopeGridFilter();
+  applyAllScopeGridFilters();
 }
 
 function scopeEventTableHtml(events, collapseKey) {
   const showSpan = (events || []).some(event => event && event.spanLabel);
-  const distinct = fn => [...new Set((events || []).map(fn).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  const selectHtml = (name, allLabel, values) => `<select class="section-control" data-scope-filter="${name}" onclick="event.stopPropagation()" onchange="setScopeGridFilter(this,'${name}',this.value)">
-      <option value="">${allLabel}</option>
-      ${values.map(v => `<option value="${esc(v)}"${SCOPE_GRID_FILTERS[name] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}
-    </select>`;
+  const cols = SCOPE_GRID_COLS.filter(col => col.id !== 'span' || showSpan);
+  const filterIcon = col => `<button type="button" class="th-filter" data-scope-col="${col}" title="Filter" aria-label="Filter ${col}" onclick="toggleScopeGridFilter(event,'${col}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polygon points="4 5 20 5 14 13 14 19 10 21 10 13 4 5"/></svg></button>`;
+  const th = (col, extraStyle) => {
+    const def = SCOPE_GRID_COLS.find(item => item.id === col);
+    return `<th data-c="${col}" style="${extraStyle || ''}"><span style="display:inline-flex;align-items:center;gap:4px">${def.label}${filterIcon(col)}</span></th>`;
+  };
   const detail = (events || []).slice().sort((a, b) => b.time - a.time).map(event => {
     const link = S.creds.url ? S.creds.url + '/browse/' + event.key : '#';
     const kindColor = event.kind === 'removed' ? '#A32D2D' : '#2d6a10';
@@ -21395,34 +21535,35 @@ function scopeEventTableHtml(events, collapseKey) {
     const effortLabel = event.source === 'missing'
       ? '—'
       : formatScopeMeasure(event.days, 'effort') + (event.source === 'estimate' ? ' est' : '');
-    return `<tr data-q="${esc(((event.key || '') + ' ' + (event.summary || '')).toLowerCase())}" data-change="${kindLabel}" data-project="${esc(event.projectName || '')}" data-who="${esc(event.by || '')}" onclick="window.open('${link}','_blank');event.stopPropagation()" style="cursor:pointer">
+    const move = formatScopeMove(event);
+    const attrs = {
+      key: event.key || '', summary: event.summary || '', project: event.projectName || '', change: kindLabel,
+      who: event.by || '', span: event.spanLabel || '', versions: String(move || ''), effort: effortLabel,
+    };
+    const dataAttrs = Object.keys(attrs).map(name => `data-c-${name}="${esc(attrs[name])}"`).join(' ');
+    return `<tr ${dataAttrs} onclick="window.open('${link}','_blank');event.stopPropagation()" style="cursor:pointer">
       <td class="ticket-key-cell">${ticketRowTools(event.key, event.summary)}<span class="key-link">${esc(event.key)}</span></td>
       <td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left">${esc(event.summary)}</td>
       <td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${event.projectColor || '#888780'}"></span>${esc(event.projectName || '')}</span></td>
       <td style="color:${kindColor};font-weight:600">${kindLabel}</td>
       <td style="font-size:12px">${esc(event.by || '—')}</td>
       ${showSpan ? `<td style="font-size:11px">${esc(event.spanLabel || '')}</td>` : ''}
-      <td style="font-size:11px">${esc(formatScopeMove(event))}</td>
+      <td style="font-size:11px">${esc(move)}</td>
       <td style="text-align:right;font-variant-numeric:tabular-nums">${esc(effortLabel)}</td>
       <td style="font-size:11px;color:var(--text3)">${formatDateTime(new Date(event.time))}</td>
     </tr>`;
   }).join('');
   if (!detail) return '<div style="font-size:12px;color:var(--text3)">No changes</div>';
   const collapse = collapseKey
-    ? `<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();togglePeriodDetails('${collapseKey}')">Collapse</button></div>`
+    ? `<button type="button" class="btn btn-sm" onclick="event.stopPropagation();togglePeriodDetails('${collapseKey}')">Collapse</button>`
     : '';
-  const filterBar = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px" onclick="event.stopPropagation()">
-    <input type="search" class="section-control" data-scope-filter="q" placeholder="Search key or summary" value="${esc(SCOPE_GRID_FILTERS.q)}" oninput="setScopeGridFilter(this,'q',this.value)" style="min-width:200px" />
-    ${selectHtml('project', 'All projects', distinct(e => e.projectName))}
-    ${selectHtml('change', 'Added and removed', ['Added', 'Removed'])}
-    ${selectHtml('who', 'Anyone', distinct(e => e.by))}
-    <button type="button" class="btn btn-sm" onclick="clearScopeGridFilters()">Clear filters</button>
-    <span class="scope-grid-count" style="font-size:12px;color:var(--text3)"></span>
+  const toolbar = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+    <span><button type="button" class="btn btn-sm scope-grid-clear" style="display:none" onclick="event.stopPropagation();clearScopeGridFilters()">Clear filters</button> <span class="scope-grid-count" style="font-size:12px;color:var(--text3);margin-left:6px"></span></span>
+    ${collapse}
   </div>`;
-  const html = `<div class="scope-grid">${collapse}${filterBar}<table class="issues" style="width:100%;font-size:12px">
-    <thead><tr>
-      <th>Key</th><th style="text-align:left">Summary</th><th>Project</th><th>Change</th><th>Who</th>${showSpan ? '<th>Span</th>' : ''}<th>Fix versions</th><th style="text-align:right">Effort</th><th>When</th>
-    </tr></thead>
+  const heads = cols.map(col => th(col.id, col.id === 'summary' ? 'text-align:left' : col.id === 'effort' ? 'text-align:right' : '')).join('');
+  const html = `<div class="scope-grid">${toolbar}<table class="issues" style="width:100%;font-size:12px">
+    <thead><tr>${heads}<th>When</th></tr></thead>
     <tbody>${detail}</tbody>
   </table><div class="scope-grid-empty" style="display:none;font-size:12px;color:var(--text3);padding:10px 0">No changes match the filters.</div></div>`;
   scheduleScopeGridFilterApply();
