@@ -3826,7 +3826,7 @@ function getIssueStatusAtDate(issue, atDate) {
   (issue.changelog?.histories || []).forEach(history => {
     const d = parseJiraDate(history.created);
     (history.items || []).forEach(item => {
-      if ((item.field === 'status' || item.fieldId === 'status') && item.toString) {
+      if ((item.field === 'status' || item.fieldId === 'status') && typeof item.toString === 'string' && item.toString) {
         changes.push({
           date: d,
           to: (item.toString || '').trim(),
@@ -5956,7 +5956,7 @@ function slimKeptChangelogItem(item) {
     field: item.field || '',
     fieldId: item.fieldId || '',
     fromString: item.fromString || '',
-    toString: item.toString || '',
+    toString: typeof item.toString === 'string' ? item.toString : '',
   };
 }
 
@@ -7433,7 +7433,7 @@ function getLatestStatusFromChangelog(issue) {
     const ts = parseJiraDate(h.created).getTime();
     if (Number.isNaN(ts)) continue;
     for (const item of h.items || []) {
-      if ((item.field === 'status' || item.fieldId === 'status') && item.toString) {
+      if ((item.field === 'status' || item.fieldId === 'status') && typeof item.toString === 'string' && item.toString) {
         if (ts >= bestTs) {
           bestTs = ts;
           best = String(item.toString).trim();
@@ -21327,8 +21327,67 @@ function showScopePeriodList(row, kind, period) {
   host.innerHTML = `<div style="font-size:13px;font-weight:600;margin:0 0 8px">${esc(title)}</div>${scopeEventTableHtml(events)}`;
 }
 
+// Filters shared by every scope change grid; applied in the DOM so charts and expanded rows stay put.
+const SCOPE_GRID_FILTERS = { q: '', change: '', project: '', who: '' };
+
+function scopeGridEffectiveFilters(container) {
+  const f = { q: SCOPE_GRID_FILTERS.q.trim().toLowerCase() };
+  ['change', 'project', 'who'].forEach(name => {
+    const select = container && container.querySelector('[data-scope-filter="' + name + '"]');
+    const value = SCOPE_GRID_FILTERS[name];
+    const ok = select && value && Array.from(select.options).some(opt => opt.value === value);
+    f[name] = ok ? value : '';
+  });
+  return f;
+}
+
+function scopeGridRowMatches(tr, f) {
+  const d = tr.dataset;
+  return (!f.q || (d.q || '').includes(f.q))
+    && (!f.change || d.change === f.change)
+    && (!f.project || d.project === f.project)
+    && (!f.who || d.who === f.who);
+}
+
+function applyScopeGridFilters(container) {
+  if (!container) return;
+  const f = scopeGridEffectiveFilters(container);
+  let shown = 0;
+  const rows = container.querySelectorAll('tbody tr[data-q]');
+  rows.forEach(tr => {
+    const match = scopeGridRowMatches(tr, f);
+    tr.style.display = match ? '' : 'none';
+    if (match) shown += 1;
+  });
+  const count = container.querySelector('.scope-grid-count');
+  if (count) count.textContent = shown === rows.length ? rows.length + ' changes' : shown + ' of ' + rows.length;
+  const empty = container.querySelector('.scope-grid-empty');
+  if (empty) empty.style.display = shown ? 'none' : '';
+}
+
+function setScopeGridFilter(el, name, value) {
+  SCOPE_GRID_FILTERS[name] = value;
+  document.querySelectorAll('.scope-grid').forEach(grid => {
+    grid.querySelectorAll('[data-scope-filter="' + name + '"]').forEach(input => { if (input !== el) input.value = value; });
+    applyScopeGridFilters(grid);
+  });
+}
+
+function clearScopeGridFilters() {
+  Object.keys(SCOPE_GRID_FILTERS).forEach(name => { SCOPE_GRID_FILTERS[name] = ''; });
+  document.querySelectorAll('.scope-grid').forEach(grid => {
+    grid.querySelectorAll('[data-scope-filter]').forEach(input => { input.value = ''; });
+    applyScopeGridFilters(grid);
+  });
+}
+
 function scopeEventTableHtml(events, collapseKey) {
   const showSpan = (events || []).some(event => event && event.spanLabel);
+  const distinct = fn => [...new Set((events || []).map(fn).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const selectHtml = (name, allLabel, values) => `<select class="section-control" data-scope-filter="${name}" onclick="event.stopPropagation()" onchange="setScopeGridFilter(this,'${name}',this.value)">
+      <option value="">${allLabel}</option>
+      ${values.map(v => `<option value="${esc(v)}"${SCOPE_GRID_FILTERS[name] === v ? ' selected' : ''}>${esc(v)}</option>`).join('')}
+    </select>`;
   const detail = (events || []).slice().sort((a, b) => b.time - a.time).map(event => {
     const link = S.creds.url ? S.creds.url + '/browse/' + event.key : '#';
     const kindColor = event.kind === 'removed' ? '#A32D2D' : '#2d6a10';
@@ -21336,7 +21395,7 @@ function scopeEventTableHtml(events, collapseKey) {
     const effortLabel = event.source === 'missing'
       ? '—'
       : formatScopeMeasure(event.days, 'effort') + (event.source === 'estimate' ? ' est' : '');
-    return `<tr onclick="window.open('${link}','_blank');event.stopPropagation()" style="cursor:pointer">
+    return `<tr data-q="${esc(((event.key || '') + ' ' + (event.summary || '')).toLowerCase())}" data-change="${kindLabel}" data-project="${esc(event.projectName || '')}" data-who="${esc(event.by || '')}" onclick="window.open('${link}','_blank');event.stopPropagation()" style="cursor:pointer">
       <td class="ticket-key-cell">${ticketRowTools(event.key, event.summary)}<span class="key-link">${esc(event.key)}</span></td>
       <td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left">${esc(event.summary)}</td>
       <td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${event.projectColor || '#888780'}"></span>${esc(event.projectName || '')}</span></td>
@@ -21352,12 +21411,32 @@ function scopeEventTableHtml(events, collapseKey) {
   const collapse = collapseKey
     ? `<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button type="button" class="btn btn-sm" onclick="event.stopPropagation();togglePeriodDetails('${collapseKey}')">Collapse</button></div>`
     : '';
-  return `${collapse}<table class="issues" style="width:100%;font-size:12px">
+  const filterBar = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px" onclick="event.stopPropagation()">
+    <input type="search" class="section-control" data-scope-filter="q" placeholder="Search key or summary" value="${esc(SCOPE_GRID_FILTERS.q)}" oninput="setScopeGridFilter(this,'q',this.value)" style="min-width:200px" />
+    ${selectHtml('project', 'All projects', distinct(e => e.projectName))}
+    ${selectHtml('change', 'Added and removed', ['Added', 'Removed'])}
+    ${selectHtml('who', 'Anyone', distinct(e => e.by))}
+    <button type="button" class="btn btn-sm" onclick="clearScopeGridFilters()">Clear filters</button>
+    <span class="scope-grid-count" style="font-size:12px;color:var(--text3)"></span>
+  </div>`;
+  const html = `<div class="scope-grid">${collapse}${filterBar}<table class="issues" style="width:100%;font-size:12px">
     <thead><tr>
       <th>Key</th><th style="text-align:left">Summary</th><th>Project</th><th>Change</th><th>Who</th>${showSpan ? '<th>Span</th>' : ''}<th>Fix versions</th><th style="text-align:right">Effort</th><th>When</th>
     </tr></thead>
     <tbody>${detail}</tbody>
-  </table>`;
+  </table><div class="scope-grid-empty" style="display:none;font-size:12px;color:var(--text3);padding:10px 0">No changes match the filters.</div></div>`;
+  scheduleScopeGridFilterApply();
+  return html;
+}
+
+let _scopeGridApplyQueued = false;
+function scheduleScopeGridFilterApply() {
+  if (_scopeGridApplyQueued) return;
+  _scopeGridApplyQueued = true;
+  setTimeout(() => {
+    _scopeGridApplyQueued = false;
+    document.querySelectorAll('.scope-grid').forEach(applyScopeGridFilters);
+  }, 0);
 }
 
 function scopeMilestoneContext() {
