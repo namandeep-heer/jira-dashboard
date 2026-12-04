@@ -1164,6 +1164,10 @@ table.issues tr.is-bulk-selected.is-closed:hover td.notes-cell,
 .analytics-card-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .analytics-card-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .analytics-card-grid .clarity-chart-block { margin: 0; min-width: 0; }
+.analytics-proj-filter .ms-dropdown { left: auto; right: 0; }
+.analytics-proj-filter .ms-btn { padding: 5px 10px; }
+.clarity-scope-row .analytics-proj-filter { margin-left: auto; }
+.clarity-scope-row .analytics-proj-filter ~ .clarity-pick { margin-left: 0; }
 @media (max-width: 1100px) { .analytics-card-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .analytics-card-grid.cols-2, .analytics-card-grid.cols-3 { grid-template-columns: 1fr; } }
 
@@ -6333,6 +6337,8 @@ function applyPendingRouteState(page) {
     if (custintView) S.analyticsViews.custint = custintView;
     const cardCols = Number(params.get('cardCols'));
     if (cardCols === 2 || cardCols === 3) S.analyticsCardCols = cardCols;
+    const chartProjects = params.get('chartProjects');
+    if (chartProjects != null) S.analyticsProjects = parseAnalyticsProjectsParam(chartProjects);
   }
 
   if (page === 'quality-insights' || page === 'quality-phase' || page === 'quality-progress') {
@@ -6607,6 +6613,8 @@ function collectRouteParams() {
     if (S.analyticsViews.custcom && S.analyticsViews.custcom !== 'bar') params.set('custcomView', S.analyticsViews.custcom);
     if (S.analyticsViews.custint && S.analyticsViews.custint !== 'bar') params.set('custintView', S.analyticsViews.custint);
     if (analyticsCardCols() !== 1) params.set('cardCols', String(analyticsCardCols()));
+    const chartProjects = analyticsProjectsParam();
+    if (chartProjects) params.set('chartProjects', chartProjects);
   } else if (page === 'release-report') {
     const projects = csvParam(getSelectedReleaseReportProjects());
     if (projects) params.set('projects', projects);
@@ -13135,6 +13143,7 @@ function renderAnalytics() {
   const colsSelect = document.getElementById('analytics-card-cols');
   if (colsSelect) colsSelect.value = String(analyticsCardCols());
   const loaded = getDeliveryProjects().filter(p => S.cache[p.key] && !S.cache[p.key].err);
+  const allLoaded = loaded;
 
   if (!loaded.length) {
     body.innerHTML = qualityInsightRedirectBox('analytics');
@@ -13174,6 +13183,7 @@ function renderAnalytics() {
           <option value="grouped" ${S.analyticsViews.phase === 'grouped' ? 'selected' : ''}>Grouped bar</option>
           <option value="doughnut" ${S.analyticsViews.phase === 'doughnut' ? 'selected' : ''}>Overall doughnut</option>
         </select>
+        ${analyticsProjectFilterHtml('phase', loaded)}
         ${analyticsAxisControl('phase', 'Projects', 'x')}
       </div>
     </div>
@@ -13185,11 +13195,15 @@ function renderAnalytics() {
           <option value="table" ${S.analyticsViews.dev === 'table' ? 'selected' : ''}>Table</option>
           <option value="bar" ${S.analyticsViews.dev === 'bar' ? 'selected' : ''}>Bar chart</option>
         </select>
+        ${analyticsProjectFilterHtml('dev', loaded)}
         ${analyticsAxisControl('dev', 'Developers', 'y')}
       </div>
     </div>
     <div id="ch-devprogress"></div>
-    <div class="section-h">Effort variance (Actual vs Estimate)</div>
+    <div class="section-h-row">
+      <div class="section-h">Effort variance (Actual vs Estimate)</div>
+      <div class="section-h-controls">${analyticsProjectFilterHtml('effort', loaded)}</div>
+    </div>
     <div id="ch-effort"></div>
     <div class="section-h-row">
       <div class="section-h">Priority breakdown</div>
@@ -13200,6 +13214,7 @@ function renderAnalytics() {
           <option value="bar" ${S.analyticsViews.priority === 'bar' ? 'selected' : ''}>Bar</option>
           <option value="polarArea" ${S.analyticsViews.priority === 'polarArea' ? 'selected' : ''}>Polar area</option>
         </select>
+        ${analyticsProjectFilterHtml('priority', loaded)}
         ${analyticsAxisControl('priority', 'Priorities', 'x')}
       </div>
     </div>
@@ -13213,6 +13228,7 @@ function renderAnalytics() {
           <option value="bar" ${S.analyticsViews.type === 'bar' ? 'selected' : ''}>Bar</option>
           <option value="polarArea" ${S.analyticsViews.type === 'polarArea' ? 'selected' : ''}>Polar area</option>
         </select>
+        ${analyticsProjectFilterHtml('type', loaded)}
         ${analyticsAxisControl('type', 'Types', 'x')}
       </div>
     </div>
@@ -13228,6 +13244,8 @@ function renderAnalytics() {
 
   function buildCharts(containerId, dataFn, palKey, chartType) {
     const container = document.getElementById(containerId);
+    const loaded = analyticsChartProjects(palKey, allLoaded);
+    if (!loaded.length) { container.innerHTML = analyticsNoProjectsHtml(); return; }
     const normalized = ['doughnut','pie','bar','polarArea'].includes(chartType) ? chartType : 'doughnut';
     const horizontal = normalized === 'bar' && chartAxis(palKey, 'x') === 'y';
     container.innerHTML = loaded.map(p=>`
@@ -13275,6 +13293,8 @@ function renderAnalytics() {
 
   // ── Phase pipeline table ────────────────────────────────────────────────
   (function buildPipeline() {
+    const loaded = analyticsChartProjects('phase', allLoaded);
+    if (!loaded.length) { document.getElementById('ch-pipeline').innerHTML = analyticsNoProjectsHtml(); return; }
     if (S.analyticsViews.phase !== 'table') {
       const labels = loaded.map(proj => proj.name);
       const phaseDatasets = PHASES.map(p => ({
@@ -13303,7 +13323,7 @@ function renderAnalytics() {
         document.getElementById('ch-pipeline').innerHTML =
           `<div class="chart-card" style="margin-bottom:28px">
             <h3>Overall phase distribution</h3>
-            <div class="chart-sub">All loaded projects combined</div>
+            <div class="chart-sub">${loaded.length === allLoaded.length ? 'All loaded projects combined' : `${loaded.length} selected project${loaded.length === 1 ? '' : 's'} combined`}</div>
             <div style="position:relative;width:100%;height:320px">
               <canvas id="c_phase_overview" role="img" aria-label="Overall phase distribution"></canvas>
             </div>
@@ -13493,6 +13513,8 @@ function renderAnalytics() {
 
   // ── Developer progress table ───────────────────────────────────────
   (function buildDevAnalytics() {
+    const loaded = analyticsChartProjects('dev', allLoaded);
+    if (!loaded.length) { document.getElementById('ch-devprogress').innerHTML = analyticsNoProjectsHtml(); return; }
     // Gather all issues
     const allIssues = [];
     loaded.forEach(proj => {
@@ -13612,6 +13634,8 @@ function renderAnalytics() {
 
   // ── Effort variance (Actual vs Estimate) ─────────────────────────────────
   (function buildEffortAnalytics() {
+    const loaded = analyticsChartProjects('effort', allLoaded);
+    if (!loaded.length) { document.getElementById('ch-effort').innerHTML = analyticsNoProjectsHtml(); return; }
     const allRows = [];
     loaded.forEach(proj => {
       (S.cache[proj.key].issues || []).forEach(issue => {
@@ -17185,6 +17209,10 @@ function bindAnalyticsClarity() {
     toggleBreakdownCustomer(input.getAttribute('data-breakdown-spec'), input.getAttribute('data-breakdown-customer'), input.checked);
   });
   document.addEventListener('click', event => {
+    if (!_openAnalyticsProjectFilter || event.target.closest('.analytics-proj-filter')) return;
+    closeAnalyticsProjectFilters();
+  });
+  document.addEventListener('click', event => {
     if (event.target.closest('.clarity-pick')) return;
     _openBreakdownPick = '';
     document.querySelectorAll('.clarity-pick-panel').forEach(panel => { panel.hidden = true; });
@@ -17514,14 +17542,142 @@ function analyticsBreakdownNote(spec, view, numbers) {
   return `${focus}${split} Select any scope types to narrow it. ${clickHint} to open that project filtered to that ${spec.noun}.${totalHint}`;
 }
 
+// ── Per-chart project filter on Analytics ────────────────────────────────────
+let _openAnalyticsProjectFilter = '';
+
+// null = all projects; otherwise the picked keys (empty = none).
+function analyticsProjectPick(id, projects) {
+  const keys = (projects || []).map(proj => proj.key);
+  const raw = S.analyticsProjects && S.analyticsProjects[id];
+  if (!Array.isArray(raw)) return null;
+  const picked = raw.filter(key => keys.includes(key));
+  if (raw.length && !picked.length) return null;
+  if (keys.length && picked.length === keys.length) return null;
+  return picked;
+}
+
+function analyticsChartProjects(id, projects) {
+  const picked = analyticsProjectPick(id, projects);
+  if (!picked) return projects || [];
+  return (projects || []).filter(proj => picked.includes(proj.key));
+}
+
+function analyticsNoProjectsHtml() {
+  return '<div class="info-box">No projects selected. Pick one or more in the project filter.</div>';
+}
+
+function analyticsProjectFilterHtml(id, projects) {
+  const list = projects || [];
+  const picked = analyticsProjectPick(id, list);
+  const allOn = !picked;
+  const open = _openAnalyticsProjectFilter === id;
+  const label = allOn ? 'All Projects' : (picked.length ? 'Projects' : 'None');
+  const options = list.map(proj => `
+      <label class="ms-option">
+        <input type="checkbox" value="${esc(proj.key)}" ${(allOn || picked.includes(proj.key)) ? 'checked' : ''} onchange="updateAnalyticsProjectFilter('${id}')">
+        <span class="ms-option-label">
+          <span style="width:8px;height:8px;border-radius:50%;background:${proj.color};display:inline-block;margin-right:6px"></span>
+          ${esc(proj.name)}
+        </span>
+      </label>`).join('');
+  return `<div class="ms-wrap analytics-proj-filter">
+      <button type="button" class="ms-btn${allOn ? '' : ' has-selection'}" aria-haspopup="true" aria-expanded="${open ? 'true' : 'false'}" aria-label="Projects for this chart" onclick="toggleAnalyticsProjectFilter('${id}')">
+        <span>${label}</span>
+        ${allOn ? '' : `<span class="ms-badge">${picked.length}</span>`}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="ms-dropdown${open ? ' open' : ''}" id="analytics-proj-filter-${id}">
+        <div class="ms-options">${options}</div>
+        <div class="ms-footer">
+          <button type="button" onclick="setAnalyticsProjectFilter('${id}', [])">Clear</button>
+          <button type="button" onclick="setAnalyticsProjectFilter('${id}', null)">Select All</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function closeAnalyticsProjectFilters() {
+  _openAnalyticsProjectFilter = '';
+  document.querySelectorAll('.analytics-proj-filter .ms-dropdown.open').forEach(el => {
+    el.classList.remove('open');
+    const btn = el.parentElement.querySelector('.ms-btn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function toggleAnalyticsProjectFilter(id) {
+  const willOpen = _openAnalyticsProjectFilter !== id;
+  closeAnalyticsProjectFilters();
+  if (!willOpen) return;
+  const dropdown = document.getElementById('analytics-proj-filter-' + id);
+  if (!dropdown) return;
+  dropdown.classList.add('open');
+  const btn = dropdown.parentElement.querySelector('.ms-btn');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  _openAnalyticsProjectFilter = id;
+}
+
+function setAnalyticsProjectFilter(id, keys) {
+  if (!S.analyticsProjects) S.analyticsProjects = {};
+  if (Array.isArray(keys)) S.analyticsProjects[id] = keys;
+  else delete S.analyticsProjects[id];
+  _openAnalyticsProjectFilter = id;
+  persist();
+  renderAnalytics();
+  if (!_routeNavigating) syncRoute();
+}
+
+function updateAnalyticsProjectFilter(id) {
+  const boxes = [...document.querySelectorAll('#analytics-proj-filter-' + id + ' input[type="checkbox"]')];
+  const selected = boxes.filter(cb => cb.checked).map(cb => cb.value);
+  setAnalyticsProjectFilter(id, selected.length === boxes.length ? null : selected);
+}
+
+function analyticsProjectsParam() {
+  const map = S.analyticsProjects || {};
+  return Object.keys(map)
+    .filter(id => Array.isArray(map[id]))
+    .map(id => `${id}:${map[id].length ? map[id].map(encodeURIComponent).join(',') : '-'}`)
+    .join(';');
+}
+
+function parseAnalyticsProjectsParam(raw) {
+  const out = {};
+  String(raw || '').split(';').forEach(part => {
+    const at = part.indexOf(':');
+    if (at <= 0) return;
+    const id = part.slice(0, at).trim();
+    const value = part.slice(at + 1).trim();
+    if (!/^[a-z_]+$/.test(id)) return;
+    out[id] = value === '-' || !value ? [] : value.split(',').map(item => {
+      try { return decodeURIComponent(item.trim()); } catch (e) { return item.trim(); }
+    }).filter(Boolean);
+  });
+  return out;
+}
+
 function analyticsClarityChartHtml(projects) {
-  const cards = ANALYTICS_BREAKDOWNS.map(spec => analyticsBreakdownChartHtml(spec, projects)).join('');
+  const cards = ANALYTICS_BREAKDOWNS.map(spec => {
+    const picked = analyticsChartProjects(spec.id, projects);
+    return analyticsBreakdownChartHtml(spec, picked, {
+      projectFilterHtml: analyticsProjectFilterHtml(spec.id, projects),
+      projectFiltered: picked.length !== (projects || []).length,
+    });
+  }).join('');
   return `<div class="analytics-card-grid cols-${analyticsCardCols()}">${cards}</div>`;
 }
 
 function analyticsBreakdownChartHtml(spec, projects, extra) {
   const view = analyticsBreakdownView(projects, spec, extra);
-  if (!view || (!view.summary.byProject.length && !view.pickNone)) return '';
+  const projectFilterHtml = (extra && extra.projectFilterHtml) || '';
+  if (!view || (!view.summary.byProject.length && !view.pickNone)) {
+    if (!(extra && extra.projectFiltered)) return '';
+    return `<div class="clarity-chart-block">
+    <div class="section-h">${esc(spec.title)}</div>
+    <div class="clarity-scope-row">${projectFilterHtml}</div>
+    ${(projects || []).length ? '<div class="info-box">No tickets in the selected projects.</div>' : analyticsNoProjectsHtml()}
+  </div>`;
+  }
   const plain = !!(extra && extra.plain);
   const chips = plain ? '' : ['All'].concat(view.scopes).map(label => {
     const pick = label === 'All' ? 'all' : label;
@@ -17562,7 +17718,7 @@ function analyticsBreakdownChartHtml(spec, projects, extra) {
         ${view.customerOptions.map(name => `<label><input type="checkbox" data-breakdown-spec="${esc(spec.id)}" data-breakdown-customer="${esc(name)}" ${(view.pickAll || picked.indexOf(name) !== -1) ? 'checked' : ''}>${esc(ClarityDashboard.clarityCaption(name))}</label>`).join('')}
       </div>
     </div>`;
-  const viewSelect = `${plain ? '' : customerSelect}<select class="section-control" aria-label="${esc(spec.title)} view" onchange="setAnalyticsView('${spec.id}', this.value)">
+  const viewSelect = `${projectFilterHtml}${plain ? '' : customerSelect}<select class="section-control" aria-label="${esc(spec.title)} view" onchange="setAnalyticsView('${spec.id}', this.value)">
         <option value="bar" ${numbers ? '' : 'selected'}>Bars</option>
         <option value="numbers" ${numbers ? 'selected' : ''}>Numbers</option>
       </select>${analyticsAxisControl(spec.id, 'Projects', 'y')}`;
@@ -17672,7 +17828,7 @@ function analyticsBreakdownNumbersAcross(view, labels, totals) {
 }
 
 function drawAnalyticsClarityChart(projects) {
-  ANALYTICS_BREAKDOWNS.forEach(spec => drawAnalyticsBreakdownChart(spec, projects));
+  ANALYTICS_BREAKDOWNS.forEach(spec => drawAnalyticsBreakdownChart(spec, analyticsChartProjects(spec.id, projects)));
 }
 
 function drawAnalyticsBreakdownChart(spec, projects, extra) {
