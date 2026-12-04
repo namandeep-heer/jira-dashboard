@@ -21331,7 +21331,9 @@ function showScopePeriodList(row, kind, period) {
 // Applied in the DOM so charts and expanded rows stay put.
 const SCOPE_GRID_COLS = [
   { id: 'key', label: 'Key' },
+  { id: 'type', label: 'Type' },
   { id: 'summary', label: 'Summary' },
+  { id: 'parent', label: 'Parent' },
   { id: 'project', label: 'Project' },
   { id: 'change', label: 'Change' },
   { id: 'who', label: 'Who' },
@@ -21341,6 +21343,19 @@ const SCOPE_GRID_COLS = [
 ];
 const SCOPE_GRID_SEL = {}; // col -> Set of allowed values; missing = no filter
 let _scopeGridPopOpen = null; // { col, grid, query }
+
+function scopeIssueTypeIconHtml(name) {
+  const n = String(name || '').toLowerCase();
+  let color = '#6b7280';
+  let glyph = '<rect x="4" y="4" width="8" height="8" rx="1.5" fill="#fff"/>';
+  if (/bug/.test(n)) { color = '#d64545'; glyph = '<circle cx="8" cy="8" r="3" fill="#fff"/>'; }
+  else if (/epic/.test(n)) { color = '#7a4fd1'; glyph = '<path d="M9 3 5 9h3l-1 4 4-6H8z" fill="#fff"/>'; }
+  else if (/story|feature/.test(n)) { color = '#3f9a3f'; glyph = '<path d="M5 3.5h6v9L8 10l-3 2.5z" fill="#fff"/>'; }
+  else if (/enhance|improve/.test(n)) { color = '#2f9e7a'; glyph = '<path d="M8 3.5 12 8H9.5v4.5h-3V8H4z" fill="#fff"/>'; }
+  else if (/sub-?task/.test(n)) { color = '#3b82c4'; glyph = '<path d="M4.5 4.5h4v3h3v4h-7z" fill="#fff"/>'; }
+  else if (/task|support/.test(n)) { color = '#3b82c4'; glyph = '<path d="m4.5 8.2 2.3 2.3 4.7-4.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; }
+  return '<svg viewBox="0 0 16 16" width="16" height="16" style="flex-shrink:0" aria-hidden="true"><rect width="16" height="16" rx="3" fill="' + color + '"/>' + glyph + '</svg>';
+}
 
 function scopeGridRowValue(tr, col) {
   return tr.getAttribute('data-c-' + col) || '';
@@ -21537,13 +21552,15 @@ function scopeEventTableHtml(events, collapseKey) {
       : formatScopeMeasure(event.days, 'effort') + (event.source === 'estimate' ? ' est' : '');
     const move = formatScopeMove(event);
     const attrs = {
-      key: event.key || '', summary: event.summary || '', project: event.projectName || '', change: kindLabel,
+      key: event.key || '', type: (event.issue && event.issue.fields && event.issue.fields.issuetype && event.issue.fields.issuetype.name) || '', summary: event.summary || '', parent: (event.issue && event.issue.fields && event.issue.fields.parent && event.issue.fields.parent.key) || '', project: event.projectName || '', change: kindLabel,
       who: event.by || '', span: event.spanLabel || '', versions: String(move || ''), effort: effortLabel,
     };
     const dataAttrs = Object.keys(attrs).map(name => `data-c-${name}="${esc(attrs[name])}"`).join(' ');
     return `<tr ${dataAttrs} onclick="window.open('${link}','_blank');event.stopPropagation()" style="cursor:pointer">
       <td class="ticket-key-cell">${ticketRowTools(event.key, event.summary)}<span class="key-link">${esc(event.key)}</span></td>
+      <td title="${esc(attrs.type || 'No type')}" style="text-align:center"><span style="display:inline-flex;align-items:center">${scopeIssueTypeIconHtml(attrs.type)}</span></td>
       <td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left">${esc(event.summary)}</td>
+      <td>${attrs.parent ? `<a class="key-link" href="${esc(S.creds.url ? S.creds.url + '/browse/' + attrs.parent : '#')}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(attrs.parent)}</a>` : '—'}</td>
       <td><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:${event.projectColor || '#888780'}"></span>${esc(event.projectName || '')}</span></td>
       <td style="color:${kindColor};font-weight:600">${kindLabel}</td>
       <td style="font-size:12px">${esc(event.by || '—')}</td>
