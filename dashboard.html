@@ -710,6 +710,8 @@ table.issues td.epic-indent { padding-left: 22px; box-shadow: inset 2px 0 0 var(
 .proj-sort-btn.is-on, .proj-views-btn.is-on, .proj-bulk-btn.is-on { color: var(--text); border-color: var(--border2); }
 .proj-bulk-btn:disabled, .proj-bulk-delete:disabled, .ws-bulk-add:disabled, .ws-bulk-remove:disabled { opacity: .4; cursor: default; }
 .proj-bulk-delete:not(:disabled) { color: var(--red); }
+.ticket-delete:not(:disabled) { color: var(--red); }
+.ticket-delete:disabled { opacity: .4; cursor: default; }
 .proj-views-btn { max-width: 180px; margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
 .proj-sort-status { font-size: 12px; color: var(--text3); }
 .proj-sort-status.is-error { color: var(--red); }
@@ -29126,6 +29128,9 @@ function renderTicketPage() {
     }).join('')
     : '';
   const unsynced = key && S._ticketIssue && !issueIsSynced(key);
+  const deleteState = S._ticketDelete && S._ticketDelete.key === key ? S._ticketDelete : null;
+  const deleteBusy = !!(deleteState && deleteState.busy);
+  const deleteError = deleteState && deleteState.error || '';
   const people = ticketFactRows(['assignee', 'cf_dev', 'cf_product', 'cf_devpart', 'reporter'], null, true);
   const commitment = ticketFactRows(['cf_scope', 'cf_scopesc', 'cf_clarity', 'cf_custcom', 'cf_custint']);
   const delivery = ticketFactRows(['fixVersions', 'parent', 'cf_devest', 'cf_devact', 'created', 'updated']);
@@ -29137,6 +29142,7 @@ function renderTicketPage() {
         <button type="button" class="ticket-back" onclick="leaveTicketPage()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
         <div class="ticket-actions">
           ${key ? ticketRowTools(key, fields.summary || '') : ''}
+          ${key && S._ticketIssue ? `<button type="button" class="btn btn-sm ticket-delete" onclick="deleteOpenTicket()" ${deleteBusy ? 'disabled' : ''} title="Delete this ticket from Jira">${deleteBusy ? 'Deleting…' : 'Delete'}</button>` : ''}
           ${jiraHref ? `<a class="btn btn-sm primary" data-jira-direct href="${esc(jiraHref)}" target="_blank" rel="noopener">Open in Jira</a>` : ''}
         </div>
       </div>
@@ -29152,6 +29158,7 @@ function renderTicketPage() {
       </div>
     </header>
     ${S._ticketError ? `<div class="ticket-alert" role="alert"><strong>Could not load this ticket</strong>${esc(S._ticketError)}</div>` : ''}
+    ${deleteError ? `<div class="ticket-alert" role="alert"><strong>Could not delete this ticket</strong>${esc(deleteError)}</div>` : ''}
     <div class="ticket-layout">
       <div class="ticket-main">
         ${S._ticketError && !S._ticketIssue ? '' : ticketSection('description', 'Description', desc)}
@@ -29167,6 +29174,38 @@ function renderTicketPage() {
   </article>`;
   if (window.JiraWrite && JiraWrite.warmChoices) JiraWrite.warmChoices();
   restoreTicketCommentFocus(commentFocus);
+}
+
+async function deleteOpenTicket() {
+  const key = String(S._ticketKey || '').toUpperCase();
+  if (!key || !S._ticketIssue || (S._ticketDelete && S._ticketDelete.busy)) return;
+  const summary = S._ticketIssue.fields && S._ticketIssue.fields.summary;
+  const message = 'Delete this ticket from Jira?\n\n' + key + (summary ? '  ' + summary : '')
+    + '\n\nJira moves it to the trash. A ticket that still has subtasks is left in place.';
+  if (!window.confirm(message)) return;
+  S._ticketDelete = { key, busy: true, error: '' };
+  renderTicketPage();
+  let error = '';
+  try {
+    const res = await authFetch('/api/jira/issue/' + encodeURIComponent(key), { method: 'DELETE' });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) error = json.error || 'Could not delete in Jira.';
+  } catch (err) {
+    error = err.message || 'Could not delete in Jira.';
+  }
+  if (error) {
+    S._ticketDelete = { key, busy: false, error };
+    if (S.page === 'ticket' && String(S._ticketKey || '').toUpperCase() === key) renderTicketPage();
+    return;
+  }
+  S._ticketDelete = null;
+  if (window.JiraWrite && JiraWrite.forgetIssue) JiraWrite.forgetIssue(key);
+  try {
+    await dropDeletedFromWorkspaces([key]);
+  } catch (err) {
+    console.warn('[ticket-delete] Workspace folders still list ' + key + ':', err.message);
+  }
+  if (S.page === 'ticket' && String(S._ticketKey || '').toUpperCase() === key) leaveTicketPage();
 }
 
 async function jiraProxyGet(path) {
