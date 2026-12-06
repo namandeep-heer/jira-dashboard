@@ -541,6 +541,141 @@
       "end": "2026-12-01",
       "hours": 5,
       "note": "1/Dec Half Day"
+    },
+    {
+      "id": "off_z44rg0p9",
+      "person": "Armaan Gill",
+      "type": "sick",
+      "start": "2026-11-10",
+      "end": "2026-11-10",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_p4jxurm4",
+      "person": "Armaan Gill",
+      "type": "sick",
+      "start": "2026-11-17",
+      "end": "2026-11-17",
+      "hours": 4,
+      "note": ""
+    },
+    {
+      "id": "off_l5vdplug",
+      "person": "Bahador Najivandzadeh",
+      "type": "sick",
+      "start": "2026-11-12",
+      "end": "2026-11-12",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_6ds64sf3",
+      "person": "Bahador Najivandzadeh",
+      "type": "sick",
+      "start": "2026-12-03",
+      "end": "2026-12-03",
+      "hours": 4,
+      "note": ""
+    },
+    {
+      "id": "off_sovafxvy",
+      "person": "Christopher Dagenais",
+      "type": "sick",
+      "start": "2026-11-13",
+      "end": "2026-11-13",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_vtf8qt5f",
+      "person": "Habib Faid",
+      "type": "vacation",
+      "start": "2026-11-13",
+      "end": "2026-11-13",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_hpfkelx5",
+      "person": "Habib Faid",
+      "type": "vacation",
+      "start": "2026-11-20",
+      "end": "2026-11-20",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_ccne5szl",
+      "person": "Ming Ma",
+      "type": "vacation",
+      "start": "2026-11-11",
+      "end": "2026-11-11",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_ne9b41pq",
+      "person": "Ming Ma",
+      "type": "vacation",
+      "start": "2026-11-26",
+      "end": "2026-11-26",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_cw552lw3",
+      "person": "Ming Ma",
+      "type": "vacation",
+      "start": "2026-12-21",
+      "end": "2026-12-24",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_930xzqly",
+      "person": "Navjyot Minhas",
+      "type": "sick",
+      "start": "2026-11-17",
+      "end": "2026-11-18",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_s5nvn5rs",
+      "person": "Navjyot Minhas",
+      "type": "vacation",
+      "start": "2026-11-23",
+      "end": "2026-11-23",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_vjdwwfgs",
+      "person": "Vahid Foroughi",
+      "type": "sick",
+      "start": "2026-11-10",
+      "end": "2026-11-10",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_4dp844u3",
+      "person": "Vahid Foroughi",
+      "type": "sick",
+      "start": "2026-11-11",
+      "end": "2026-11-11",
+      "hours": 4,
+      "note": ""
+    },
+    {
+      "id": "off_m6qjajsz",
+      "person": "Vahid Foroughi",
+      "type": "vacation",
+      "start": "2026-12-21",
+      "end": "2026-12-24",
+      "hours": null,
+      "note": ""
     }
   ]
 }

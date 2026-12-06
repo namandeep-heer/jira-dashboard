@@ -4339,7 +4339,26 @@ function authHeaders(extra) {
 function authFetch(path, options) {
   const opts = Object.assign({}, options || {});
   opts.headers = authHeaders(opts.headers);
-  return fetch(API_BASE + path, opts);
+  const sentToken = !!opts.headers.Authorization;
+  return fetch(API_BASE + path, opts).then(response => {
+    if (response.status === 401 && sentToken) {
+      response.clone().json().then(data => {
+        if (data && data.error === 'Sign in again.') handleSessionExpired();
+      }).catch(() => { /* not a session error */ });
+    }
+    return response;
+  });
+}
+
+// The server no longer accepts this session: ask for sign-in instead of failing saves quietly.
+function handleSessionExpired() {
+  if (!_dashboardUser) return;
+  setSessionToken('');
+  _dashboardUser = null;
+  _dashboardRole = 'viewer';
+  _storeError = 'Your sign-in expired. Sign in again.';
+  showAuthError(_storeError);
+  updateAuthIndicator();
 }
 
 function updateAuthIndicator() {
