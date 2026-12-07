@@ -163,6 +163,21 @@ assert.deepStrictEqual(linked.teams[0].projects, ['GL', 'SPB']);
 assert.deepStrictEqual(linked.teams[2].projects, []);
 assert.deepStrictEqual(resources.teamsForProject(linked, 'spb').map(team => team.id), ['tm_a', 'tm_b']);
 assert.deepStrictEqual(resources.teamsForProject(linked, 'NOPE'), []);
+const led = resources.normalizeResources({
+  teams: [
+    { id: 'tm_n', name: 'NLA', projects: ['NFS'], devManager: 'Habib Faid', prodManager: 'Ryan Donaldson' },
+    { id: 'tm_o', name: 'Other', projects: ['GL'], devManager: 'Kaveh Vakili', prodManager: 'Bhavin Topiwala' },
+  ],
+});
+assert.deepStrictEqual(resources.leadersForProject(led, 'nfs'), { product: 'Ryan Donaldson', partner: 'Habib Faid' });
+assert.deepStrictEqual(resources.leadersForProject(led, 'NOPE'), { product: '', partner: '' });
+const namedProject = resources.normalizeResources({
+  teams: [{ id: 'tm_a', name: 'AA', projects: ['Fixed Asset Accounting'], devManager: 'Kaveh Vakili', prodManager: 'Bhavin Topiwala' }],
+});
+assert.deepStrictEqual(resources.leadersForProject(namedProject, 'FAA', 'Fixed Asset Accounting'), {
+  product: 'Bhavin Topiwala',
+  partner: 'Kaveh Vakili',
+});
 assert.deepStrictEqual(resources.addTeam(linked).teams[3].projects, []);
 const projectList = [{ key: 'GL', name: 'General Ledger' }, { key: 'AP', name: 'Payables' }];
 const linkedList = resources.renderPage(linked, { section: 'teams', projects: projectList });

@@ -216,7 +216,53 @@ const createFields = trimCreateFields([
 ]);
 assert.strictEqual(createFields.descriptionRequired, true);
 assert.strictEqual(createFields.fields[0].fieldId, 'priority');
+assert.strictEqual(createFields.fields[0].required, true);
 assert.deepStrictEqual(createFields.unsupported, ['Secret']);
+const scopeOnScreen = trimCreateFields([
+  { fieldId: 'summary', required: true },
+  { fieldId: 'customfield_13116', required: false, name: 'Scope Commitment', schema: { type: 'option' }, allowedValues: [{ id: '1', value: 'Committed' }] },
+  { fieldId: 'customfield_9', required: false, name: 'Other', schema: { type: 'option' }, allowedValues: [{ id: '3', value: 'X' }] },
+  { fieldId: 'customfield_17017', required: false, name: 'Scope Commitment At SC', schema: { type: 'option' }, allowedValues: [{ id: '2', value: 'Committed' }] },
+], { scopeFieldId: 'customfield_13116' });
+assert.strictEqual(scopeOnScreen.fields.length, 1);
+assert.strictEqual(scopeOnScreen.fields[0].fieldId, 'customfield_13116');
+assert.strictEqual(scopeOnScreen.fields[0].required, false);
+assert.strictEqual(scopeOnScreen.fields[0].scope, true);
+assert.strictEqual(scopeOnScreen.fields[0].allowedValues[0].value, 'Committed');
+const scopeByName = trimCreateFields([
+  { fieldId: 'customfield_50', required: false, name: 'Scope Commitment', schema: { type: 'option' }, allowedValues: [{ id: '4', value: 'Request To Commit' }] },
+]);
+assert.strictEqual(scopeByName.fields[0].fieldId, 'customfield_50');
+assert.strictEqual(scopeByName.fields[0].scope, true);
+const peopleOnScreen = trimCreateFields([
+  { fieldId: 'customfield_13037', required: false, name: 'Product', schema: { type: 'user' } },
+  { fieldId: 'customfield_13004', required: false, name: 'Development', schema: { type: 'user' } },
+  { fieldId: 'customfield_13779', required: false, name: 'Development Partner', schema: { type: 'user' } },
+  { fieldId: 'customfield_1', required: false, name: 'Someone else', schema: { type: 'user' } },
+], {
+  peopleFieldIds: {
+    product: 'customfield_13037',
+    development: 'customfield_13004',
+    partner: 'customfield_13779',
+  },
+});
+assert.deepStrictEqual(peopleOnScreen.fields.map(field => field.role), ['product', 'development', 'partner']);
+assert.strictEqual(peopleOnScreen.fields[0].kind, 'user');
+assert.strictEqual(peopleOnScreen.fields[0].name, 'Assignee: Product');
+assert.strictEqual(peopleOnScreen.fields[0].required, false);
+const peopleByName = trimCreateFields([
+  { fieldId: 'customfield_8', required: false, name: 'Assignee: Development Partner', schema: { type: 'user' } },
+]);
+assert.strictEqual(peopleByName.fields[0].role, 'partner');
+assert.strictEqual(peopleByName.fields[0].name, 'Assignee: Development Partner');
+const withPerson = planCreate({
+  projectKey: 'NFS',
+  issueTypeId: '10001',
+  summary: 'New ticket',
+  fields: { customfield_13037: { accountId: 'abc-123' } },
+  places: [],
+});
+assert.deepStrictEqual(withPerson.fields.customfield_13037, { accountId: 'abc-123' });
 
 async function runApply() {
 const calls = [];
@@ -525,15 +571,33 @@ assert.ok(dashboard.includes('syncWorkspacePage(projKey)'));
 assert.ok(dashboard.includes('class="bulk-col-check'));
 assert.ok(dashboard.includes('Bulk edit report'));
 assert.ok(writeUi.includes('function revealCreatedIssue'));
-assert.ok(writeUi.includes('15 * 60 * 1000'));
+assert.ok(writeUi.includes('60 * 1000'));
+assert.ok(!writeUi.includes('15 * 60 * 1000'));
+assert.ok(writeUi.includes("pop.classList.add('jw-created')"));
 assert.ok(writeUi.includes('jw-created-timer'));
+assert.ok(writeUi.includes('jw-created-count'));
 assert.ok(writeUi.includes('jw-created-key'));
 assert.ok(writeUi.includes('jw-created-name'));
+assert.ok(writeUi.includes('data-issue-key'));
 assert.ok(dashboard.includes('data-issue-key'));
+assert.ok(dashboard.includes('#jw-created'));
+assert.ok(dashboard.includes('jw-created-drain 60s'));
 assert.ok(dashboard.includes('jw-created-link'));
 assert.ok(!writeUi.includes('It is not part of this list'));
 assert.ok(writeUi.includes('/api/jira/issues'));
 assert.ok(writeUi.includes('/api/jira/create-meta'));
+assert.ok(writeUi.includes('data-create-required'));
+assert.ok(writeUi.includes('data-create-required') && writeUi.includes("!== '0'"));
+assert.ok(writeUi.includes('Assignee: Product'));
+assert.ok(writeUi.includes('Assignee: Development Partner'));
+assert.ok(writeUi.includes('function searchCreateUsers'));
+assert.ok(writeUi.includes('function applyLeaderDefaults'));
+assert.ok(writeUi.includes('function seedLeaderDefaults'));
+assert.ok(writeUi.includes('function personOnProject'));
+assert.ok(writeUi.includes('leadersForProject'));
+assert.ok(writeUi.includes("kind === 'user'"));
+assert.ok(proxy.includes('configuredCreateFields'));
+assert.ok(proxy.includes('peopleFieldIds: configuredCreate.peopleFieldIds'));
 
 const createCalls = [];
 let createdSaved = null;

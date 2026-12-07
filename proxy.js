@@ -689,10 +689,35 @@ async function jiraFetchForUser(creds, method, apiPath, body) {
   return { ok: upstream.ok, status: upstream.status, json, text };
 }
 
+function configuredCreateFields() {
+  const empty = { scopeFieldId: '', peopleFieldIds: { product: '', development: '', partner: '' } };
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(CONFIG_DIR, 'fields.json'), 'utf8'));
+    const ids = raw && raw.customIds ? raw.customIds : {};
+    function one(key) {
+      const id = ids[key];
+      return typeof id === 'string' && /^customfield_\d+$/.test(id) ? id : '';
+    }
+    return {
+      scopeFieldId: one('cf_scope'),
+      peopleFieldIds: {
+        product: one('cf_product'),
+        development: one('cf_dev'),
+        partner: one('cf_devpart'),
+      },
+    };
+  } catch (err) {
+    return empty;
+  }
+}
+
+const configuredCreate = configuredCreateFields();
 const jiraWrite = createJiraWriteApi({
   jiraFetch: jiraFetchForUser,
   loadState: loadDashboardState,
   saveState: state => persistDashboardState(state, { pages: false }),
+  scopeFieldId: configuredCreate.scopeFieldId,
+  peopleFieldIds: configuredCreate.peopleFieldIds,
 });
 
 function credentialsForWrite(user, res) {
