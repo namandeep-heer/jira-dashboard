@@ -1820,9 +1820,9 @@ body.plan-fs #main { width: 100%; }
 .plan-h.is-narrow { letter-spacing: 0; font-size: 9px; padding-left: 1px; padding-right: 1px; }
 .plan-h.is-narrow .plan-h-filter { width: 12px; height: 12px; }
 .plan-h.is-narrow .plan-h-filter svg { width: 10px; height: 10px; }
-.plan-start, .plan-end { width: calc(100% - 6px); min-width: 0; margin: 0 3px; padding: 1px 0; box-sizing: border-box; font: inherit; font-size: 11px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; }
-.plan-start.is-set, .plan-end.is-set { border-color: var(--blue); }
-body.theme-dark .plan-start, body.theme-dark .plan-end { color-scheme: dark; }
+.plan-start, .plan-end-date { width: calc(100% - 6px); min-width: 0; margin: 0 3px; padding: 1px 0; box-sizing: border-box; font: inherit; font-size: 11px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; }
+.plan-start.is-set, .plan-end-date.is-set { border-color: var(--blue); }
+body.theme-dark .plan-start, body.theme-dark .plan-end-date { color-scheme: dark; }
 .plan-init-empty { background: var(--bg3); color: var(--text2); }
 .plan-section-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
 .plan-person { font-size: 13px; font-weight: 600; }
@@ -3340,8 +3340,8 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                   <div class="plan-pop-sec">
                     <div class="plan-pop-h">Columns</div>
                     <div id="plan-cols">
-                      <label><input type="checkbox" data-col="prd" checked onchange="planToggleCol('prd', this.checked)"> PRD</label>
-                      <label><input type="checkbox" data-col="dev" checked onchange="planToggleCol('dev', this.checked)"> DEV</label>
+                      <label><input type="checkbox" data-col="prd" onchange="planToggleCol('prd', this.checked)"> PRD</label>
+                      <label><input type="checkbox" data-col="dev" onchange="planToggleCol('dev', this.checked)"> DEV</label>
                       <label><input type="checkbox" data-col="qa" onchange="planToggleCol('qa', this.checked)"> QA</label>
                       <label><input type="checkbox" data-col="scope" checked onchange="planToggleCol('scope', this.checked)"> Scope commitment</label>
                       <label><input type="checkbox" data-col="est" checked onchange="planToggleCol('est', this.checked)"> Dev estimate</label>
@@ -6696,7 +6696,7 @@ function collectRouteParams() {
     const phaseCsv = state.phases.join(',');
     if (phaseCsv !== PLAN_PHASES.filter(label => label !== 'Closed').join(',')) params.set('phases', phaseCsv);
     const colCsv = Object.entries(state.cols).filter(([, on]) => on).map(([id]) => id).join(',');
-    if (colCsv !== 'prd,dev,scope,est,actual,start,end,developer,status') params.set('cols', colCsv);
+    if (colCsv !== 'scope,est,actual,start,end,developer,status') params.set('cols', colCsv);
     if (state.freeze && state.freeze !== 'all') params.set('freeze', state.freeze);
     if (Array.isArray(state.projects) && state.projects.length) {
       params.set('projects', state.projects.map(item => encodeURIComponent(item)).join(','));
@@ -6911,6 +6911,7 @@ function nav(id, opts = {}) {
     renderTeam();
   } else if (id === 'release-plan') {
     document.getElementById('topbar-title').textContent = 'Release plan';
+    S._planFileHold = false;
     renderReleasePlan({ toToday: true });
   } else if (id === 'phase-timeline') {
     document.getElementById('topbar-title').textContent = 'Project Phase Timeline';
@@ -18696,7 +18697,7 @@ function planState() {
       colour: 'commitment',
       hideUnused: false,
       phases: PLAN_PHASES.filter(label => label !== 'Closed'),
-      cols: { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, start: true, end: true, developer: true, status: true },
+      cols: { prd: false, dev: false, qa: false, scope: true, est: true, actual: true, start: true, end: true, developer: true, status: true },
       freeze: 'all',
       projects: [],
       scopes: [],
@@ -18708,7 +18709,7 @@ function planState() {
   if (!Array.isArray(S._plan.scopes)) S._plan.scopes = [];
   if (!S._plan.header || typeof S._plan.header !== 'object' || Array.isArray(S._plan.header)) S._plan.header = {};
   S._plan.ignoredOnly = !!S._plan.ignoredOnly;
-  const colDefaults = { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, start: true, end: true, developer: true, status: true };
+  const colDefaults = { prd: false, dev: false, qa: false, scope: true, est: true, actual: true, start: true, end: true, developer: true, status: true };
   const prevCols = S._plan.cols || {};
   const cols = {};
   Object.keys(colDefaults).forEach(id => {
@@ -20729,6 +20730,149 @@ function resourceSetTimeOff(id, field, value) {
   resourceCommit(data, field !== 'note');
 }
 
+function planViewSnapshot() {
+  const state = planState();
+  return {
+    rows: state.rows,
+    zoom: state.zoom,
+    size: state.size,
+    colour: state.colour,
+    hideUnused: !!state.hideUnused,
+    phases: state.phases.slice(),
+    cols: Object.assign({}, state.cols),
+    freeze: state.freeze,
+    projects: state.projects.slice(),
+    scopes: state.scopes.slice(),
+    header: JSON.parse(JSON.stringify(state.header || {})),
+  };
+}
+
+function planReplaceBucket(storageKey, value) {
+  let all = {};
+  try {
+    all = JSON.parse(localStorage.getItem(storageKey) || '{}');
+  } catch (e) {
+    all = {};
+  }
+  if (!all || typeof all !== 'object' || Array.isArray(all)) all = {};
+  const bucket = planOverrideBucket();
+  const empty = value == null
+    || (Array.isArray(value) && !value.length)
+    || (!Array.isArray(value) && typeof value === 'object' && !Object.keys(value).length);
+  if (empty) delete all[bucket];
+  else all[bucket] = value;
+  try { localStorage.setItem(storageKey, JSON.stringify(all)); } catch (e) { /* ignore quota */ }
+}
+
+function planApplyView(view) {
+  if (!view || typeof view !== 'object') return;
+  const state = planState();
+  if (view.rows) state.rows = view.rows;
+  if (view.zoom) state.zoom = view.zoom;
+  if (view.size) state.size = view.size;
+  if (view.colour) state.colour = view.colour;
+  if (view.freeze) state.freeze = view.freeze;
+  if (typeof view.hideUnused === 'boolean') state.hideUnused = view.hideUnused;
+  if (Array.isArray(view.phases)) state.phases = PLAN_PHASES.filter(label => view.phases.includes(label));
+  if (view.cols && typeof view.cols === 'object') {
+    Object.keys(state.cols).forEach(id => {
+      if (Object.prototype.hasOwnProperty.call(view.cols, id)) state.cols[id] = !!view.cols[id];
+    });
+  }
+  if (Array.isArray(view.projects)) state.projects = view.projects.slice();
+  if (Array.isArray(view.scopes)) state.scopes = view.scopes.slice();
+  if (view.header && typeof view.header === 'object' && !Array.isArray(view.header)) state.header = view.header;
+}
+
+function planApplyRelease(saved) {
+  S._planApplying = true;
+  try {
+    planReplaceBucket(PLAN_STORE_KEY, saved.pins || {});
+    planReplaceBucket(PLAN_ORDER_KEY, saved.order || {});
+    planReplaceBucket(PLAN_IGNORE_KEY, saved.ignored || []);
+    planReplaceBucket(PLAN_COLLAPSE_KEY, saved.collapsed || []);
+    planApplyView(saved.view);
+  } finally {
+    S._planApplying = false;
+  }
+  S._planSnap = planOverrideBucket() + '\n' + JSON.stringify({
+    pins: planOverrides(),
+    order: planOrders(),
+    ignored: planIgnored(),
+    collapsed: planCollapsed(),
+    view: planViewSnapshot(),
+  });
+}
+
+function planSyncReleaseFromFile() {
+  if (!S._planFileReady || S._planApplying) return;
+  const bucket = planOverrideBucket();
+  if (S._planAppliedBucket === bucket) return;
+  const saved = S._planFile && S._planFile.releases && S._planFile.releases[bucket];
+  S._planAppliedBucket = bucket;
+  if (saved) planApplyRelease(saved);
+  else S._planSnap = '';
+}
+
+function planLoadFile() {
+  if (S._planFileReady || S._planFileLoading || S._planFileHold) return;
+  S._planFileLoading = true;
+  authFetch('/api/release-plan').then(async response => {
+    if (!response.ok) {
+      S._planFileHold = true;
+      planTransferMessage('Could not load the saved release plan. Restart the dashboard server, then reload.');
+      return;
+    }
+    const file = await response.json();
+    S._planFile = file && file.releases ? file : { version: 1, releases: {} };
+    S._planFileReady = true;
+    S._planAppliedBucket = '';
+    if (S.page === 'release-plan') renderReleasePlan({ keepScroll: true });
+  }).catch(() => {
+    S._planFileHold = true;
+    planTransferMessage('Could not load the saved release plan.');
+  }).finally(() => {
+    S._planFileLoading = false;
+  });
+}
+
+let _planSaveTimer = null;
+
+function planFlushFile(bucket, body) {
+  authFetch('/api/release-plan', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(Object.assign({ release: bucket }, body)),
+  }).then(async response => {
+    if (response.ok) return;
+    const err = await response.json().catch(() => ({}));
+    planTransferMessage(err.error || 'Could not save the release plan.');
+  }).catch(() => {
+    planTransferMessage('Could not save the release plan.');
+  });
+}
+
+function planPersistIfChanged() {
+  if (!S._planFileReady || S._planApplying) return;
+  const bucket = planOverrideBucket();
+  const body = {
+    pins: planOverrides(),
+    order: planOrders(),
+    ignored: planIgnored(),
+    collapsed: planCollapsed(),
+    view: planViewSnapshot(),
+  };
+  const snap = bucket + '\n' + JSON.stringify(body);
+  if (snap === S._planSnap) return;
+  S._planSnap = snap;
+  S._planAppliedBucket = bucket;
+  if (!S._planFile) S._planFile = { version: 1, releases: {} };
+  if (!S._planFile.releases) S._planFile.releases = {};
+  S._planFile.releases[bucket] = body;
+  clearTimeout(_planSaveTimer);
+  _planSaveTimer = setTimeout(() => planFlushFile(bucket, body), 400);
+}
+
 function renderReleasePlan(opts) {
   const board = document.getElementById('plan-board');
   if (!board) return;
@@ -20737,6 +20881,8 @@ function renderReleasePlan(opts) {
     board.innerHTML = '<div class="plan-empty">Release plan is unavailable. Restart the dashboard server so it can serve release-plan.js.</div>';
     return;
   }
+  if (!S._planFileReady) planLoadFile();
+  else planSyncReleaseFromFile();
   const state = planState();
   const scroll = document.getElementById('plan-scroll');
   const keepLeft = opts && opts.keepScroll && scroll ? scroll.scrollLeft : null;
@@ -20806,6 +20952,7 @@ function renderReleasePlan(opts) {
     requestAnimationFrame(() => planScrollToToday(false));
   }
   planRestoreColFilter();
+  planPersistIfChanged();
 }
 
 function planSet(key, value) {
@@ -20913,7 +21060,7 @@ function bindReleasePlan() {
 }
 
 function planStartChanged(event) {
-  const input = event.target && event.target.closest && event.target.closest('input.plan-start, input.plan-end');
+  const input = event.target && event.target.closest && event.target.closest('input.plan-start, input.plan-end-date');
   if (!input || !window.ReleasePlan) return;
   const key = input.dataset.key;
   const value = String(input.value || '');

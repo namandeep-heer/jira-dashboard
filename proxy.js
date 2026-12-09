@@ -29,6 +29,7 @@ const { buildReleaseReportPptx, sanitizeFilename } = require('./lib/release-repo
 const { buildReleaseReportHtml, buildTicketListHtml, htmlFilename, ticketListFilename, normalizeTicketGroupBy } = require('./lib/release-report-html');
 const { createLocalStore } = require('./lib/local-store');
 const { createTicketNotes } = require('./lib/ticket-notes');
+const { createReleasePlanStore } = require('./lib/release-plan-store');
 const { createWorkspaces } = require('./lib/workspaces');
 const { createUserPreferences } = require('./lib/user-preferences');
 const { slimDashboardState, dashboardStateForClient, preserveChangelogAuthors } = require('./lib/slim-cache');
@@ -66,6 +67,7 @@ const store = createLocalStore({
   usersFile: path.join(CONFIG_DIR, 'users.json'),
 });
 const ticketNotes = createTicketNotes({ filePath: path.join(DATA_DIR, 'ticket-notes.json') });
+const releasePlanStore = createReleasePlanStore({ filePath: path.join(DATA_DIR, 'release-plan.json') });
 const workspaces = createWorkspaces({ filePath: path.join(DATA_DIR, 'workspaces.json') });
 const userPreferences = createUserPreferences({ filePath: path.join(DATA_DIR, 'user-preferences.json') });
 const pageConfig = createPageConfig({ configDir: CONFIG_DIR });
@@ -548,6 +550,26 @@ app.post('/api/workspaces/:id/items/remove', (req, res) => {
   if (!user) return;
   try {
     res.json(workspaces.removeItems(req.params.id, { keys: req.body?.keys }));
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.get('/api/release-plan', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  try {
+    res.json(releasePlanStore.list());
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.put('/api/release-plan', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  try {
+    res.json(releasePlanStore.saveRelease(req.body?.release, req.body || {}));
   } catch (err) {
     sendStoreError(res, err);
   }

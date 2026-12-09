@@ -219,9 +219,9 @@ assert.strictEqual(effortBen.bar.start, '2026-10-29');
 assert.strictEqual(effortBen.bar.end, '2026-11-03');
 const startBoard = plan.renderReleasePlanBoard(effortPlan, { columns: { start: true, end: true, est: true } });
 assert.match(startBoard, /class="plan-start" type="date" value="2026-10-27"/);
-assert.match(startBoard, /class="plan-end" type="date" value="2026-10-28"/);
+assert.match(startBoard, /class="plan-end-date" type="date" value="2026-10-28"/);
 assert.match(startBoard, /class="plan-start is-set" type="date" value="2026-11-03"/);
-assert.match(startBoard, /class="plan-end is-set"/);
+assert.match(startBoard, /class="plan-end-date is-set"/);
 assert.match(startBoard, /data-planned="2026-10-27"/);
 assert.match(startBoard, /aria-label="Start date for NFS-P"/);
 assert.match(startBoard, /aria-label="End date for NFS-P"/);
@@ -680,7 +680,12 @@ assert.match(dashboard, /planTogglePhase\(this\.value, this\.checked, true\)/);
 assert.match(dashboard, /data-col="scope"/);
 assert.match(dashboard, /data-col="actual"/);
 assert.match(dashboard, /data-col="start"/);
-assert.match(dashboard, /data-col="end"/);
+assert.match(dashboard, /data-col="end" checked/);
+assert.doesNotMatch(dashboard, /data-col="prd" checked/);
+assert.doesNotMatch(dashboard, /data-col="dev" checked/);
+assert.match(dashboard, /prd: false, dev: false, qa: false/);
+assert.match(dashboard, /\.plan-end \{ display: flex/);
+assert.match(planSrc, /plan-end-date/);
 assert.match(dashboard, /function planStartChanged/);
 assert.match(dashboard, /Through scope commitment/);
 assert.match(dashboard, /onclick="planExport\(\)"/);
@@ -1062,5 +1067,33 @@ assert.deepStrictEqual(JSON.parse(storage['jira-dashboard.release-plan-collapsed
 assert.strictEqual(calls.length, 3);
 sandbox.api.planToggleProjectGroup('');
 assert.deepStrictEqual(JSON.parse(storage['jira-dashboard.release-plan-collapsed']), {});
+
+assert.match(dashboard, /function planLoadFile/);
+assert.match(dashboard, /function planPersistIfChanged/);
+assert.match(dashboard, /\/api\/release-plan/);
+assert.match(proxy, /\/api\/release-plan/);
+assert.match(proxy, /release-plan-store/);
+
+const os = require('os');
+const storeApi = require('../lib/release-plan-store');
+const storeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-store-'));
+const store = storeApi.createReleasePlanStore({ filePath: path.join(storeDir, 'release-plan.json') });
+assert.deepStrictEqual(store.list(), { version: 1, releases: {} });
+const saved = store.saveRelease('N2027.R1', {
+  pins: { 'nfs-1': '2026-12-09', bad: 'tomorrow' },
+  order: { 'Ada Lowe': ['NFS-1', 'nope'] },
+  ignored: ['NFS-2'],
+  collapsed: ['GL'],
+  view: { rows: 'person', cols: { prd: false, end: true, qa: false }, phases: ['QA'] },
+});
+assert.strictEqual(saved.plan.pins['NFS-1'], '2026-12-09');
+assert.strictEqual(saved.plan.pins.bad, undefined);
+assert.deepStrictEqual(saved.plan.order['Ada Lowe'], ['NFS-1']);
+assert.deepStrictEqual(saved.plan.ignored, ['NFS-2']);
+assert.strictEqual(saved.plan.view.cols.prd, false);
+assert.strictEqual(saved.plan.view.cols.end, true);
+const again = storeApi.createReleasePlanStore({ filePath: path.join(storeDir, 'release-plan.json') });
+assert.strictEqual(again.list().releases['N2027.R1'].pins['NFS-1'], '2026-12-09');
+fs.rmSync(storeDir, { recursive: true, force: true });
 
 console.log('release-plan: ok');
