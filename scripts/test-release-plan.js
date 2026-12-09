@@ -52,6 +52,8 @@ assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'PQA-Pending', estimate:
 assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'PQA-Pending', estimate: 8, actual: null })), { days: 8, source: 'estimate' });
 assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'Closed', estimate: 8, actual: 0, hasActual: true })), { days: 0, source: 'actual' });
 assert.strictEqual(plan.workingStart('2026-10-31'), '2026-11-02');
+assert.strictEqual(plan.workingEnd('2026-11-01'), '2026-10-30');
+assert.strictEqual(plan.startForEnd('2026-11-03', 2), '2026-11-02');
 
 assert.strictEqual(plan.initials('Armaan Gill'), 'AG');
 assert.strictEqual(plan.initials('Unassigned'), '');
@@ -215,11 +217,25 @@ assert.strictEqual(effortAda('NFS-OLD').bar.pinned, true);
 assert.strictEqual(effortBen.timelineDays, 4);
 assert.strictEqual(effortBen.bar.start, '2026-10-29');
 assert.strictEqual(effortBen.bar.end, '2026-11-03');
-const startBoard = plan.renderReleasePlanBoard(effortPlan, { columns: { start: true, est: true } });
+const startBoard = plan.renderReleasePlanBoard(effortPlan, { columns: { start: true, end: true, est: true } });
 assert.match(startBoard, /class="plan-start" type="date" value="2026-10-27"/);
+assert.match(startBoard, /class="plan-end" type="date" value="2026-10-28"/);
 assert.match(startBoard, /class="plan-start is-set" type="date" value="2026-11-03"/);
+assert.match(startBoard, /class="plan-end is-set"/);
 assert.match(startBoard, /data-planned="2026-10-27"/);
 assert.match(startBoard, /aria-label="Start date for NFS-P"/);
+assert.match(startBoard, /aria-label="End date for NFS-P"/);
+const datedOrder = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  order: { 'Ada Lowe': ['NFS-A', 'NFS-B'] },
+  overrides: { 'NFS-B': '2026-10-20' },
+  tickets: [
+    ticket({ key: 'NFS-A', status: 'Dev-Pending', estimate: 1, developer: 'Ada Lowe' }),
+    ticket({ key: 'NFS-B', status: 'Dev-Pending', estimate: 1, developer: 'Ada Lowe' }),
+  ],
+});
+assert.deepStrictEqual(datedOrder.people[0].tickets.map(item => item.key), ['NFS-B', 'NFS-A']);
 assert.match(startBoard, /2d actual/);
 
 const pastFreeze = plan.buildReleasePlan({
@@ -569,7 +585,9 @@ assert.deepStrictEqual(
   ['name', 'scope', 'est', 'actual']
 );
 const visible = plan.layoutColumns({ scope: true, est: true, actual: true, developer: true, status: true }, 'all');
-assert.strictEqual(visible.metaWidth, 976);
+assert.strictEqual(visible.metaWidth, 938);
+assert.strictEqual(visible.cols.find(col => col.id === 'est').width, 64);
+assert.strictEqual(visible.cols.find(col => col.id === 'actual').width, 64);
 assert.strictEqual(visible.cols.find(col => col.id === 'name').width, 478);
 assert.strictEqual(visible.cols.find(col => col.id === 'scope').width, 108);
 assert.strictEqual(plan.headerValue(ticket({ key: 'GL-9', product: '', developer: '', assignee: 'Ada Lowe', estimate: null, actual: null, status: '' }), 'ticket'), 'GL-9');
@@ -662,6 +680,7 @@ assert.match(dashboard, /planTogglePhase\(this\.value, this\.checked, true\)/);
 assert.match(dashboard, /data-col="scope"/);
 assert.match(dashboard, /data-col="actual"/);
 assert.match(dashboard, /data-col="start"/);
+assert.match(dashboard, /data-col="end"/);
 assert.match(dashboard, /function planStartChanged/);
 assert.match(dashboard, /Through scope commitment/);
 assert.match(dashboard, /onclick="planExport\(\)"/);
@@ -929,7 +948,7 @@ const projectRows = plan.buildReleasePlan({
 assert.strictEqual(projectRows.rows, 'project');
 assert.strictEqual(projectRows.shown, 3);
 assert.deepStrictEqual(projectRows.groups.map(group => group.projectKey), ['GL', 'NFS']);
-assert.deepStrictEqual(projectRows.groups[0].tickets.map(item => item.key), ['GL-1', 'GL-3']);
+assert.deepStrictEqual(projectRows.groups[0].tickets.map(item => item.key), ['GL-3', 'GL-1']);
 assert.strictEqual(projectRows.groups[0].name, 'General Ledger');
 assert.strictEqual(projectRows.groups[0].ticketCount, 2);
 assert.strictEqual(projectRows.groups[0].load, 3);
@@ -946,7 +965,7 @@ const projectOrder = plan.buildReleasePlan({
     ticket({ key: 'GL-9', projectKey: 'GL', developer: '', estimate: 1 }),
   ],
 });
-assert.deepStrictEqual(projectOrder.groups[0].tickets.map(item => item.key), ['GL-3', 'GL-1', 'GL-9']);
+assert.deepStrictEqual(projectOrder.groups[0].tickets.map(item => item.key), ['GL-3', 'GL-9', 'GL-1']);
 
 const noProject = plan.buildReleasePlan({
   today,
