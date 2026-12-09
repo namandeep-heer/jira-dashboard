@@ -236,6 +236,19 @@ const datedOrder = plan.buildReleasePlan({
   ],
 });
 assert.deepStrictEqual(datedOrder.people[0].tickets.map(item => item.key), ['NFS-B', 'NFS-A']);
+const feedbackTop = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  tickets: [
+    ticket({ key: 'NFS-A', status: 'Dev-Pending', estimate: 1, developer: 'Ada Lowe' }),
+    ticket({ key: 'NFS-R', status: 'Replied', phase: 'Rejected / Replied', estimate: null, actual: null, developer: 'Ada Lowe' }),
+    ticket({ key: 'NFS-J', status: 'Rejected', phase: 'Rejected / Replied', estimate: 2, developer: 'Ada Lowe' }),
+    ticket({ key: 'NFS-Z', status: 'Rejected', phase: 'Rejected / Replied', estimate: 4, actual: 0, hasActual: true, developer: 'Ada Lowe' }),
+  ],
+});
+assert.deepStrictEqual(feedbackTop.people[0].tickets.map(item => item.key), ['NFS-R', 'NFS-Z', 'NFS-J', 'NFS-A']);
+assert.strictEqual(feedbackTop.people[0].tickets[0].bar, null);
+assert.ok(feedbackTop.people[0].tickets.find(item => item.key === 'NFS-J').bar);
 assert.match(startBoard, /2d actual/);
 
 const pastFreeze = plan.buildReleasePlan({
