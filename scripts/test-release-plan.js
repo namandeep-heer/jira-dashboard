@@ -900,6 +900,11 @@ const teamFile = plan.buildPlanTeamFile({
     { key: 'AP-1', projectKey: 'AP', projectName: 'Payables' },
   ],
   pins: { 'NFS-1': '2026-12-05', 'GL-1': '2026-12-08', 'AP-1': '2026-12-09' },
+  dates: {
+    'NFS-1': { start: '2026-12-01', end: '2026-12-04' },
+    'GL-1': { start: '2026-12-08', end: '2026-12-10' },
+    'AP-1': { start: 'nope', end: '2026-12-09' },
+  },
   order: { 'Ada Lowe': ['GL-1', 'AP-1', 'NFS-1'] },
   ignored: ['GL-9', 'AP-9'],
   exportedBy: 'someone',
@@ -913,6 +918,9 @@ assert.deepStrictEqual(Object.keys(finance), ['id', 'name', 'projects', 'daysOff
 assert.strictEqual(finance.name, 'Finance');
 assert.deepStrictEqual(Object.keys(finance.projects), ['NFS', 'GL']);
 assert.strictEqual(finance.projects.GL.pins['GL-1'], '2026-12-08');
+assert.deepStrictEqual(finance.projects.NFS.dates['NFS-1'], { start: '2026-12-01', end: '2026-12-04' });
+assert.deepStrictEqual(finance.projects.GL.dates['GL-1'], { start: '2026-12-08', end: '2026-12-10' });
+assert.strictEqual(finance.projects.GL.dates['AP-1'], undefined);
 assert.strictEqual(finance.projects.GL.pins['AP-1'], undefined);
 assert.deepStrictEqual(finance.projects.GL.ignored, ['GL-9']);
 assert.deepStrictEqual(finance.daysOff, [
@@ -937,6 +945,18 @@ assert.strictEqual(teamDescribed.teams[0].people, 2);
 assert.deepStrictEqual(plan.planFileTeams(projectFile.file, 'R').teams, []);
 assert.strictEqual(plan.planFileTeams({ kind: 'other' }, 'R').ok, false);
 assert.strictEqual(plan.planFileDaysOff(teamFile.file, 'tm_fin').daysOff.length, 2);
+const datedImport = plan.mergePlanProjects({ pins: { R: { 'NFS-1': '2026-11-01' } }, order: {}, ignored: {} }, teamFile.file, { release: 'R', projects: ['NFS', 'GL'] });
+assert.strictEqual(datedImport.pins.R['NFS-1'], '2026-12-05');
+assert.strictEqual(datedImport.pins.R['GL-1'], '2026-12-08');
+const datesOnly = plan.mergePlanProjects({ pins: {}, order: {}, ignored: {} }, {
+  kind: 'jira-dashboard.release-plan',
+  version: 3,
+  release: 'R',
+  teams: { tm: { id: 'tm', name: 'T', projects: { NFS: { key: 'NFS', name: 'NFS', keys: ['NFS-4'], pins: {}, dates: { 'NFS-4': { start: '2026-12-02', end: '2026-12-06' } }, order: {}, ignored: [] } }, daysOff: [] } },
+}, { release: 'R', projects: ['NFS'] });
+assert.strictEqual(datesOnly.pins.R['NFS-4'], '2026-12-02');
+assert.match(dashboard, /function planExportDates/);
+assert.match(dashboard, /dates: planExportDates\(draft\.tickets\)/);
 assert.strictEqual(plan.planFileDaysOff(teamFile.file, 'tm_other'), null);
 assert.strictEqual(plan.planFileDaysOff(projectFile.file, 'tm_fin'), null);
 assert.deepStrictEqual(plan.planFileProjects(teamFile.file, 'R').projects.map(item => item.key), ['NFS', 'GL']);

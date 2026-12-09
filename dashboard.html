@@ -18949,6 +18949,30 @@ function planExportTeamItem(team, projects, tickets, pins, ignored) {
   };
 }
 
+function planExportDates(tickets) {
+  if (!window.ReleasePlan) return {};
+  const horizon = planHorizonDates();
+  const model = ReleasePlan.buildReleasePlan({
+    today: planToday(),
+    capacityThrough: horizon.capacityThrough,
+    capacityLabel: horizon.capacityLabel,
+    viewThrough: horizon.viewThrough,
+    tickets: tickets || [],
+    overrides: planOverrides(),
+    order: planOrders(),
+    closures: planClosures(),
+    milestones: horizon.milestones,
+  });
+  const dates = {};
+  (model.people || []).forEach(person => {
+    (person.tickets || []).forEach(ticket => {
+      if (!ticket || !ticket.key || !ticket.bar || !ticket.bar.start || !ticket.bar.end) return;
+      dates[ticket.key] = { start: ticket.bar.start, end: ticket.bar.end };
+    });
+  });
+  return dates;
+}
+
 function planExport() {
   planDismissPops();
   if (!window.ReleasePlan || typeof ReleasePlan.buildPlanTeamFile !== 'function') {
@@ -19162,6 +19186,7 @@ function planTransferDownload(draft, picked) {
       daysOff: item.daysOffEntries,
       tickets: draft.tickets,
       pins: planOverrides(),
+      dates: planExportDates(draft.tickets),
       order: planOrders(),
       ignored: planIgnored(),
       exportedBy: who,
