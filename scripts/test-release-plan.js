@@ -39,6 +39,19 @@ assert.strictEqual(plan.statusLane('EOA-Pending Deployment'), 'finishing');
 assert.strictEqual(plan.statusLane('PQA-Pending'), 'finishing');
 assert.strictEqual(plan.statusLane('Closed'), 'closed');
 assert.strictEqual(plan.statusLane('On Hold'), 'hold');
+assert.strictEqual(plan.usesActualEffort('Dev-Developing'), false);
+assert.strictEqual(plan.usesActualEffort('PQA-Creating'), false);
+assert.strictEqual(plan.usesActualEffort('EOA-Pending Deployment'), true);
+assert.strictEqual(plan.usesActualEffort('Dev-Pending Deployment'), true);
+assert.strictEqual(plan.usesActualEffort('PQA-Pending'), true);
+assert.strictEqual(plan.usesActualEffort('QA-Pending'), true);
+assert.strictEqual(plan.usesActualEffort('Replied'), true);
+assert.strictEqual(plan.usesActualEffort('Closed'), true);
+assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'Dev-Developing', estimate: 5, actual: 9, hasActual: true })), { days: 5, source: 'estimate' });
+assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'PQA-Pending', estimate: 8, actual: 2, hasActual: true })), { days: 2, source: 'actual' });
+assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'PQA-Pending', estimate: 8, actual: null })), { days: 8, source: 'estimate' });
+assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'Closed', estimate: 8, actual: 0, hasActual: true })), { days: 0, source: 'actual' });
+assert.strictEqual(plan.workingStart('2026-10-31'), '2026-11-02');
 
 assert.strictEqual(plan.initials('Armaan Gill'), 'AG');
 assert.strictEqual(plan.initials('Unassigned'), '');
@@ -116,8 +129,12 @@ assert.strictEqual(bar('NFS-B').bar.start, '2026-11-02');
 assert.strictEqual(bar('NFS-B').bar.end, '2026-11-03');
 assert.ok(bar('NFS-C').bar, 'a ticket that starts before the horizon stays on the calendar');
 assert.strictEqual(bar('NFS-C').bar.start, '2026-11-04');
-assert.strictEqual(bar('NFS-D').bar, null);
+assert.strictEqual(bar('NFS-D').timelineSource, 'estimate');
+assert.strictEqual(bar('NFS-D').timelineDays, 10);
+assert.strictEqual(bar('NFS-D').bar.start, '2026-10-16');
+assert.strictEqual(bar('NFS-D').bar.end, '2026-10-29');
 assert.strictEqual(bar('NFS-D').forward, false);
+assert.strictEqual(bar('NFS-A').timelineSource, 'estimate');
 assert.ok(ada.load >= 27);
 assert.ok(ada.unscheduledDays === 0 || ada.unscheduledDays === 20);
 assert.deepStrictEqual(ada.tickets.map(item => item.key).filter(key => key === 'NFS-B' || key === 'NFS-C'), ['NFS-B', 'NFS-C']);
@@ -172,6 +189,39 @@ const ben = pinned.people[0].tickets[0];
 assert.strictEqual(ben.bar.start, '2026-11-02');
 assert.strictEqual(ben.bar.pinned, true);
 
+const effortPlan = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  tickets: [
+    ticket({ key: 'NFS-P', status: 'PQA-Pending', phase: 'QA', estimate: 8, actual: 2, hasActual: true, developer: 'Ada Lowe', leftDev: '2026-10-28' }),
+    ticket({ key: 'NFS-Q', status: 'QA-Pending', phase: 'QA', estimate: 3, actual: null, developer: 'Ada Lowe' }),
+    ticket({ key: 'NFS-C0', status: 'Closed', phase: 'Closed', estimate: 8, actual: 0, hasActual: true, developer: 'Ada Lowe' }),
+    ticket({ key: 'NFS-DEP', status: 'Dev-Pending Deployment', estimate: 10, actual: 4, hasActual: true, developer: 'Ben Cho' }),
+    ticket({ key: 'NFS-OLD', status: 'Closed', phase: 'Closed', estimate: 2, developer: 'Ada Lowe', leftDev: '2024-01-05' }),
+  ],
+  overrides: { 'NFS-OLD': '2026-11-03' },
+});
+const effortAda = key => effortPlan.people.find(group => group.name === 'Ada Lowe').tickets.find(item => item.key === key);
+const effortBen = effortPlan.people.find(group => group.name === 'Ben Cho').tickets[0];
+assert.strictEqual(effortAda('NFS-P').timelineSource, 'actual');
+assert.strictEqual(effortAda('NFS-P').bar.start, '2026-10-27');
+assert.strictEqual(effortAda('NFS-P').bar.end, '2026-10-28');
+assert.strictEqual(effortAda('NFS-Q').timelineSource, 'estimate');
+assert.strictEqual(effortAda('NFS-Q').bar.start, '2026-10-27');
+assert.strictEqual(effortAda('NFS-Q').bar.end, '2026-10-29');
+assert.strictEqual(effortAda('NFS-C0').bar, null);
+assert.strictEqual(effortAda('NFS-OLD').bar.start, '2026-11-03');
+assert.strictEqual(effortAda('NFS-OLD').bar.pinned, true);
+assert.strictEqual(effortBen.timelineDays, 4);
+assert.strictEqual(effortBen.bar.start, '2026-10-29');
+assert.strictEqual(effortBen.bar.end, '2026-11-03');
+const startBoard = plan.renderReleasePlanBoard(effortPlan, { columns: { start: true, est: true } });
+assert.match(startBoard, /class="plan-start" type="date" value="2026-10-27"/);
+assert.match(startBoard, /class="plan-start is-set" type="date" value="2026-11-03"/);
+assert.match(startBoard, /data-planned="2026-10-27"/);
+assert.match(startBoard, /aria-label="Start date for NFS-P"/);
+assert.match(startBoard, /2d actual/);
+
 const pastFreeze = plan.buildReleasePlan({
   today: '2026-12-02',
   capacityThrough: '2027-02-04',
@@ -209,7 +259,7 @@ const hidden = plan.buildReleasePlan({
     ticket({ key: 'NFS-Z', status: 'Closed', phase: 'Closed', estimate: 3, developer: 'Ben Cho' }),
   ],
 });
-assert.strictEqual(hidden.shown, 1);
+assert.strictEqual(hidden.shown, 2);
 assert.strictEqual(hidden.total, 3);
 assert.ok(hidden.people[0].unscheduledDays >= 4);
 
@@ -611,6 +661,8 @@ assert.match(dashboard, /stat-card is-mini/);
 assert.match(dashboard, /planTogglePhase\(this\.value, this\.checked, true\)/);
 assert.match(dashboard, /data-col="scope"/);
 assert.match(dashboard, /data-col="actual"/);
+assert.match(dashboard, /data-col="start"/);
+assert.match(dashboard, /function planStartChanged/);
 assert.match(dashboard, /Through scope commitment/);
 assert.match(dashboard, /onclick="planExport\(\)"/);
 assert.match(dashboard, /id="plan-ignored"/);

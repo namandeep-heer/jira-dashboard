@@ -1817,6 +1817,9 @@ body.plan-fs #main { width: 100%; }
 .plan-edit:hover, .plan-edit:focus-visible { background: var(--bg3); }
 .plan-edit:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .plan-days-input { width: calc(100% - 8px); min-width: 0; margin: 0 4px; padding: 2px 4px; font-size: 12px; }
+.plan-start { width: calc(100% - 8px); min-width: 0; margin: 0 4px; padding: 1px 2px; box-sizing: border-box; font: inherit; font-size: 11px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; }
+.plan-start.is-set { border-color: var(--blue); }
+body.theme-dark .plan-start { color-scheme: dark; }
 .plan-init-empty { background: var(--bg3); color: var(--text2); }
 .plan-section-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
 .plan-person { font-size: 13px; font-weight: 600; }
@@ -3340,6 +3343,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                       <label><input type="checkbox" data-col="scope" checked onchange="planToggleCol('scope', this.checked)"> Scope commitment</label>
                       <label><input type="checkbox" data-col="est" checked onchange="planToggleCol('est', this.checked)"> Dev estimate</label>
                       <label><input type="checkbox" data-col="actual" checked onchange="planToggleCol('actual', this.checked)"> Dev actual</label>
+                      <label><input type="checkbox" data-col="start" checked onchange="planToggleCol('start', this.checked)"> Start</label>
                       <label><input type="checkbox" data-col="developer" checked onchange="planToggleCol('developer', this.checked)"> Developer</label>
                       <label><input type="checkbox" data-col="status" checked onchange="planToggleCol('status', this.checked)"> Status</label>
                     </div>
@@ -6688,7 +6692,7 @@ function collectRouteParams() {
     const phaseCsv = state.phases.join(',');
     if (phaseCsv !== PLAN_PHASES.filter(label => label !== 'Closed').join(',')) params.set('phases', phaseCsv);
     const colCsv = Object.entries(state.cols).filter(([, on]) => on).map(([id]) => id).join(',');
-    if (colCsv !== 'prd,dev,scope,est,actual,developer,status') params.set('cols', colCsv);
+    if (colCsv !== 'prd,dev,scope,est,actual,start,developer,status') params.set('cols', colCsv);
     if (state.freeze && state.freeze !== 'all') params.set('freeze', state.freeze);
     if (Array.isArray(state.projects) && state.projects.length) {
       params.set('projects', state.projects.map(item => encodeURIComponent(item)).join(','));
@@ -18668,6 +18672,7 @@ const PLAN_FREEZE_LEVELS = [
   { id: 'scope', label: 'Through scope commitment' },
   { id: 'est', label: 'Through dev estimate' },
   { id: 'actual', label: 'Through dev actual' },
+  { id: 'start', label: 'Through start' },
   { id: 'developer', label: 'Through developer' },
   { id: 'status', label: 'Through status' },
   { id: 'all', label: 'All columns' },
@@ -18686,7 +18691,7 @@ function planState() {
       colour: 'commitment',
       hideUnused: false,
       phases: PLAN_PHASES.filter(label => label !== 'Closed'),
-      cols: { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, developer: true, status: true },
+      cols: { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, start: true, developer: true, status: true },
       freeze: 'all',
       projects: [],
       scopes: [],
@@ -18698,7 +18703,7 @@ function planState() {
   if (!Array.isArray(S._plan.scopes)) S._plan.scopes = [];
   if (!S._plan.header || typeof S._plan.header !== 'object' || Array.isArray(S._plan.header)) S._plan.header = {};
   S._plan.ignoredOnly = !!S._plan.ignoredOnly;
-  const colDefaults = { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, developer: true, status: true };
+  const colDefaults = { prd: true, dev: true, qa: false, scope: true, est: true, actual: true, start: true, developer: true, status: true };
   const prevCols = S._plan.cols || {};
   const cols = {};
   Object.keys(colDefaults).forEach(id => {
@@ -20878,6 +20883,7 @@ function bindReleasePlan() {
   if (S._planBound) return;
   S._planBound = true;
   const board = document.getElementById('plan-board');
+  board.addEventListener('change', planStartChanged);
   board.addEventListener('click', planGroupToggleClick);
   board.addEventListener('click', planHeaderFilterClick);
   board.addEventListener('click', planIgnoreClick);
@@ -20899,6 +20905,25 @@ function bindReleasePlan() {
     if (!box) return;
     planToggleHeaderValue(S._planColFilter, box.getAttribute('data-plan-filter-value') || '', box.checked);
   });
+}
+
+function planStartChanged(event) {
+  const input = event.target && event.target.closest && event.target.closest('input.plan-start');
+  if (!input || !window.ReleasePlan) return;
+  const key = input.dataset.key;
+  const value = String(input.value || '');
+  const planned = input.dataset.planned || '';
+  const wasPinned = input.classList.contains('is-set');
+  if (!ReleasePlan.parseISO(value)) planClearOverride(key);
+  else {
+    const nextStart = ReleasePlan.workingStart(value, planBlocked(input.closest('.plan-line')?.dataset.dev));
+    if (nextStart === planned && !wasPinned) return;
+    planSaveOverride(key, nextStart);
+  }
+  renderReleasePlan({ keepScroll: true });
+  const safe = window.CSS && CSS.escape ? CSS.escape(key) : key;
+  const next = document.querySelector('input.plan-start[data-key="' + safe + '"]');
+  if (next) next.focus();
 }
 
 function planGroupToggleClick(event) {

@@ -676,6 +676,42 @@
       "end": "2026-12-24",
       "hours": null,
       "note": ""
+    },
+    {
+      "id": "off_tmtqupse",
+      "person": "Arshdeep Singh",
+      "type": "vacation",
+      "start": "2026-12-21",
+      "end": "2027-01-15",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_sx47rlma",
+      "person": "Minh Vu",
+      "type": "vacation",
+      "start": "2026-12-25",
+      "end": "2027-01-01",
+      "hours": null,
+      "note": "Team shutdown"
+    },
+    {
+      "id": "off_9jsohbt5",
+      "person": "Minh Vu",
+      "type": "vacation",
+      "start": "2027-02-01",
+      "end": "2027-02-20",
+      "hours": null,
+      "note": ""
+    },
+    {
+      "id": "off_a415j5o5",
+      "person": "Xianang Zeng",
+      "type": "vacation",
+      "start": "2026-12-25",
+      "end": "2027-01-01",
+      "hours": null,
+      "note": "Team shutdown"
     }
   ]
 }
