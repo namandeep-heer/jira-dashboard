@@ -40,7 +40,13 @@ assert.strictEqual(plan.statusLane('PQA-Pending'), 'finishing');
 assert.strictEqual(plan.statusLane('Closed'), 'closed');
 assert.strictEqual(plan.statusLane('On Hold'), 'hold');
 assert.strictEqual(plan.usesActualEffort('Dev-Developing'), false);
+assert.strictEqual(plan.usesActualEffort('Dev-Testing'), false);
+assert.strictEqual(plan.usesActualEffort('Dev-ReOpened'), false);
+assert.strictEqual(plan.usesActualEffort('Dev-CR / Merge'), true);
+assert.strictEqual(plan.usesActualEffort('Dev-Merged To Target Branch'), true);
 assert.strictEqual(plan.usesActualEffort('PQA-Creating'), false);
+assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'Dev-CR / Merge', estimate: 5, actual: 9, hasActual: true })), { days: 9, source: 'actual' });
+assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'Dev-CR / Merge', estimate: 5, actual: null })), { days: 5, source: 'estimate' });
 assert.strictEqual(plan.usesActualEffort('EOA-Pending Deployment'), true);
 assert.strictEqual(plan.usesActualEffort('Dev-Pending Deployment'), true);
 assert.strictEqual(plan.usesActualEffort('PQA-Pending'), true);
@@ -217,12 +223,16 @@ assert.strictEqual(effortAda('NFS-OLD').bar.pinned, true);
 assert.strictEqual(effortBen.timelineDays, 4);
 assert.strictEqual(effortBen.bar.start, '2026-10-29');
 assert.strictEqual(effortBen.bar.end, '2026-11-03');
-const startBoard = plan.renderReleasePlanBoard(effortPlan, { columns: { start: true, end: true, est: true } });
+const startBoard = plan.renderReleasePlanBoard(effortPlan, { columns: { start: true, end: true, est: true, actual: true } });
 assert.match(startBoard, /class="plan-start" type="date" value="2026-10-27"/);
-assert.match(startBoard, /class="plan-end-date" type="date" value="2026-10-28"/);
+assert.match(startBoard, /class="plan-end-date" type="date" value="2026-10-28" readonly/);
 assert.match(startBoard, /class="plan-start is-set" type="date" value="2026-11-03"/);
-assert.match(startBoard, /class="plan-end-date is-set"/);
+assert.doesNotMatch(startBoard, /plan-end-date is-set/);
+assert.match(startBoard, /aria-readonly="true"/);
 assert.match(startBoard, /data-planned="2026-10-27"/);
+assert.ok(startBoard.indexOf('>Start<') < startBoard.indexOf('Dev<br>estimate'));
+assert.ok(startBoard.indexOf('Dev<br>estimate') < startBoard.indexOf('Dev<br>actual'));
+assert.ok(startBoard.indexOf('Dev<br>actual') < startBoard.indexOf('>End<'));
 assert.match(startBoard, /aria-label="Start date for NFS-P"/);
 assert.match(startBoard, /aria-label="End date for NFS-P"/);
 const datedOrder = plan.buildReleasePlan({
@@ -597,6 +607,10 @@ assert.deepStrictEqual(
   plan.layoutColumns({ scope: true, est: true, actual: true }, 'all').cols.map(col => col.id),
   ['name', 'scope', 'est', 'actual']
 );
+assert.deepStrictEqual(
+  plan.layoutColumns({ scope: true, start: true, est: true, actual: true, end: true }, 'all').cols.map(col => col.id),
+  ['name', 'scope', 'start', 'est', 'actual', 'end']
+);
 const visible = plan.layoutColumns({ scope: true, est: true, actual: true, developer: true, status: true }, 'all');
 assert.strictEqual(visible.metaWidth, 938);
 assert.strictEqual(visible.cols.find(col => col.id === 'est').width, 64);
@@ -697,6 +711,9 @@ assert.match(dashboard, /data-col="end" checked/);
 assert.doesNotMatch(dashboard, /data-col="prd" checked/);
 assert.doesNotMatch(dashboard, /data-col="dev" checked/);
 assert.match(dashboard, /prd: false, dev: false, qa: false/);
+assert.match(dashboard, /scope,start,est,actual,end,developer,status/);
+assert.ok(dashboard.indexOf('data-col="start"') < dashboard.indexOf('data-col="est"'));
+assert.ok(dashboard.indexOf("id: 'start', label: 'Through start'") < dashboard.indexOf("id: 'est', label: 'Through dev estimate'"));
 assert.match(dashboard, /\.plan-end \{ display: flex/);
 assert.match(planSrc, /plan-end-date/);
 assert.match(dashboard, /function planStartChanged/);

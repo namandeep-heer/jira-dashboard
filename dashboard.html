@@ -1821,7 +1821,9 @@ body.plan-fs #main { width: 100%; }
 .plan-h.is-narrow .plan-h-filter { width: 12px; height: 12px; }
 .plan-h.is-narrow .plan-h-filter svg { width: 10px; height: 10px; }
 .plan-start, .plan-end-date { width: calc(100% - 6px); min-width: 0; margin: 0 3px; padding: 1px 0; box-sizing: border-box; font: inherit; font-size: 11px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; }
-.plan-start.is-set, .plan-end-date.is-set { border-color: var(--blue); }
+.plan-start.is-set { border-color: var(--blue); }
+.plan-end-date { background: transparent; border-color: transparent; pointer-events: none; color: var(--text2); }
+.plan-end-date::-webkit-calendar-picker-indicator { display: none; }
 body.theme-dark .plan-start, body.theme-dark .plan-end-date { color-scheme: dark; }
 .plan-init-empty { background: var(--bg3); color: var(--text2); }
 .plan-section-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); }
@@ -3344,9 +3346,9 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                       <label><input type="checkbox" data-col="dev" onchange="planToggleCol('dev', this.checked)"> DEV</label>
                       <label><input type="checkbox" data-col="qa" onchange="planToggleCol('qa', this.checked)"> QA</label>
                       <label><input type="checkbox" data-col="scope" checked onchange="planToggleCol('scope', this.checked)"> Scope commitment</label>
+                      <label><input type="checkbox" data-col="start" checked onchange="planToggleCol('start', this.checked)"> Start</label>
                       <label><input type="checkbox" data-col="est" checked onchange="planToggleCol('est', this.checked)"> Dev estimate</label>
                       <label><input type="checkbox" data-col="actual" checked onchange="planToggleCol('actual', this.checked)"> Dev actual</label>
-                      <label><input type="checkbox" data-col="start" checked onchange="planToggleCol('start', this.checked)"> Start</label>
                       <label><input type="checkbox" data-col="end" checked onchange="planToggleCol('end', this.checked)"> End</label>
                       <label><input type="checkbox" data-col="developer" checked onchange="planToggleCol('developer', this.checked)"> Developer</label>
                       <label><input type="checkbox" data-col="status" checked onchange="planToggleCol('status', this.checked)"> Status</label>
@@ -3359,7 +3361,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 </div>
                 <div class="plan-pop" id="plan-legend">
                   <div id="plan-legend-swatches"></div>
-                  <p class="plan-legend-copy">Bars use working days from the dev estimate. In-development work sits across today. The rest packs in until feature freeze, then stays off the calendar as days to distribute. Drag the handle beside a ticket to move it up or down. The bars pack again in that order, and a pinned date on those tickets is cleared. Drag a bar to pin its start. Double-click, or press Delete, to reset that pin. Summary, people, status, and the dev estimate save to Jira. Freeze keeps columns on the left while the calendar scrolls. QA is the assignee when they are not the developer. Epics are included. Ignore hides a ticket, such as a folder epic, until you restore it from Ignored. Export writes one file per project you check: pinned dates, ticket order, and ignored tickets. The file name is that project, your username, and the time. Import reads one project file and changes only that project. Choose Project under Rows to group tickets by Jira project. The arrow beside a project shows or hides its tickets, and this browser remembers that for the current release.</p>
+                  <p class="plan-legend-copy">Bars use working days from the dev estimate. In-development work sits across today. The rest packs in until feature freeze, then stays off the calendar as days to distribute. Drag the handle beside a ticket to move it up or down. The bars pack again in that order, and a pinned date on those tickets is cleared. Drag a bar to pin its start. Double-click, or press Delete, to reset that pin. The end date follows that start and the effort. Summary, people, status, and the dev estimate save to Jira. Freeze keeps columns on the left while the calendar scrolls. QA is the assignee when they are not the developer. Epics are included. Ignore hides a ticket, such as a folder epic, until you restore it from Ignored. Export writes one file per project you check: pinned dates, ticket order, and ignored tickets. The file name is that project, your username, and the time. Import reads one project file and changes only that project. Choose Project under Rows to group tickets by Jira project. The arrow beside a project shows or hides its tickets, and this browser remembers that for the current release.</p>
                   <button type="button" class="plan-text-btn" onclick="planResetPins()">Reset pinned dates</button>
                   <button type="button" class="plan-text-btn" onclick="planResetOrder()">Reset ticket order</button>
                 </div>
@@ -6696,7 +6698,7 @@ function collectRouteParams() {
     const phaseCsv = state.phases.join(',');
     if (phaseCsv !== PLAN_PHASES.filter(label => label !== 'Closed').join(',')) params.set('phases', phaseCsv);
     const colCsv = Object.entries(state.cols).filter(([, on]) => on).map(([id]) => id).join(',');
-    if (colCsv !== 'scope,est,actual,start,end,developer,status') params.set('cols', colCsv);
+    if (colCsv !== 'scope,start,est,actual,end,developer,status') params.set('cols', colCsv);
     if (state.freeze && state.freeze !== 'all') params.set('freeze', state.freeze);
     if (Array.isArray(state.projects) && state.projects.length) {
       params.set('projects', state.projects.map(item => encodeURIComponent(item)).join(','));
@@ -18675,9 +18677,9 @@ const PLAN_FREEZE_LEVELS = [
   { id: 'dev', label: 'Through DEV' },
   { id: 'qa', label: 'Through QA' },
   { id: 'scope', label: 'Through scope commitment' },
+  { id: 'start', label: 'Through start' },
   { id: 'est', label: 'Through dev estimate' },
   { id: 'actual', label: 'Through dev actual' },
-  { id: 'start', label: 'Through start' },
   { id: 'end', label: 'Through end' },
   { id: 'developer', label: 'Through developer' },
   { id: 'status', label: 'Through status' },
@@ -18697,7 +18699,7 @@ function planState() {
       colour: 'commitment',
       hideUnused: false,
       phases: PLAN_PHASES.filter(label => label !== 'Closed'),
-      cols: { prd: false, dev: false, qa: false, scope: true, est: true, actual: true, start: true, end: true, developer: true, status: true },
+      cols: { prd: false, dev: false, qa: false, scope: true, start: true, est: true, actual: true, end: true, developer: true, status: true },
       freeze: 'all',
       projects: [],
       scopes: [],
@@ -18709,7 +18711,7 @@ function planState() {
   if (!Array.isArray(S._plan.scopes)) S._plan.scopes = [];
   if (!S._plan.header || typeof S._plan.header !== 'object' || Array.isArray(S._plan.header)) S._plan.header = {};
   S._plan.ignoredOnly = !!S._plan.ignoredOnly;
-  const colDefaults = { prd: false, dev: false, qa: false, scope: true, est: true, actual: true, start: true, end: true, developer: true, status: true };
+  const colDefaults = { prd: false, dev: false, qa: false, scope: true, start: true, est: true, actual: true, end: true, developer: true, status: true };
   const prevCols = S._plan.cols || {};
   const cols = {};
   Object.keys(colDefaults).forEach(id => {
@@ -21085,28 +21087,22 @@ function bindReleasePlan() {
 }
 
 function planStartChanged(event) {
-  const input = event.target && event.target.closest && event.target.closest('input.plan-start, input.plan-end-date');
+  const input = event.target && event.target.closest && event.target.closest('input.plan-start');
   if (!input || !window.ReleasePlan) return;
   const key = input.dataset.key;
   const value = String(input.value || '');
   const planned = input.dataset.planned || '';
-  const edge = input.dataset.edge === 'end' ? 'end' : 'start';
   const wasPinned = input.classList.contains('is-set');
   const blocked = planBlocked(input.closest('.plan-line')?.dataset.dev);
   if (!ReleasePlan.parseISO(value)) planClearOverride(key);
-  else if (edge === 'end') {
-    const nextEnd = ReleasePlan.workingEnd(value, blocked);
-    if (nextEnd === planned && !wasPinned) return;
-    const days = Number(input.dataset.days) || 1;
-    planSaveOverride(key, ReleasePlan.startForEnd(nextEnd, days, blocked));
-  } else {
+  else {
     const nextStart = ReleasePlan.workingStart(value, blocked);
     if (nextStart === planned && !wasPinned) return;
     planSaveOverride(key, nextStart);
   }
   renderReleasePlan({ keepScroll: true });
   const safe = window.CSS && CSS.escape ? CSS.escape(key) : key;
-  const next = document.querySelector('input[data-edge="' + edge + '"][data-key="' + safe + '"]');
+  const next = document.querySelector('input.plan-start[data-key="' + safe + '"]');
   if (next) next.focus();
 }
 
