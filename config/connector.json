@@ -13,6 +13,7 @@
   "releases": [
     "Blank",
     "UnPlanned",
+    "PatchRequested",
     "N2027.R2",
     "N2027.R1",
     "N2026.R2"
@@ -22,7 +23,8 @@
     "N2027.R1": 15,
     "Blank": 1440,
     "UnPlanned": 1440,
-    "N2027.R2": 1440
+    "N2027.R2": 1440,
+    "PatchRequested": 60
   },
   "scheduleEnabled": true,
   "scheduleReleases": [
@@ -31,5 +33,6 @@
     "N2027.R2",
     "N2027.R1",
     "N2026.R2"
-  ]
+  ],
+  "lastManualAt": 1796941380084
 }

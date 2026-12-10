@@ -1,6 +1,15 @@
 {
   "releases": [
     {
+      "name": "PatchRequested",
+      "kind": "none",
+      "sent": "PatchRequested",
+      "milestoneIds": [],
+      "milestones": {},
+      "localMilestones": {},
+      "patches": []
+    },
+    {
       "name": "N2027.R2",
       "milestoneIds": [
         "DA",
@@ -116,6 +125,24 @@
         "N2026.R2.04",
         "N2026.R2.05"
       ]
+    },
+    {
+      "name": "Blank",
+      "kind": "blank",
+      "milestoneIds": [],
+      "localMilestones": {},
+      "milestones": {},
+      "patches": [],
+      "sent": ""
+    },
+    {
+      "name": "UnPlanned",
+      "kind": "unplanned",
+      "milestoneIds": [],
+      "localMilestones": {},
+      "milestones": {},
+      "patches": [],
+      "sent": "UnPlanned"
     }
   ],
   "milestones": [

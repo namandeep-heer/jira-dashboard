@@ -149,4 +149,42 @@ const repaired = { name: 'R', milestoneIds: ['DF'], milestones: { DF: '202702-02
 ensureReleaseMilestoneSet(repaired, [{ id: 'DF', label: 'Dev Freeze', fullName: 'DEV FREEZE', color: '#e0a040' }]);
 assert.strictEqual(repaired.milestones.DF, '2027-02-05');
 
+const blank = { name: 'Blank', kind: 'blank', milestones: { GA: '2027-01-01' } };
+ensureReleaseMilestoneSet(blank, catalog);
+assert.deepStrictEqual(blank.milestoneIds, []);
+assert.deepStrictEqual(blank.milestones, {});
+assert.deepStrictEqual(blank.localMilestones, {});
+
+const unplanned = { name: 'UnPlanned', kind: 'unplanned' };
+ensureReleaseMilestoneSet(unplanned, catalog);
+assert.deepStrictEqual(unplanned.milestoneIds, []);
+
+const plain = { name: 'Side', kind: 'none', milestoneIds: ['GA'], milestones: { GA: '2027-01-01' }, localMilestones: {} };
+ensureReleaseMilestoneSet(plain, catalog);
+assert.deepStrictEqual(plain.milestoneIds, []);
+assert.deepStrictEqual(plain.milestones, {});
+
+const savedReleases = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'config', 'releases.json'), 'utf8')).releases;
+assert.ok(savedReleases.some(release => release.name === 'Blank' && release.kind === 'blank' && release.sent === '' && release.milestoneIds.length === 0));
+assert.ok(savedReleases.some(release => release.name === 'UnPlanned' && release.kind === 'unplanned' && release.sent === 'UnPlanned' && release.milestoneIds.length === 0));
+
+const dashboard = require('fs').readFileSync(require('path').join(__dirname, '..', 'dashboard.html'), 'utf8');
+assert.match(dashboard, /function toggleReleaseCard\(index\)/);
+assert.match(dashboard, /class="release-card\$\{collapsed \? ' is-collapsed' : ''\}"/);
+assert.match(dashboard, /class="release-card-toggle"[\s\S]*data-keep-enabled="true"[\s\S]*onclick="toggleReleaseCard\(\$\{index\}\)"/);
+assert.match(dashboard, /class="release-card-body"/);
+assert.match(dashboard, /\.release-card\.is-collapsed \.release-card-body \{ display: none; \}/);
+assert.match(dashboard, /const collapsed = !_expandedReleaseCards\.has\(releaseCardKey\(release, index\)\)/);
+assert.match(dashboard, /_expandedReleaseCards\.has\(previous\)/);
+assert.match(dashboard, /Without milestones/);
+assert.match(dashboard, /function ensureSpecialReleases\(\)/);
+assert.match(dashboard, /function openAddRelease\(\)/);
+assert.match(dashboard, /function submitAddRelease\(event\)/);
+assert.match(dashboard, /function releaseSentValue\(release\)/);
+assert.match(dashboard, /function updateReleaseSent\(index, value\)/);
+assert.match(dashboard, /id="add-release-sent"/);
+assert.match(dashboard, /What is sent/);
+assert.match(dashboard, /_expandedReleaseCards\.add\(releaseCardKey\(created, 0\)\)/);
+assert.match(dashboard, /isBuiltInRelease\(S\.releases\[index\]\)/);
+
 console.log('release milestone tests passed');

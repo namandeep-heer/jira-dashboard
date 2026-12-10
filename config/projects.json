@@ -98,23 +98,25 @@
     "PEGL": {
       "enabled": true,
       "releaseMode": "market+patch",
-      "jql": "project in (NFS, GL, FCO, FAA, INC, P2P) AND issuetype = \"R&D Pre-GoLive Bug\" AND fixVersion in (Blank, UnPlanned, N2027.R1, N2026.R2) ORDER BY priority DESC, created DESC",
+      "jql": "project in (NFS, GL, FCO, FAA, INC, P2P) AND issuetype = \"R&D Pre-GoLive Bug\" AND fixVersion in (Blank, UnPlanned, N2027.R1, N2026.R2, PatchRequested) ORDER BY priority DESC, created DESC",
       "releases": [
         "Blank",
         "UnPlanned",
         "N2027.R1",
-        "N2026.R2"
+        "N2026.R2",
+        "PatchRequested"
       ]
     },
     "POGL": {
       "enabled": true,
       "releaseMode": "market+patch",
-      "jql": "project in (NFS, GL, FCO, FAA, INC, P2P) AND issuetype = \"R&D Post-GoLive Bug\" AND fixVersion in (Blank, UnPlanned, N2027.R1, N2026.R2) ORDER BY priority DESC, created DESC",
+      "jql": "project in (NFS, GL, FCO, FAA, INC, P2P) AND issuetype = \"R&D Post-GoLive Bug\" AND fixVersion in (Blank, UnPlanned, N2027.R1, N2026.R2, PatchRequested) ORDER BY priority DESC, created DESC",
       "releases": [
         "Blank",
         "UnPlanned",
         "N2027.R1",
-        "N2026.R2"
+        "N2026.R2",
+        "PatchRequested"
       ]
     },
     "NPMCUST": {
