@@ -5734,12 +5734,13 @@ function flyToSyncDock(overlay, card, onDone) {
   card.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(' + scale + ')';
   card.style.opacity = '0.15';
   setTimeout(() => {
+    dock.classList.remove('is-landing');
+    if (!overlay.classList.contains('is-minimizing')) return;
     overlay.classList.add('hidden');
     overlay.classList.remove('is-minimizing');
     card.style.transition = '';
     card.style.transform = '';
     card.style.opacity = '';
-    dock.classList.remove('is-landing');
     if (onDone) onDone();
   }, SYNC_DOCK_FLY_MS + 40);
 }
@@ -5873,7 +5874,34 @@ function paintSyncPopup() {
   paintLastSyncSummary();
 }
 
+function showSyncProgressPopup() {
+  const soon = document.getElementById('sync-soon');
+  if (soon) soon.classList.add('hidden');
+  _syncPopupOpen = false;
+  clearTimeout(_syncSoonTimer);
+  clearTimeout(_syncDockTimer);
+  const overlay = document.getElementById('refresh-overlay');
+  if (!overlay) return;
+  const card = overlay.querySelector('.refresh-modal');
+  overlay.classList.remove('hidden', 'is-minimizing');
+  if (card) {
+    card.style.transition = '';
+    card.style.transform = '';
+    card.style.opacity = '';
+  }
+  const cancelBtn = document.getElementById('refresh-cancel-btn');
+  if (cancelBtn) {
+    cancelBtn.disabled = !!window._refreshCancelled;
+    cancelBtn.textContent = window._refreshCancelled ? 'Cancelling...' : 'Cancel';
+    cancelBtn.style.display = 'inline-flex';
+  }
+}
+
 function openSyncDock() {
+  if (_syncDockMode === 'run' || _connectorSyncing) {
+    showSyncProgressPopup();
+    return;
+  }
   const root = document.getElementById('sync-soon');
   if (!root) return;
   _syncPopupOpen = true;
@@ -6099,9 +6127,9 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
   }
   _connectorSyncing = true;
   window._refreshCancelled = false;
-  if (!background && titleEl) titleEl.textContent = mode === 'schedule' ? 'Scheduled sync in progress…' : 'Connector sync in progress…';
-  if (!background) {
-    let lastRelease = null;
+  if (titleEl) titleEl.textContent = mode === 'schedule' ? 'Scheduled sync in progress…' : 'Connector sync in progress…';
+  let lastRelease = null;
+  if (rowsEl) {
     rowsEl.innerHTML = fetchJobs.length ? fetchJobs.map((job, index) => {
       const head = job.release !== lastRelease ? `<div class="refresh-release-head">${esc(job.release)}</div>` : '';
       lastRelease = job.release;
@@ -6110,12 +6138,16 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
       const detail = [modeLabel, versions].filter(Boolean).join(' · ');
       return `${head}<div class="refresh-proj-row" id="connector-row-${index}"><span style="width:8px;height:8px;border-radius:50%;background:${job.project.color};flex-shrink:0;margin-top:4px"></span><span class="refresh-proj-name"><span class="refresh-proj-title">${esc(job.project.name)}</span>${detail ? `<span class="refresh-proj-detail">${esc(detail)}</span>` : ''}</span><span class="refresh-status pending" id="connector-status-${index}">Waiting…</span></div>`;
     }).join('') : '<div class="refresh-empty">Nothing to fetch. Hover Skipped to see why each pair was left out.</div>';
-    paintRefreshStats(summEl, tally);
-    setRefreshBar(barEl, tally.skipped.length, tally.total);
-    overlay.classList.remove('hidden');
+  }
+  paintRefreshStats(summEl, tally);
+  setRefreshBar(barEl, tally.skipped.length, tally.total);
+  if (cancelBtn) {
     cancelBtn.disabled = false;
     cancelBtn.textContent = 'Cancel';
     cancelBtn.style.display = 'inline-flex';
+  }
+  if (!background) {
+    overlay.classList.remove('hidden');
     beginSyncDock();
     setSyncDockProgress(tally.skipped.length, tally.total);
   }
@@ -6125,14 +6157,14 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
     for (let index = 0; index < fetchJobs.length; index++) {
       if (window._refreshCancelled) break;
       const job = fetchJobs[index];
-      const statusEl = background ? null : document.getElementById('connector-status-' + index);
+      const statusEl = document.getElementById('connector-status-' + index);
       const label = syncPairLabel(job.release, job.project);
       if (statusEl) {
         statusEl.className = 'refresh-status loading';
         statusEl.textContent = 'Loading…';
       }
-      const rowEl = background ? null : document.getElementById('connector-row-' + index);
-      if (rowEl && rowEl.scrollIntoView) rowEl.scrollIntoView({ block: 'nearest' });
+      const rowEl = document.getElementById('connector-row-' + index);
+      if (rowEl && rowEl.scrollIntoView && overlay && !overlay.classList.contains('hidden')) rowEl.scrollIntoView({ block: 'nearest' });
       const data = await fetchIssues(job.project, true, job.release);
       if (data && !data.err) {
         writeReleaseProjectCache(job.release, job.project.key, data);
@@ -6153,12 +6185,10 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
           statusEl.textContent = '✗ ' + err.slice(0, 40);
         }
       }
-      if (!background) {
-        paintRefreshStats(summEl, tally);
-        const finished = tally.skipped.length + tally.synced.length + tally.failed.length;
-        setRefreshBar(barEl, finished, tally.total);
-        setSyncDockProgress(finished, tally.total);
-      }
+      paintRefreshStats(summEl, tally);
+      const finished = tally.skipped.length + tally.synced.length + tally.failed.length;
+      setRefreshBar(barEl, finished, tally.total);
+      setSyncDockProgress(finished, tally.total);
       reportProgress();
     }
   } finally {
@@ -6182,9 +6212,9 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
     }
     persist();
     updateSyncStatus();
+    if (titleEl) titleEl.textContent = window._refreshCancelled ? 'Connector sync cancelled' : 'Connector sync complete';
+    paintRefreshStats(summEl, tally);
     if (!background) {
-      if (titleEl) titleEl.textContent = window._refreshCancelled ? 'Connector sync cancelled' : 'Connector sync complete';
-      paintRefreshStats(summEl, tally);
       const current = getAllProjects().find(project => project.id === S.page);
       if (current) renderProject(current);
       else if (isWorkspacePageId(S.page)) renderWorkspacePage();
