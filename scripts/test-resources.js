@@ -409,11 +409,10 @@ assert.ok(toggled.holidays.some(item => item.provinces.indexOf('BC') !== -1));
 
 const dashboard = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 assert.match(dashboard, /Resource planning/);
-const configBody = dashboard.slice(dashboard.indexOf('id="nav-group-config"'), dashboard.indexOf('data-group="resource-planning"'));
-assert.doesNotMatch(configBody, /id="nav-setup"/);
-const toolsBody = dashboard.slice(dashboard.indexOf('id="menu-tools"'), dashboard.indexOf('id="menu-config"'));
-assert.match(toolsBody, /id="nav-setup"/);
-assert.doesNotMatch(configBody, /Team Management/);
+const configBody = dashboard.slice(dashboard.indexOf('id="nav-group-config"'), dashboard.indexOf('id="main"'));
+assert.match(configBody, /id="nav-setup"/);
+assert.match(configBody, /data-section="planning"[\s\S]*id="nav-resource-teams"[\s\S]*Team Management[\s\S]*id="nav-resource-holidays"[\s\S]*id="nav-resource-time"/);
+assert.match(configBody, /id="nav-menu"/);
 assert.match(dashboard, /id="nav-resource-teams"/);
 assert.match(dashboard, /id="nav-resource-holidays"/);
 assert.match(dashboard, /id="nav-resource-time"/);
@@ -509,5 +508,35 @@ assert.match(dayEditor, /class="res-book-note"/);
 assert.match(dayEditor, /value="days" checked/);
 assert.match(dayEditor, /id="res-edit-end"/);
 assert.doesNotMatch(dayEditor, /id="res-edit-hours"/);
+
+const leaderStore = resources.normalizeResources({
+  teams: [
+    { id: 'tm_core', name: 'Core', devManager: 'Ada Lowe', prodManager: 'Uma Shah', developers: [], qas: [], projects: [] },
+    { id: 'tm_other', name: 'Other', devManager: 'Sam Lee', prodManager: '', developers: [], qas: [], projects: [] },
+  ],
+  holidays: [{ id: 'h1', name: 'New Year', country: 'Canada', provinces: ['ON'], start: '2026-01-01', end: '2026-01-01' }],
+  timeOff: [],
+});
+const edited = resources.normalizeResources(JSON.parse(JSON.stringify(leaderStore)));
+edited.teams[0].name = 'Core renamed';
+edited.teams[1].name = 'Other renamed';
+edited.holidays = [];
+edited.timeOff = [{ id: 'o9', person: 'Ada Lowe', type: 'vacation', start: '2026-12-02', end: '2026-12-02', hours: null }];
+const adminKept = resources.retainResourcesForActor(leaderStore, edited, { role: 'admin', email: 'ada.lowe@example.com' });
+assert.strictEqual(adminKept.teams.find(team => team.id === 'tm_core').name, 'Core renamed');
+assert.strictEqual(adminKept.teams.find(team => team.id === 'tm_other').name, 'Other');
+assert.strictEqual(adminKept.holidays.length, 1);
+assert.strictEqual(adminKept.timeOff.length, 1);
+assert.strictEqual(resources.teamLedBy(leaderStore.teams[0], { role: 'admin', email: 'ada.lowe@example.com' }), true);
+assert.strictEqual(resources.teamLedBy(leaderStore.teams[1], { role: 'admin', email: 'ada.lowe@example.com' }), false);
+const adminView = resources.renderPage(leaderStore, {
+  access: { allTeams: false, ledTeamIds: ['tm_core'], holidays: false, time: true },
+});
+assert.match(adminView, /Core/);
+assert.doesNotMatch(adminView, /Add team/);
+const userTime = resources.renderPage(leaderStore, { section: 'time', access: { allTeams: false, ledTeamIds: [], holidays: false, time: false } });
+assert.doesNotMatch(userTime, /Add days off/);
+const planningBody = dashboard.slice(dashboard.indexOf('data-section="planning"'), dashboard.indexOf('id="main"'));
+assert.match(planningBody, /id="nav-resource-holidays"[\s\S]*id="nav-resource-time"/);
 
 console.log('resources: ok');

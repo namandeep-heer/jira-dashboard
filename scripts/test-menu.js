@@ -87,5 +87,10 @@ assert.match(dashboard, /class="nav-group-mark"/);
 assert.match(dashboard, /function openNavFlyout\(group\)/);
 assert.match(dashboard, /nav-group\.is-flyout > \.nav-group-body/);
 assert.match(dashboard, /closest\('\.nav-section-toggle'\)/);
+const configNav = dashboard.slice(dashboard.indexOf('id="nav-group-config"'), dashboard.indexOf('id="main"'));
+assert.match(configNav, /data-section="general"[\s\S]*General Settings[\s\S]*id="nav-menu"[\s\S]*id="nav-setup"[\s\S]*id="nav-users-config"[\s\S]*data-section="app"[\s\S]*App Settings[\s\S]*id="nav-fields"[\s\S]*Field Management[\s\S]*id="nav-projects-config"[\s\S]*Project Management[\s\S]*id="nav-milestones-config"[\s\S]*id="nav-releases-config"[\s\S]*id="nav-connector"[\s\S]*data-section="planning"[\s\S]*Resource planning[\s\S]*id="nav-resource-teams"[\s\S]*id="nav-resource-holidays"[\s\S]*id="nav-resource-time"/);
+assert.match(dashboard, /function configSectionForPage\(pageId\)/);
+assert.doesNotMatch(configNav, /Project Configuration/);
+assert.doesNotMatch(configNav, /Field Configuration/);
 
 console.log('menu: ok');

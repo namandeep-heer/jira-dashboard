@@ -50,8 +50,34 @@ kept.rememberFromState(state);
 assert.deepStrictEqual(kept.load(), { 'N2026.R2': 50 });
 const attached = kept.attach({ connector: { releases: ['N2026.R2'] } });
 assert.deepStrictEqual(attached.connector.lastRun, { 'N2026.R2': 50 });
+assert.ok(!attached.connector.lastSync);
 kept.rememberFromState({ page: 'setup' });
 assert.deepStrictEqual(kept.load(), { 'N2026.R2': 50 });
+
+const summary = {
+  at: 1700000000000,
+  mode: 'schedule',
+  releases: ['N2026.R2'],
+  projects: ['NFS'],
+  pairs: ['N2026.R2 · NFS · 3 issues'],
+  synced: 1,
+  skipped: 0,
+  failed: 0,
+  issues: 3,
+  cancelled: false,
+};
+kept.rememberFromState({ connector: { lastSync: summary } });
+assert.deepStrictEqual(kept.load(), { 'N2026.R2': 50 });
+assert.strictEqual(kept.loadSummary().pairs[0], 'N2026.R2 · NFS · 3 issues');
+const withSummary = kept.attach({ connector: { releases: ['N2026.R2'], lastSync: { at: 1 } } });
+assert.strictEqual(withSummary.connector.lastSync.at, 1700000000000);
+assert.strictEqual(withSummary.connector.lastSync.mode, 'schedule');
+kept.rememberFromState({ connector: { lastRun: { 'N2026.R2': 80 } } });
+assert.deepStrictEqual(kept.load(), { 'N2026.R2': 80 });
+assert.strictEqual(kept.loadSummary().at, 1700000000000);
+const stored = JSON.parse(fs.readFileSync(kept.filePath, 'utf8'));
+assert.deepStrictEqual(stored.lastRun, { 'N2026.R2': 80 });
+assert.strictEqual(stored.summary.projects[0], 'NFS');
 
 fs.rmSync(tmpDir, { recursive: true, force: true });
 console.log('connector-last-run: ok');

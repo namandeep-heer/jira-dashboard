@@ -33,7 +33,7 @@ const { createReleasePlanStore } = require('./lib/release-plan-store');
 const { createWorkspaces } = require('./lib/workspaces');
 const { createUserPreferences, GRAPH_STATE_KEYS, cleanGraphs, omitGraphState } = require('./lib/user-preferences');
 const { slimDashboardState, dashboardStateForClient, preserveChangelogAuthors } = require('./lib/slim-cache');
-const { createPageConfig, stripProjectEnabledFlags } = require('./lib/page-config');
+const { createPageConfig, stripProjectEnabledFlags, retainAdminConfig } = require('./lib/page-config');
 const { createConnectorLastRun } = require('./lib/connector-last-run');
 const { ensureStatusPipelineFile, loadStatusPipeline } = require('./lib/status-pipeline');
 const { createJiraWriteApi } = require('./lib/jira-write');
@@ -371,6 +371,12 @@ app.get('/api/users', (req, res) => {
   }
 });
 
+app.get('/api/workspace-users', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  res.json({ users: store.listUsers().map(row => ({ email: row.email })) });
+});
+
 app.post('/api/users', (req, res) => {
   const user = requireAdmin(req, res);
   if (!user) return;
@@ -439,7 +445,7 @@ app.post('/api/dashboard/state', (req, res) => {
     return;
   }
   try {
-    if (user.role !== 'superadmin') stripProjectEnabledFlags(req.body.state);
+    if (user.role !== 'superadmin') stripProjectEnabledFlags(retainAdminConfig(loadDashboardState(), req.body.state, user));
     persistDashboardState(req.body.state);
     res.json({ ok: true });
   } catch (err) {

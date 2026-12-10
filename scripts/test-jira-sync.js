@@ -73,14 +73,18 @@ assert.ok(dashboard.includes("jiraSyncRequest('/rest/api/3/search/jql'"));
 assert.ok(dashboard.includes("jiraSyncRequest('/rest/api/3/changelog/bulkfetch'"));
 const configPages = dashboard.match(/const CONFIG_PAGES = new Set\(\[[^\]]+\]\)/);
 assert.ok(configPages);
-assert.ok(!configPages[0].includes('setup'));
+assert.ok(configPages[0].includes('setup'));
+assert.ok(configPages[0].includes('menu'));
+assert.ok(configPages[0].includes('resource-time'));
 const saveCredentials = dashboard.slice(
   dashboard.indexOf('async function saveCredentials'),
   dashboard.indexOf('async function testConnection')
 );
 assert.ok(!saveCredentials.includes('isAdmin()'));
 assert.ok(!saveCredentials.includes('persistNow()'));
-const tools = dashboard.slice(dashboard.indexOf('id="menu-tools"'), dashboard.indexOf('id="menu-config"'));
-assert.ok(tools.includes('id="nav-setup"'));
+const configNav = dashboard.slice(dashboard.indexOf('id="nav-group-config"'), dashboard.indexOf('id="main"'));
+assert.ok(configNav.includes('id="nav-setup"'));
+assert.ok(configNav.includes('id="nav-menu"'));
+assert.match(configNav, /data-section="planning"[\s\S]*id="nav-resource-time"/);
 
 console.log('jira-sync: ok');

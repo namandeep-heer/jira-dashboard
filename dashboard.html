@@ -135,10 +135,15 @@ body.theme-dark .theme-switch-btn:focus-visible { outline-color: #fff; }
 .sync-dock-track { stroke:var(--border2); }
 .sync-dock-arc { stroke:var(--blue); stroke-linecap:round; transform:rotate(-90deg); transform-origin:10px 10px; stroke-dasharray:43.98; stroke-dashoffset:40; transition:stroke-dashoffset .28s cubic-bezier(.2,.8,.2,1); }
 .sync-dock-count { position:absolute; font-size:9px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
-.sync-dock.is-run .sync-dock-count, .sync-dock.is-done .sync-dock-count, .sync-dock.is-fail .sync-dock-count { display:none; }
+.sync-dock.is-done .sync-dock-count, .sync-dock.is-fail .sync-dock-count, .sync-dock.is-wait .sync-dock-count { display:none; }
+.sync-dock.is-run .sync-dock-count, .sync-dock.is-soon .sync-dock-count { font-size:8px; }
 .sync-dock-mark { display:none; position:absolute; font-size:14px; font-weight:700; line-height:1; }
-.sync-dock.is-soon { animation:sync-dock-soon 1.6s ease-in-out infinite; }
-.sync-dock.is-soon .sync-dock-arc { stroke:var(--green); }
+.sync-dock.is-wait { color:var(--text3); }
+.sync-dock.is-wait .sync-dock-arc { stroke:var(--text3); opacity:.7; }
+.sync-dock.is-wait .sync-dock-mark { display:block; color:var(--text3); font-size:13px; }
+.sync-dock.is-wait .sync-dock-mark::before { content:'◷'; }
+.sync-dock.is-soon { animation:sync-dock-soon 1.6s ease-in-out infinite; color:var(--amber); border-color:var(--amber); }
+.sync-dock.is-soon .sync-dock-arc, .sync-dock.is-soon .sync-dock-count { stroke:var(--amber); color:var(--amber); }
 .sync-dock.is-run { animation:sync-dock-run 1.3s ease-in-out infinite; }
 .sync-dock.is-done { animation:sync-dock-pop .45s cubic-bezier(.2,.8,.2,1); }
 .sync-dock.is-done .sync-dock-arc { stroke:var(--green); opacity:.35; }
@@ -147,7 +152,7 @@ body.theme-dark .theme-switch-btn:focus-visible { outline-color: #fff; }
 .sync-dock.is-fail .sync-dock-arc { stroke:var(--red); opacity:.35; }
 .sync-dock.is-fail .sync-dock-mark { display:block; color:var(--red); }
 .sync-dock.is-fail .sync-dock-mark::before { content:'!'; }
-@keyframes sync-dock-soon { 0%,100% { box-shadow:0 0 0 0 transparent; } 50% { box-shadow:0 0 0 4px var(--green-bg); } }
+@keyframes sync-dock-soon { 0%,100% { box-shadow:0 0 0 0 transparent; } 50% { box-shadow:0 0 0 4px var(--amber-bg); } }
 @keyframes sync-dock-run { 0%,100% { box-shadow:0 0 0 0 transparent; } 50% { box-shadow:0 0 0 4px var(--blue-bg); } }
 @keyframes sync-dock-pop { 0% { transform:scale(.86); } 60% { transform:scale(1.12); } 100% { transform:scale(1); } }
 #refresh-overlay.is-minimizing, #sync-soon.is-minimizing { background:transparent; backdrop-filter:none; pointer-events:none; }
@@ -291,12 +296,14 @@ html.sidebar-collapsed .nav-section .nav-item { padding-left: 0; }
 html.sidebar-collapsed .sidebar-brand { padding: 10px 6px; flex-direction: column; gap: 8px; }
 html.sidebar-collapsed .nav-item { width: calc(100% - 8px); margin: 1px 4px; padding: 8px 0; justify-content: center; gap: 0; }
 #nav-rail-tip { position: fixed; z-index: 90; padding: 6px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 600; line-height: 1.3; pointer-events: none; box-shadow: 0 8px 20px rgba(0,0,0,.16); }
-#menu-tools { flex: 0 0 auto; border-top: 0.5px solid var(--border); padding: 6px 0 4px; }
-.ticket-viewer-toggle svg { flex-shrink: 0; }
-.ticket-viewer-toggle .ticket-viewer-state { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text3); }
-.ticket-viewer-toggle.is-on { color: var(--text); background: var(--blue-bg); }
-.ticket-viewer-toggle.is-on svg, .ticket-viewer-toggle.is-on .ticket-viewer-state { color: var(--blue); }
-html.sidebar-collapsed .ticket-viewer-state { display: none; }
+.viewer-flip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 3px 0 10px; border: 1px solid #111; border-radius: 999px; background: #fff; color: #111; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+.viewer-flip-state { min-width: 34px; height: 20px; padding: 0 8px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: transparent; color: #111; }
+.viewer-flip.is-on .viewer-flip-state { background: #111; color: #fff; }
+.viewer-flip:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+body.theme-dark .viewer-flip { border-color: #fff; background: #000; color: #fff; }
+body.theme-dark .viewer-flip-state { color: #fff; }
+body.theme-dark .viewer-flip.is-on .viewer-flip-state { background: #fff; color: #000; }
+body.theme-dark .viewer-flip:focus-visible { outline-color: #fff; }
 html.sidebar-collapsed .project-visibility-count { display: none; }
 .project-visibility-count { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text3); }
 #content:has(#page-ticket.active) { padding: 0; background: var(--bg2); }
@@ -993,6 +1000,11 @@ table.issues tr.is-just-created td { background: var(--bg2); }
 .nav-item.active .ws-count, .nav-item.active .ws-access { color: var(--text2); }
 .ws-share-modes { display: flex; gap: 14px; margin-top: 10px; font-size: 13px; }
 .ws-share-modes label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.ws-share-pick { position: relative; }
+.ws-share-options { position: absolute; z-index: 2; top: calc(100% + 4px); left: 0; right: 0; max-height: 180px; overflow-y: auto; background: var(--bg); border: 0.5px solid var(--border2); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.16); padding: 4px; }
+.ws-share-option { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.ws-share-option:hover, .ws-share-option.is-active { background: var(--bg3); }
+.ws-share-empty { padding: 8px; font-size: 12px; color: var(--text2); line-height: 1.4; }
 .ws-create-panel input[type="radio"] { width: auto; }
 .ws-share-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; max-height: 180px; overflow-y: auto; }
 .ws-share-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
@@ -1542,6 +1554,13 @@ body.scope-chart-fs-active { overflow: hidden; }
 .sync-soon-head { display:flex; align-items:center; justify-content:space-between; gap:16px; text-align:left; }
 .sync-soon-head h3 { margin:0 0 6px; }
 .sync-soon-head p { margin:0; }
+.sync-soon-actions { display:flex; align-items:center; gap:12px; margin-top:16px; text-align:left; }
+.sync-soon-actions p { margin:0; font-size:12px; color:var(--text3); line-height:1.4; }
+.sync-soon-actions .btn:disabled { opacity:.45; cursor:default; }
+.sync-last { margin-top:14px; padding-top:12px; border-top:0.5px solid var(--border); text-align:left; }
+.sync-last p { margin:0 0 6px; font-size:12px; color:var(--text2); }
+.sync-last ul { margin:0; padding:0; list-style:none; max-height:140px; overflow-y:auto; }
+.sync-last li { font-size:12px; color:var(--text); line-height:1.45; }
 #refresh-rows { overflow-y:auto; flex:1; min-height:0; margin:0 -4px 4px; padding:0 4px; }
 .refresh-release-head { position:sticky; top:0; z-index:1; background:var(--bg); font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--text3); padding:10px 4px 4px; }
 .refresh-proj-row { display:grid; grid-template-columns:10px minmax(0,1fr) auto; gap:8px; align-items:start; padding:8px 4px; font-size:13px; border-bottom:0.5px solid var(--border); }
@@ -2104,23 +2123,6 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
 
     <div id="menu-groups"></div>
 
-    <div id="menu-tools">
-      <button type="button" id="nav-setup" class="nav-item" data-page="setup" title="Jira Setup">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
-        <span class="nav-label">Jira Setup</span>
-      </button>
-      <button type="button" id="nav-menu" class="nav-item" data-page="menu" title="Menu">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/><polyline points="15 10 19 12 15 14"/></svg>
-        <span class="nav-label">Menu</span>
-        <span class="project-visibility-count" id="project-visibility-count"></span>
-      </button>
-      <button type="button" id="ticket-viewer-toggle" class="nav-item ticket-viewer-toggle is-on" aria-pressed="true" title="Ticket viewer is on. Ticket clicks open the viewer." onclick="toggleTicketViewer()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg>
-        <span class="nav-label">Ticket viewer</span>
-        <span class="ticket-viewer-state">On</span>
-      </button>
-    </div>
-
     <div id="menu-config" hidden>
       <div class="nav-group is-collapsed" data-group="config">
         <button type="button" class="nav-group-toggle" data-group="config" aria-expanded="false" aria-controls="nav-group-config" aria-label="Config">
@@ -2129,52 +2131,75 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
           <span class="nav-label">Config</span>
         </button>
         <div class="nav-group-body" id="nav-group-config" data-label="Config">
-          <button type="button" class="nav-item" id="nav-connector" data-page="connector" title="Jira Connector">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/><path d="M7 3l-4 4M17 3l4 4M7 21l-4-4M17 21l4-4"/></svg>
-            <span class="nav-label">Jira Connector</span>
-          </button>
-          <button type="button" class="nav-item" id="nav-projects-config" data-page="projects-config" title="Projects">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <span class="nav-label">Projects</span>
-          </button>
-          <button type="button" class="nav-item" id="nav-releases-config" data-page="releases-config" title="Releases">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
-            <span class="nav-label">Releases</span>
-          </button>
-          <button type="button" class="nav-item" id="nav-milestones-config" data-page="milestones-config" title="Milestones">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-            <span class="nav-label">Milestones</span>
-          </button>
-          <button type="button" class="nav-item" id="nav-users-config" data-page="users-config" title="Users">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span class="nav-label">Users</span>
-          </button>
-          <button type="button" class="nav-item" id="nav-fields" data-page="fields" title="Field Configuration">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            <span class="nav-label">Field Configuration</span>
-          </button>
-
-        </div>
-      </div>
-      <div class="nav-group is-collapsed" data-group="resource-planning">
-        <button type="button" class="nav-group-toggle" data-group="resource-planning" aria-expanded="false" aria-controls="nav-group-resource-planning" aria-label="Resource planning">
-          <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-          <span class="nav-group-mark" aria-hidden="true">R</span>
-          <span class="nav-label">Resource planning</span>
-        </button>
-        <div class="nav-group-body" id="nav-group-resource-planning" data-label="Resource planning">
-          <button type="button" class="nav-item" id="nav-resource-teams" data-page="resource-teams" title="Team Management">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span class="nav-label">Team Management</span>
-          </button>
-          <button type="button" class="nav-item" id="nav-resource-holidays" data-page="resource-holidays" title="Holiday Management">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span class="nav-label">Holiday Management</span>
-          </button>
-          <button type="button" class="nav-item" id="nav-resource-time" data-page="resource-time" title="Time Management">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
-            <span class="nav-label">Time Management</span>
-          </button>
+          <div class="nav-section" data-group="config" data-section="general">
+            <button type="button" class="nav-section-toggle" data-group="config" data-section="general" aria-expanded="true" aria-controls="nav-section-config-general">
+              <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>General Settings</span>
+            </button>
+            <div class="nav-section-body" id="nav-section-config-general">
+              <button type="button" id="nav-menu" class="nav-item" data-page="menu" title="Menu">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/><polyline points="15 10 19 12 15 14"/></svg>
+                <span class="nav-label">Menu</span>
+                <span class="project-visibility-count" id="project-visibility-count"></span>
+              </button>
+              <button type="button" id="nav-setup" class="nav-item" data-page="setup" title="Jira Setup">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+                <span class="nav-label">Jira Setup</span>
+              </button>
+              <button type="button" id="nav-users-config" class="nav-item" data-page="users-config" title="User Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="nav-label">User Management</span>
+              </button>
+            </div>
+          </div>
+          <div class="nav-section" data-group="config" data-section="app">
+            <button type="button" class="nav-section-toggle" data-group="config" data-section="app" aria-expanded="true" aria-controls="nav-section-config-app">
+              <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>App Settings</span>
+            </button>
+            <div class="nav-section-body" id="nav-section-config-app">
+              <button type="button" class="nav-item" id="nav-fields" data-page="fields" title="Field Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                <span class="nav-label">Field Management</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-projects-config" data-page="projects-config" title="Project Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span class="nav-label">Project Management</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-milestones-config" data-page="milestones-config" title="Milestone Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                <span class="nav-label">Milestone Management</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-releases-config" data-page="releases-config" title="Release Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+                <span class="nav-label">Release Management</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-connector" data-page="connector" title="Jira Connector">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/><path d="M7 3l-4 4M17 3l4 4M7 21l-4-4M17 21l4-4"/></svg>
+                <span class="nav-label">Jira Connector</span>
+              </button>
+            </div>
+          </div>
+          <div class="nav-section" data-group="config" data-section="planning">
+            <button type="button" class="nav-section-toggle" data-group="config" data-section="planning" aria-expanded="true" aria-controls="nav-section-config-planning">
+              <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>Resource planning</span>
+            </button>
+            <div class="nav-section-body" id="nav-section-config-planning">
+              <button type="button" class="nav-item" id="nav-resource-teams" data-page="resource-teams" title="Team Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="nav-label">Team Management</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-resource-holidays" data-page="resource-holidays" title="Holiday Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span class="nav-label">Holiday Management</span>
+              </button>
+              <button type="button" id="nav-resource-time" class="nav-item" data-page="resource-time" title="Time Management">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+                <span class="nav-label">Time Management</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2211,12 +2236,16 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Export HTML
       </button>
-      <button type="button" id="sync-dock" class="sync-dock" hidden aria-live="polite" aria-label="Sync progress" onclick="openSyncDock()">
+      <button type="button" id="sync-dock" class="sync-dock" hidden aria-live="polite" aria-label="Waiting for next sync" onclick="openSyncDock()">
         <svg class="sync-dock-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="sync-dock-track" cx="10" cy="10" r="7"></circle><circle class="sync-dock-arc" cx="10" cy="10" r="7"></circle></svg>
         <span class="sync-dock-count"></span>
         <span class="sync-dock-mark" aria-hidden="true"></span>
       </button>
       <div class="topbar-account">
+        <button type="button" id="ticket-viewer-toggle" class="viewer-flip is-on" aria-pressed="true" title="Ticket viewer is on. Ticket clicks open the viewer." onclick="toggleTicketViewer()">
+          <span class="viewer-flip-label">Viewer</span>
+          <span class="viewer-flip-state">On</span>
+        </button>
         <div class="theme-switch" role="group" aria-label="Theme">
           <button type="button" class="theme-switch-btn is-on" data-theme="light" aria-pressed="true" title="Light" aria-label="Light theme" onclick="applyTheme('light')">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -2249,18 +2278,22 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       </div>
     </div>
 
-    <div id="sync-soon" class="hidden" role="status">
+    <div id="sync-soon" class="hidden" role="dialog" aria-modal="true" aria-labelledby="sync-soon-title" onclick="if (event.target === this) closeSyncPopup()">
       <div class="sync-soon-card">
         <div class="sync-soon-head">
           <div>
-            <h3 id="sync-soon-title">Next sync</h3>
-            <p id="sync-soon-detail">Starts in about a minute.</p>
+            <h3 id="sync-soon-title">Jira sync</h3>
+            <p id="sync-soon-detail">Waiting for the next schedule.</p>
           </div>
-          <button type="button" class="sync-dock" aria-label="Minimize" title="Minimize" onclick="minimizeSyncPopup()">
-            <svg class="sync-dock-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="sync-dock-track" cx="10" cy="10" r="7"></circle><circle class="sync-dock-arc" cx="10" cy="10" r="7"></circle></svg>
-            <span class="sync-dock-count"></span>
-            <span class="sync-dock-mark" aria-hidden="true"></span>
-          </button>
+          <button type="button" class="btn btn-sm" onclick="closeSyncPopup()">Close</button>
+        </div>
+        <div class="sync-soon-actions">
+          <button type="button" class="btn primary btn-sm" id="sync-now-btn" onclick="syncNowFromPopup()">Sync now</button>
+          <p id="sync-now-note">Manual sync can run every 5 minutes.</p>
+        </div>
+        <div class="sync-last" id="sync-last">
+          <p id="sync-last-when">No sync yet.</p>
+          <ul id="sync-last-what"></ul>
         </div>
       </div>
     </div>
@@ -2314,10 +2347,13 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
 
     <div id="ws-share-root" hidden>
       <div class="ws-create-backdrop" onclick="closeWorkspaceShare()"></div>
-      <div class="ws-create-panel" role="dialog" aria-modal="true" aria-labelledby="ws-share-title">
+      <div class="ws-create-panel" role="dialog" aria-modal="true" aria-labelledby="ws-share-title" onclick="onWorkspaceSharePanelClick(event)">
         <h2 id="ws-share-title">Share workspace</h2>
-        <p class="ws-kicker">Type a dashboard account email. View only can open the folder. Can edit can rename it and add or remove tickets. Sharing the same email again changes that access.</p>
-        <input id="ws-share-email" type="email" maxlength="200" placeholder="name@company.com" aria-label="Email" onkeydown="onWorkspaceShareKey(event)">
+        <p class="ws-kicker">Choose a dashboard account. View only can open the folder. Can edit can rename it and add or remove tickets. Sharing the same person again changes that access.</p>
+        <div class="ws-share-pick" id="ws-share-pick">
+          <input id="ws-share-email" type="search" maxlength="200" placeholder="Search users" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ws-share-options" aria-label="User" oninput="onWorkspaceShareSearch()" onfocus="openWorkspaceShareList()" onkeydown="onWorkspaceShareKey(event)">
+          <div id="ws-share-options" class="ws-share-options" role="listbox" hidden></div>
+        </div>
         <div class="ws-share-modes" role="radiogroup" aria-label="Access">
           <label><input type="radio" name="ws-share-access" value="view" checked> View only</label>
           <label><input type="radio" name="ws-share-access" value="edit"> Can edit</label>
@@ -2693,7 +2729,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             <div class="msg" id="master-jira-msg"></div>
           </div>
           <div class="connector-grid">
-            <div class="connector-card">
+            <div class="connector-card" data-config-lock="true">
               <h3>Manual sync</h3>
               <p class="desc">Choose market releases and projects. Combinations that are not enabled on the project are skipped.</p>
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12px">Market releases</strong><button class="btn btn-sm" type="button" onclick="toggleConnectorGroup('release')">Select all</button></div>
@@ -2701,11 +2737,11 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
               <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px"><strong style="font-size:12px">Projects</strong><button class="btn btn-sm" type="button" onclick="toggleConnectorGroup('project')">Select all enabled</button></div>
               <div class="connector-options" id="connector-manual-projects"></div>
               <div style="display:flex;gap:10px;align-items:center;margin-top:16px">
-                <button class="btn primary" type="button" onclick="runConnectorManualSync()">Sync selected</button>
+                <button class="btn primary" type="button" data-keep-enabled="true" onclick="runConnectorManualSync()">Sync selected</button>
                 <span class="connector-status" id="connector-manual-status"></span>
               </div>
             </div>
-            <div class="connector-card">
+            <div class="connector-card" data-config-lock="true">
               <h3>Scheduled sync</h3>
               <p class="desc">Enable a schedule per market release. Each run uses the selected projects that have that market release enabled, with that project’s include mode.</p>
               <label class="connector-option" style="margin-bottom:12px"><input type="checkbox" id="connector-schedule-enabled" onchange="updateConnectorScheduleEnabled(this.checked)"> Enable scheduled sync</label>
@@ -2727,7 +2763,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <!-- Projects Config -->
       <div class="page" id="page-projects-config">
         <div class="pc-page">
-          <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Project Configuration</h2>
+          <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Project Management</h2>
           <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">
             Enable/disable projects, remove/restore built-ins, and edit JQL per project. Each project can include market releases with their patches, market releases only, or patch releases only. Custom projects can also be added, edited, and deleted.
             <br><strong>Saved to config/projects.json</strong>
@@ -2805,7 +2841,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
 
       <div class="page" id="page-users-config">
         <div style="max-width:760px">
-          <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Users</h2>
+          <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">User Management</h2>
           <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">Add an email and a role. Saved to <strong>config/users.json</strong>. An admin can assign User or Admin. A superadmin can also assign Superadmin.</p>
           <div class="users-add">
             <div class="field-row">
@@ -2826,7 +2862,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <!-- Fields -->
       <div class="page" id="page-fields">
         <div style="max-width:900px">
-          <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Field configuration</h2>
+          <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Field Management</h2>
           <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:20px">Choose which columns to display. For custom fields, update the field IDs to match your Jira instance (Jira Admin → Issues → Custom Fields). Saved to <strong>config/fields.json</strong>.</p>
           <div class="info-box">Custom field IDs like <code>customfield_10200</code> differ per Jira instance. Use <strong>Auto-discover</strong> or the <strong>Field Inspector</strong> below to find the right IDs.</div>
           <div class="fields-grid" id="fields-grid"></div>
@@ -4439,6 +4475,14 @@ function isAdmin() { return _dashboardRole === 'admin' || _dashboardRole === 'su
 
 function isSuperAdmin() { return _dashboardRole === 'superadmin'; }
 
+function lockConfigControls(root) {
+  if (!root || isSuperAdmin()) return;
+  root.querySelectorAll('input, select, textarea, button').forEach(el => {
+    if (el.getAttribute('data-keep-enabled') === 'true') return;
+    el.disabled = true;
+  });
+}
+
 function getSessionToken() {
   try { return localStorage.getItem(SESSION_KEY) || ''; } catch (err) { return ''; }
 }
@@ -5336,6 +5380,9 @@ function renderConnectorPage() {
   }).join('') || '<span style="font-size:12px;color:var(--text3)">Add market releases in Config &gt; Releases first.</span>';
   renderConnectorSyncPreview();
   paintMasterJiraCard();
+  if (!isSuperAdmin()) {
+    document.querySelectorAll('#page-connector [data-config-lock]').forEach(lockConfigControls);
+  }
   persist();
 }
 
@@ -5386,7 +5433,7 @@ function renderConnectorSyncPreview() {
 }
 
 async function updateConnectorSelections() {
-  if (!isAdmin()) return;
+  if (!isSuperAdmin()) return;
   const state = getConnectorState();
   state.releases = [...document.querySelectorAll('#connector-manual-releases input[data-release]:checked')].map(input => input.dataset.release);
   state.projects = [...document.querySelectorAll('#connector-manual-projects input[data-project]:checked')].map(input => input.dataset.project);
@@ -5399,13 +5446,14 @@ async function updateConnectorSelections() {
 }
 
 function toggleConnectorGroup(group) {
+  if (!isSuperAdmin()) return;
   const selector = group === 'release' ? '#connector-manual-releases input[data-release]' : '#connector-manual-projects input[data-project]';
   document.querySelectorAll(selector).forEach(input => { input.checked = true; });
   updateConnectorSelections();
 }
 
 async function updateConnectorScheduleEnabled(enabled) {
-  if (!isAdmin()) return;
+  if (!isSuperAdmin()) return;
   getConnectorState().scheduleEnabled = enabled;
   await persistNow();
   startConnectorScheduler();
@@ -5422,9 +5470,82 @@ const SYNC_DOCK_RING = 43.98;
 const SYNC_DOCK_FLY_MS = 480;
 const SYNC_DOCK_HOLD_MS = 4000;
 const SYNC_SOON_MS = 60000;
+const MANUAL_SYNC_GAP_MS = 5 * 60 * 1000;
+let _syncPopupOpen = false;
 
 function syncDockButton() {
   return document.getElementById('sync-dock');
+}
+
+function formatSyncStamp(ms) {
+  const date = new Date(Number(ms));
+  if (Number.isNaN(date.getTime()) || date.getTime() <= 0) return '';
+  return date.toLocaleString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
+function latestConnectorSync() {
+  const state = getConnectorState();
+  const saved = state.lastSync;
+  if (saved && Number(saved.at) > 0) return saved;
+  const runs = state.lastRun || {};
+  let at = 0;
+  const releases = [];
+  Object.keys(runs).forEach(name => {
+    const stamp = Number(runs[name]);
+    if (!(stamp > 0)) return;
+    releases.push(name);
+    if (stamp > at) at = stamp;
+  });
+  if (!at) return null;
+  return { at, releases, projects: [], pairs: [], fallback: true };
+}
+
+function applySyncDockTitle(btn, base) {
+  if (!btn) return;
+  const summary = latestConnectorSync();
+  const stamp = summary ? formatSyncStamp(summary.at) : '';
+  const title = stamp ? base + '\nLast sync ' + stamp : base;
+  btn.title = title;
+  btn.setAttribute('aria-label', title.replace(/\n/g, '. '));
+}
+
+function paintLastSyncSummary() {
+  const when = document.getElementById('sync-last-when');
+  const what = document.getElementById('sync-last-what');
+  if (!when || !what) return;
+  const summary = latestConnectorSync();
+  if (!summary) {
+    when.textContent = 'No sync yet.';
+    what.innerHTML = '';
+    return;
+  }
+  const stamp = formatSyncStamp(summary.at);
+  const kind = summary.mode === 'schedule' ? 'Scheduled sync' : (summary.mode === 'manual' ? 'Manual sync' : 'Last sync');
+  when.textContent = (summary.cancelled ? kind + ' cancelled' : kind) + (stamp ? ' · ' + stamp : '') + '.';
+  const lines = [];
+  const pairs = Array.isArray(summary.pairs) ? summary.pairs.filter(Boolean) : [];
+  if (pairs.length) {
+    pairs.slice(0, 12).forEach(line => lines.push(line));
+    if (pairs.length > 12) lines.push('and ' + (pairs.length - 12) + ' more');
+  } else if (summary.releases && summary.releases.length) {
+    lines.push('Releases: ' + summary.releases.join(', '));
+    if (summary.projects && summary.projects.length) lines.push('Projects: ' + summary.projects.join(', '));
+  }
+  if (!summary.fallback) {
+    const bits = [];
+    if (summary.issues) bits.push(summary.issues + ' issue' + (summary.issues === 1 ? '' : 's'));
+    if (summary.skipped) bits.push('skipped ' + summary.skipped);
+    if (summary.failed) bits.push('failed ' + summary.failed);
+    if (!pairs.length && summary.synced) bits.unshift('synced ' + summary.synced + ' pair' + (summary.synced === 1 ? '' : 's'));
+    if (bits.length) lines.push(bits.join(' · '));
+  }
+  what.innerHTML = lines.map(line => '<li>' + esc(line) + '</li>').join('');
 }
 
 function setSyncDockArc(done, total) {
@@ -5442,22 +5563,23 @@ function setSyncDock(mode, info) {
   _syncDockMode = mode;
   btn.hidden = false;
   const remain = Math.max(0, detail.remain || 0);
-  const sec = Math.ceil(remain / 1000);
-  const countText = mode === 'soon' ? (sec >= 60 ? '1m' : String(sec)) : '';
+  const sec = Math.max(1, Math.ceil(remain / 1000));
+  const pct = detail.total > 0 ? Math.round(((detail.done || 0) / detail.total) * 100) : 0;
+  const countText = mode === 'soon' ? String(sec) : (mode === 'run' ? pct + '%' : '');
   document.querySelectorAll('.sync-dock').forEach(dock => {
     if (changed) {
-      dock.classList.remove('is-soon', 'is-run', 'is-done', 'is-fail', 'is-out');
+      dock.classList.remove('is-wait', 'is-soon', 'is-run', 'is-done', 'is-fail', 'is-out');
       dock.classList.add('is-' + mode);
     }
     const count = dock.querySelector('.sync-dock-count');
     if (count) count.textContent = countText;
   });
-  if (mode === 'soon') setSyncDockArc(0, 1);
+  if (mode === 'soon') setSyncDockArc(SYNC_SOON_MS - remain, SYNC_SOON_MS);
   else if (mode === 'run') setSyncDockArc(detail.done || 0, detail.total || 1);
+  else if (mode === 'wait') setSyncDockArc(0.18, 1);
   else setSyncDockArc(1, 1);
-  const title = detail.title || (mode === 'run' ? 'Syncing' : mode === 'soon' ? 'Next sync soon' : 'Sync finished');
-  btn.title = title;
-  btn.setAttribute('aria-label', title);
+  const title = detail.title || (mode === 'run' ? 'Syncing ' + pct + '%' : mode === 'soon' ? 'Sync starts in ' + sec + 's' : mode === 'wait' ? 'Waiting for next sync' : 'Sync finished');
+  applySyncDockTitle(btn, title);
 }
 
 function setSyncDockProgress(done, total) {
@@ -5465,9 +5587,7 @@ function setSyncDockProgress(done, total) {
   const btn = syncDockButton();
   setSyncDockArc(done, total);
   if (!btn) return;
-  const title = 'Syncing ' + Math.min(done, total) + ' of ' + total;
-  btn.title = title;
-  btn.setAttribute('aria-label', title);
+  applySyncDockTitle(btn, 'Syncing ' + Math.min(done, total) + ' of ' + total);
 }
 
 function hideSyncDock() {
@@ -5480,7 +5600,7 @@ function hideSyncDock() {
   setTimeout(() => {
     if (!btn.classList.contains('is-out')) return;
     btn.hidden = true;
-    btn.classList.remove('is-out', 'is-soon', 'is-run', 'is-done', 'is-fail', 'is-landing');
+    btn.classList.remove('is-out', 'is-wait', 'is-soon', 'is-run', 'is-done', 'is-fail', 'is-landing');
     _syncDockMode = '';
   }, 380);
 }
@@ -5594,7 +5714,9 @@ function finishSyncDock(info) {
     setSyncDock(mode, { title: detail.title || (mode === 'done' ? 'Sync complete' : 'Sync finished with errors') });
     clearTimeout(_syncDockHideTimer);
     _syncDockHideTimer = setTimeout(() => {
-      if (_syncDockMode === 'done' || _syncDockMode === 'fail') hideSyncDock();
+      if (_syncDockMode !== 'done' && _syncDockMode !== 'fail') return;
+      _syncDockMode = '';
+      updateSyncDockPreview();
     }, SYNC_DOCK_HOLD_MS);
   };
   releaseSyncOverlayChrome();
@@ -5602,17 +5724,83 @@ function finishSyncDock(info) {
   else apply();
 }
 
+function manualSyncGapRemain() {
+  const state = getConnectorState();
+  const runs = Object.values(state.lastRun || {}).map(Number).filter(n => n > 0);
+  const last = Math.max(Number(state.lastManualAt) || 0, runs.length ? Math.max.apply(null, runs) : 0);
+  return Math.max(0, last + MANUAL_SYNC_GAP_MS - Date.now());
+}
+
+function formatGap(ms) {
+  const sec = Math.ceil(ms / 1000);
+  if (sec < 60) return sec + 's';
+  return formatSyncCountdown(ms);
+}
+
+function paintSyncPopup() {
+  const root = document.getElementById('sync-soon');
+  if (!root || root.classList.contains('hidden')) return;
+  const state = getConnectorState();
+  const next = nextConnectorSync();
+  const detail = document.getElementById('sync-soon-detail');
+  const note = document.getElementById('sync-now-note');
+  const btn = document.getElementById('sync-now-btn');
+  const releases = state.scheduleReleases || [];
+  const projects = state.projects || [];
+  if (detail) {
+    if (!next) detail.textContent = 'No schedule is waiting.';
+    else {
+      const remain = Math.max(0, next.dueAt - Date.now());
+      detail.textContent = remain <= 0
+        ? next.release + ' is ready to sync.'
+        : next.release + ' syncs in ' + (remain <= SYNC_SOON_MS ? Math.ceil(remain / 1000) + 's' : formatSyncCountdown(remain)) + '.';
+    }
+  }
+  const gap = manualSyncGapRemain();
+  const busy = !!_connectorSyncing;
+  const ready = !!(S.creds && S.creds.url && releases.length && projects.length);
+  if (btn) btn.disabled = busy || gap > 0 || !ready;
+  if (note) {
+    if (busy) note.textContent = 'A sync is already running.';
+    else if (!ready) note.textContent = 'Turn on a schedule with at least one release and project.';
+    else if (gap > 0) note.textContent = 'You can sync again in ' + formatGap(gap) + '.';
+    else note.textContent = 'Manual sync can run every 5 minutes.';
+  }
+  paintLastSyncSummary();
+}
+
 function openSyncDock() {
-  if (_syncDockMode === 'run') {
-    const overlay = document.getElementById('refresh-overlay');
-    if (!overlay || !overlay.classList.contains('hidden')) return;
-    overlay.classList.remove('hidden');
-    armSyncDockMinimize(2200);
+  const root = document.getElementById('sync-soon');
+  if (!root) return;
+  _syncPopupOpen = true;
+  root.classList.remove('hidden', 'is-minimizing');
+  paintSyncPopup();
+}
+
+function closeSyncPopup() {
+  _syncPopupOpen = false;
+  const root = document.getElementById('sync-soon');
+  if (root) root.classList.add('hidden');
+}
+
+async function syncNowFromPopup() {
+  if (_connectorSyncing || manualSyncGapRemain() > 0) {
+    paintSyncPopup();
     return;
   }
-  if (_syncDockMode !== 'soon') return;
-  const next = nextConnectorSync();
-  if (next) showSyncSoonPopup(next);
+  const state = getConnectorState();
+  const releases = state.scheduleReleases || [];
+  const projects = state.projects || [];
+  if (!S.creds || !S.creds.url || !releases.length || !projects.length) {
+    paintSyncPopup();
+    return;
+  }
+  closeSyncPopup();
+  const now = Date.now();
+  state.lastManualAt = now;
+  releases.forEach(release => { state.lastRun[release] = now; });
+  persist();
+  await runConnectorSyncOnDock(releases, projects, 'manual');
 }
 
 function minimizeSoonPopup() {
@@ -5622,30 +5810,16 @@ function minimizeSoonPopup() {
 }
 
 function showSyncSoonPopup(next) {
-  if (_syncDockMode === 'run' || _syncDockMode === 'done' || _syncDockMode === 'fail') return;
-  bindSyncDockHover();
   const root = document.getElementById('sync-soon');
-  const title = document.getElementById('sync-soon-title');
-  const detail = document.getElementById('sync-soon-detail');
-  if (!root || !title || !detail || !next) return;
+  if (root) root.classList.add('hidden');
+  if (!next || _syncDockMode === 'run' || _syncDockMode === 'done' || _syncDockMode === 'fail') return;
   const remain = Math.max(0, next.dueAt - Date.now());
-  title.textContent = 'Next sync';
-  detail.textContent = next.release + ' starts ' + (remain <= 0 ? 'now' : ('in ' + formatSyncCountdown(remain))) + '.';
-  const card = root.querySelector('.sync-soon-card');
-  if (card) {
-    card.style.transition = '';
-    card.style.transform = '';
-    card.style.opacity = '';
+  if (remain > SYNC_SOON_MS) {
+    setSyncDock('wait', { title: 'Waiting for next sync · ' + next.release + ' in ' + formatSyncCountdown(remain) });
+    return;
   }
-  root.classList.remove('hidden', 'is-minimizing');
-  setSyncDock('soon', {
-    remain,
-    title: 'Next ' + next.release + ' sync ' + (remain <= 0 ? 'now' : ('in ' + formatSyncCountdown(remain))),
-  });
-  const dock = syncDockButton();
-  if (dock) dock.classList.add('is-landing');
-  clearTimeout(_syncSoonTimer);
-  _syncSoonTimer = setTimeout(minimizeSoonPopup, 1500);
+  const sec = Math.max(1, Math.ceil(remain / 1000));
+  setSyncDock('soon', { remain, title: next.release + ' sync starts in ' + sec + 's' });
 }
 
 function nextConnectorSync() {
@@ -5660,25 +5834,50 @@ function nextConnectorSync() {
 }
 
 function updateSyncDockPreview() {
+  const soon = document.getElementById('sync-soon');
+  if (_syncPopupOpen) paintSyncPopup();
+  else if (soon && !soon.classList.contains('hidden')) soon.classList.add('hidden');
   if (_connectorSyncing || _syncDockMode === 'run' || _syncDockMode === 'done' || _syncDockMode === 'fail') return;
   const next = nextConnectorSync();
-  const remain = next ? next.dueAt - Date.now() : Infinity;
-  if (!next || remain > SYNC_SOON_MS) {
-    const soon = document.getElementById('sync-soon');
-    if (soon && !soon.classList.contains('hidden')) soon.classList.add('hidden');
-    if (_syncDockMode === 'soon') hideSyncDock();
+  if (!next) {
+    if (_syncDockMode) hideSyncDock();
     _syncPreviewFor = 0;
     return;
   }
-  if (_syncPreviewFor !== next.dueAt) {
-    _syncPreviewFor = next.dueAt;
-    showSyncSoonPopup(next);
+  const remain = Math.max(0, next.dueAt - Date.now());
+  _syncPreviewFor = next.dueAt;
+  if (remain > SYNC_SOON_MS) {
+    setSyncDock('wait', { title: 'Waiting for next sync · ' + next.release + ' in ' + formatSyncCountdown(remain) });
     return;
   }
-  setSyncDock('soon', {
-    remain,
-    title: 'Next ' + next.release + ' sync ' + (remain <= 0 ? 'now' : ('in ' + formatSyncCountdown(remain))),
+  const sec = Math.max(1, Math.ceil(remain / 1000));
+  setSyncDock('soon', { remain, title: next.release + ' sync starts in ' + sec + 's' });
+}
+
+async function runConnectorSyncOnDock(releases, projectKeys, mode) {
+  if (_connectorSyncing) return { synced: 0, skipped: 0, failed: 0, issues: 0 };
+  closeSyncPopup();
+  clearTimeout(_syncDockHideTimer);
+  setSyncDock('run', { done: 0, total: 1, title: 'Syncing 0%' });
+  const result = await runConnectorSyncBatch(releases, projectKeys, mode, {
+    background: true,
+    onProgress(info) {
+      const pct = info.total > 0 ? Math.round(info.done / info.total * 100) : 0;
+      setSyncDock('run', { done: info.done, total: info.total, title: 'Syncing ' + pct + '%' });
+    },
   });
+  const ran = result && (result.synced || result.skipped || result.failed || result.cancelled);
+  if (!ran) {
+    _syncDockMode = '';
+    updateSyncDockPreview();
+    return result;
+  }
+  finishSyncDock({
+    failed: result.failed || 0,
+    cancelled: !!result.cancelled,
+    title: result.cancelled ? 'Sync cancelled' : (result.failed ? 'Sync finished with errors' : 'Sync complete'),
+  });
+  return result;
 }
 
 const REFRESH_STAT_LABELS = [
@@ -5861,6 +6060,22 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
   } finally {
     S.activeRelease = originalRelease;
     bindCacheToActiveRelease();
+    const finishedPairs = tally.synced.length + tally.skipped.length + tally.failed.length;
+    if (finishedPairs || window._refreshCancelled) {
+      const state = getConnectorState();
+      state.lastSync = {
+        at: Date.now(),
+        mode: mode === 'schedule' ? 'schedule' : 'manual',
+        releases: releases.slice(),
+        projects: projects.map(project => project.name || project.key),
+        pairs: tally.synced.slice(0, 40).map(row => row.detail ? row.label + ' · ' + row.detail : row.label),
+        synced: tally.synced.length,
+        skipped: tally.skipped.length,
+        failed: tally.failed.length,
+        issues: tally.synced.reduce((sum, row) => sum + (row.issues || 0), 0),
+        cancelled: !!window._refreshCancelled,
+      };
+    }
     persist();
     updateSyncStatus();
     if (!background) {
@@ -5990,7 +6205,7 @@ async function runConnectorManualSync() {
   if (!S.creds.url) { status.textContent = 'Configure Jira credentials first.'; return; }
   if (!state.releases.length || !state.projects.length) { status.textContent = 'Select at least one release and project.'; return; }
   status.textContent = 'Syncing…';
-  const result = await runConnectorSyncBatch(state.releases, state.projects);
+  const result = await runConnectorSyncOnDock(state.releases, state.projects, 'manual');
   const synced = result.synced || 0;
   const skipped = result.skipped || 0;
   const failed = result.failed || 0;
@@ -6014,7 +6229,10 @@ async function runDueConnectorSchedules() {
     state.lastRun[release] = now;
     dueReleases.push(release);
   }
-  if (dueReleases.length) await runConnectorSyncBatch(dueReleases, state.projects, 'schedule');
+  if (dueReleases.length) {
+    state.lastManualAt = now;
+    await runConnectorSyncOnDock(dueReleases, state.projects, 'schedule');
+  }
   persist();
 }
 
@@ -7071,7 +7289,7 @@ function nav(id, opts = {}) {
     document.getElementById('topbar-title').textContent = 'Scope Tracker';
     renderScopeChange();
   } else if (id === 'projects-config') {
-    document.getElementById('topbar-title').textContent = 'Projects';
+    document.getElementById('topbar-title').textContent = 'Project Management';
     renderProjectsConfig();
   } else if (id === 'menu') {
     document.getElementById('topbar-title').textContent = 'Menu';
@@ -7080,10 +7298,10 @@ function nav(id, opts = {}) {
     document.getElementById('topbar-title').textContent = 'Jira Connector';
     renderConnectorPage();
   } else if (id === 'releases-config') {
-    document.getElementById('topbar-title').textContent = 'Releases';
+    document.getElementById('topbar-title').textContent = 'Release Management';
     renderReleasesConfig();
   } else if (id === 'milestones-config') {
-    document.getElementById('topbar-title').textContent = 'Milestones';
+    document.getElementById('topbar-title').textContent = 'Milestone Management';
     renderMilestonesConfig();
   } else if (id === 'resource-teams' || id === 'resource-holidays' || id === 'resource-time') {
     document.getElementById('topbar-title').textContent = id === 'resource-holidays'
@@ -7091,10 +7309,10 @@ function nav(id, opts = {}) {
       : (id === 'resource-time' ? 'Time Management' : 'Team Management');
     renderResourcesConfig();
   } else if (id === 'fields') {
-    document.getElementById('topbar-title').textContent = 'Field Configuration';
+    document.getElementById('topbar-title').textContent = 'Field Management';
     renderFields();
   } else if (id === 'users-config') {
-    document.getElementById('topbar-title').textContent = 'Users';
+    document.getElementById('topbar-title').textContent = 'User Management';
     renderUsersPage();
   } else if (id === 'ticket') {
     document.getElementById('topbar-title').textContent = S._ticketKey || 'Ticket';
@@ -7170,7 +7388,7 @@ async function refreshAll() {
     return;
   }
   if (selectedReleases.length > 1) {
-    await runConnectorSyncBatch(selectedReleases, allProjects.map(p => p.key));
+    await runConnectorSyncOnDock(selectedReleases, allProjects.map(p => p.key), 'manual');
     return;
   }
 
@@ -13376,9 +13594,13 @@ function renderFields() {
       <label>${esc(f.label)}</label>
       <input type="text" value="${esc(S.customIds[f.id]||f.jira)}" onchange="S.customIds['${f.id}']=this.value.trim()" />
     </div>`).join('');
+  if (!isSuperAdmin()) {
+    lockConfigControls(document.getElementById('page-fields'));
+  }
 }
 
 function toggleField(id) {
+  if (!isSuperAdmin()) return;
   const idx = S.enabled.indexOf(id);
   if (idx>-1) S.enabled.splice(idx,1); else S.enabled.push(id);
   const el = document.getElementById('fc-'+id);
@@ -13387,11 +13609,22 @@ function toggleField(id) {
   el.classList.toggle('on', on);
   el.setAttribute('aria-checked', on ? 'true' : 'false');
 }
-async function saveFields()  { const saved = await persistNow(); const m=document.getElementById('fields-msg'); m.textContent = saved ? '✓ Saved to config/fields.json' : '✗ Failed to save.'; setTimeout(()=>m.textContent='',3000); }
-async function resetFields() { S.enabled=[...DEFAULT_ENABLED]; S.customIds={}; const saved = await persistNow(); renderFields(); const m=document.getElementById('fields-msg'); if (m) m.textContent = saved ? '✓ Saved to config/fields.json' : '✗ Failed to save.'; }
+async function saveFields()  {
+  const m=document.getElementById('fields-msg');
+  if (!isSuperAdmin()) { if (m) m.textContent = 'Only a superadmin can change field configuration.'; return; }
+  const saved = await persistNow();
+  if (m) m.textContent = saved ? '✓ Saved to config/fields.json' : '✗ Failed to save.';
+  setTimeout(()=>m.textContent='',3000);
+}
+async function resetFields() {
+  const m=document.getElementById('fields-msg');
+  if (!isSuperAdmin()) { if (m) m.textContent = 'Only a superadmin can change field configuration.'; return; }
+  S.enabled=[...DEFAULT_ENABLED]; S.customIds={}; const saved = await persistNow(); renderFields(); if (m) m.textContent = saved ? '✓ Saved to config/fields.json' : '✗ Failed to save.';
+}
 
 async function discoverFields() {
   const msg = document.getElementById('discover-msg');
+  if (!isSuperAdmin()) { if (msg) msg.textContent = 'Only a superadmin can discover fields.'; return; }
   if (!S.creds.url) { msg.textContent = 'Save Jira credentials first.'; return; }
   msg.textContent = 'Fetching fields from Jira…';
   try {
@@ -14073,7 +14306,7 @@ function renderAnalytics() {
 
     if (!allRows.length) {
       document.getElementById('ch-effort').innerHTML =
-        '<div class="info-box">No estimate/actual day values found. Map <strong>Dev Estimate (Days)</strong> and <strong>Dev Actual (Days)</strong> in Field Configuration.</div>';
+        '<div class="info-box">No estimate/actual day values found. Map <strong>Dev Estimate (Days)</strong> and <strong>Dev Actual (Days)</strong> in Field Management.</div>';
       return;
     }
 
@@ -20630,6 +20863,7 @@ function renderResourcesConfig() {
     people: resourcePersonNames(),
     projects: getDeliveryProjects().map(project => ({ key: project.key, name: project.name })),
     editor: S._resourceEditor || null,
+    access: resourceAccess(data),
   });
   if (S._resourceTimeFocus === 'search') {
     const search = page.querySelector('#res-time-search');
@@ -20653,8 +20887,24 @@ function renderResourcesConfig() {
   if (scroller) scroller.scrollTop = scrollTop;
 }
 
+function resourceActor() {
+  return {
+    role: _dashboardRole,
+    email: _dashboardUser && _dashboardUser.email || '',
+    name: '',
+  };
+}
+
+function resourceAccess(data) {
+  const resources = data || (window.Resources ? Resources.normalizeResources(S.resources) : { teams: [] });
+  if (isSuperAdmin()) return { allTeams: true, ledTeamIds: [], holidays: true, time: true };
+  const ledTeamIds = (resources.teams || []).filter(team => Resources.teamLedBy(team, resourceActor())).map(team => team.id);
+  return { allTeams: false, ledTeamIds, holidays: false, time: isAdmin() };
+}
+
 function resourceCommit(next, rerender) {
   if (!window.Resources) return;
+  if (!isSuperAdmin()) next = Resources.retainResourcesForActor(S.resources, next, resourceActor());
   S.resources = Resources.normalizeResources(next);
   if (rerender) renderResourcesConfig();
   const msg = document.getElementById('res-save-msg');
@@ -20672,6 +20922,14 @@ function resourceSetTab(tab) {
 }
 
 function resourceOpenEditor(kind, a, b, c) {
+  const access = resourceAccess();
+  if (kind === 'holiday' && !access.holidays) return;
+  if ((kind === 'timeoff') && !access.time) return;
+  if (kind === 'team' || kind === 'member') {
+    const teamId = kind === 'team' ? a : a;
+    if (teamId && teamId !== 'new' && !access.allTeams && access.ledTeamIds.indexOf(teamId) === -1) return;
+    if ((!teamId || teamId === 'new') && kind === 'team' && !access.allTeams) return;
+  }
   if (kind === 'team') S._resourceEditor = { kind, id: a || 'new' };
   else if (kind === 'member') S._resourceEditor = { kind, teamId: a, role: b, index: c === 'new' || c == null ? (b === 'devManager' || b === 'prodManager' ? 0 : 'new') : Number(c) };
   else if (kind === 'holiday') S._resourceEditor = { kind, id: a || 'new' };
@@ -26640,7 +26898,7 @@ function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'
 
 // ── Dynamic project UI ────────────────────────────────────────────────────────
 const MENU_OPEN_KEY = 'jira-dashboard-menu-open';
-const CONFIG_PAGES = new Set(['connector', 'projects-config', 'releases-config', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'resource-time', 'fields', 'users-config']);
+const CONFIG_PAGES = new Set(['setup', 'resource-time', 'menu', 'connector', 'projects-config', 'releases-config', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'fields', 'users-config']);
 const MENU_PAGE_ICONS = {
   velocity: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
   'data-gaps': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
@@ -26674,7 +26932,7 @@ function readMenuOpenMap() {
 
 function isMenuGroupOpen(id) {
   const map = readMenuOpenMap();
-  if ((id === 'config' || id === 'resource-planning') && !Object.prototype.hasOwnProperty.call(map, id)) return false;
+  if (id === 'config' && !Object.prototype.hasOwnProperty.call(map, id)) return false;
   return map[id] !== false;
 }
 
@@ -26698,8 +26956,14 @@ function menuGroupsNow() {
   return Array.isArray(S.menuGroups) ? S.menuGroups : [];
 }
 
+function configSectionForPage(pageId) {
+  if (pageId === 'menu' || pageId === 'setup' || pageId === 'users-config') return 'general';
+  if (pageId === 'fields' || pageId === 'projects-config' || pageId === 'milestones-config' || pageId === 'releases-config' || pageId === 'connector') return 'app';
+  if (pageId === 'resource-teams' || pageId === 'resource-holidays' || pageId === 'resource-time') return 'planning';
+  return '';
+}
+
 function groupIdForPage(pageId) {
-  if (pageId === 'resource-teams' || pageId === 'resource-holidays' || pageId === 'resource-time') return 'resource-planning';
   if (CONFIG_PAGES.has(pageId)) return 'config';
   if (isWorkspacePageId(pageId)) return 'workspaces';
   const groups = menuGroupsNow();
@@ -26745,10 +27009,26 @@ function revealMenuGroup(pageId) {
   el.classList.remove('is-collapsed');
   const btn = el.querySelector(':scope > .nav-group-toggle');
   if (btn) btn.setAttribute('aria-expanded', 'true');
-  const section = getAllProjects().some(proj => proj.id === pageId)
-    ? 'projects'
-    : (window.Menu && Menu.insightPage(pageId) ? 'insights' : '');
+  const section = configSectionForPage(pageId)
+    || (getAllProjects().some(proj => proj.id === pageId)
+      ? 'projects'
+      : (window.Menu && Menu.insightPage(pageId) ? 'insights' : ''));
   revealMenuSection(el, groupId, section);
+}
+
+function applyStoredMenuSection(groupId, section) {
+  const el = document.querySelector('.nav-section[data-group="' + CSS.escape(groupId) + '"][data-section="' + CSS.escape(section) + '"]');
+  if (!el) return;
+  const open = isMenuSectionOpen(groupId, section);
+  el.classList.toggle('is-collapsed', !open);
+  const btn = el.querySelector(':scope > .nav-section-toggle');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function restoreMenuSections() {
+  document.querySelectorAll('.nav-section').forEach(el => {
+    applyStoredMenuSection(el.dataset.group, el.dataset.section);
+  });
 }
 
 function toggleMenuSection(groupId, section) {
@@ -26780,6 +27060,7 @@ function restoreMenuGroupToggles() {
     const btn = group.querySelector(':scope > .nav-group-toggle');
     if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
+  restoreMenuSections();
 }
 
 function positionNavFlyout(group) {
@@ -27467,7 +27748,7 @@ async function loadProjectsConfig() {
 
 // Project configuration is persisted to config/projects.json.
 async function saveProjectsConfig() {
-  if (!isAdmin()) return false;
+  if (!isSuperAdmin()) return false;
   normalizeAllProjectReleases();
   return persistNow();
 }
@@ -27516,6 +27797,7 @@ function renderProjectReleaseMatrix() {
 }
 
 function onProjectReleaseMatrixChange(event) {
+  if (!isSuperAdmin()) return;
   const box = event.target;
   if (!box || !box.classList) return;
   if (box.classList.contains('pc-matrix-cell')) {
@@ -27647,6 +27929,7 @@ async function setProjectEnabled(key, enabled) {
 }
 
 async function removeBuiltinProject(key) {
+  if (!isSuperAdmin()) return;
   if (!confirm('Remove this built-in project from dashboard views? You can restore it later.')) return;
   const st = getProjectSettings(key, true);
   st.removed = true;
@@ -27659,6 +27942,7 @@ async function removeBuiltinProject(key) {
 }
 
 async function restoreBuiltinProject(key) {
+  if (!isSuperAdmin()) return;
   const st = getProjectSettings(key, true);
   st.removed = false;
   if (isSuperAdmin()) st.enabled = true;
@@ -27669,6 +27953,7 @@ async function restoreBuiltinProject(key) {
 }
 
 function openProjectJqlModal(key) {
+  if (!isSuperAdmin()) return;
   const proj = [...PROJECTS, ...(S.customProjects || [])].find(p => p.key === key);
   if (!proj) return;
   _projectModalMode = 'jql-only';
@@ -27744,6 +28029,7 @@ async function renderProjectsConfig() {
   if (custom.length === 0) {
     emptyEl.style.display = '';
     customEl.querySelectorAll('.custom-proj-row').forEach(el => el.remove());
+    lockConfigControls(document.getElementById('page-projects-config'));
     return;
   }
   emptyEl.style.display = 'none';
@@ -27773,6 +28059,7 @@ async function renderProjectsConfig() {
       <button class="btn btn-sm" style="color:var(--red)" onclick="deleteCustomProject(${idx})">Delete</button>`;
     customEl.appendChild(row);
   });
+  lockConfigControls(document.getElementById('page-projects-config'));
 }
 
 let _editingProjIdx = null;
@@ -27780,6 +28067,7 @@ let _editingProjKey = '';
 let _projectModalMode = 'full'; // full | jql-only
 
 function openProjectModal(editIdx) {
+  if (!isSuperAdmin()) return;
   _projectModalMode = 'full';
   _editingProjKey = '';
   _editingProjIdx = editIdx != null ? editIdx : null;
@@ -27821,6 +28109,7 @@ function closeProjectModal() {
 }
 
 async function saveProjectModal() {
+  if (!isSuperAdmin()) return;
   const name  = document.getElementById('pmod-name').value.trim();
   const key   = document.getElementById('pmod-key').value.trim().toUpperCase();
   const color = document.getElementById('pmod-color').value;
@@ -27900,6 +28189,7 @@ function setProjectDeleteChecks(checked) {
 }
 
 async function bulkDeleteProjects() {
+  if (!isSuperAdmin()) return;
   const keys = [...document.querySelectorAll('#page-projects-config .pc-delete-check:checked')].map(box => box.getAttribute('data-key'));
   const builtinKeys = new Set(PROJECTS.map(proj => proj.key));
   const builtins = [];
@@ -27943,6 +28233,7 @@ async function bulkDeleteProjects() {
 }
 
 async function deleteCustomProject(idx) {
+  if (!isSuperAdmin()) return;
   if (!confirm(`Delete project "${S.customProjects[idx].name}"? Its cached data will also be cleared.`)) return;
   const key = S.customProjects[idx].key;
   delete S.cache[key];
@@ -28011,7 +28302,7 @@ async function loadReleasesConfig() {
 
 // Release configuration is persisted to config/releases.json.
 async function saveReleasesConfig() {
-  if (!isAdmin()) return false;
+  if (!isSuperAdmin()) return false;
   return persistNow();
 }
 
@@ -28054,14 +28345,14 @@ async function renderReleasesConfig() {
   container.innerHTML = `
     <div class="setup-wrap" style="max-width: 980px;">
       <div class="card">
-        <h2>Release Configuration</h2>
+        <h2>Release Management</h2>
         <p class="desc">
           Configure each market release: its name, the milestones on that release, their dates,
           and its patch names. A new release starts from the default milestone list.
           <br><strong>Saved to config/releases.json</strong>
         </p>
         <div style="margin:12px 0 4px;">
-          <button class="btn btn-sm" type="button" onclick="nav('milestones-config')">Edit default milestones</button>
+          <button class="btn btn-sm" type="button" data-keep-enabled="true" onclick="nav('milestones-config')">Edit default milestones</button>
         </div>
         <span id="releases-save-msg" style="font-size: 12px; color: var(--text3);"></span>
       </div>
@@ -28095,7 +28386,7 @@ async function renderMilestonesConfig() {
   container.innerHTML = `
     <div class="setup-wrap" style="max-width: 980px;">
       <div class="card">
-        <h2>Milestones</h2>
+        <h2>Milestone Management</h2>
         <p class="desc">
           This is the shared milestone list. Copy a release into it, then add, remove, rename,
           or reorder. A new market release starts from this list. Names and colors apply
@@ -28104,7 +28395,7 @@ async function renderMilestonesConfig() {
           <br><strong>Saved to config/releases.json</strong>
         </p>
         <div style="margin:12px 0 4px;">
-          <button class="btn btn-sm" type="button" onclick="nav('releases-config')">Open Releases</button>
+          <button class="btn btn-sm" type="button" data-keep-enabled="true" onclick="nav('releases-config')">Open Release Management</button>
         </div>
         <span id="milestones-save-msg" style="font-size: 12px; color: var(--text3);"></span>
       </div>
@@ -28133,6 +28424,7 @@ function renderReleasesList() {
         No market releases configured yet. Click "Add Market Release" to get started.
       </div>
     `;
+    lockConfigControls(document.getElementById('page-releases-config'));
     return;
   }
 
@@ -28205,6 +28497,7 @@ function renderReleasesList() {
   });
 
   container.innerHTML = html;
+  lockConfigControls(document.getElementById('page-releases-config'));
 }
 
 function milestoneDraftPrefix(type, releaseIndex) {
@@ -28327,6 +28620,7 @@ function renderMilestonesList() {
     ${milestoneDraftHtml('master')}
     <div class="ms-config-list">${rows}</div>
   `;
+  lockConfigControls(document.getElementById('page-milestones-config'));
 }
 
 function openMilestoneDraft(type, releaseIndex) {
@@ -29208,7 +29502,88 @@ function paintWorkspaceShareList() {
   }).join('');
 }
 
-function openWorkspaceShare() {
+let _workspaceUsers = null;
+let _workspaceUsersError = '';
+let _workspaceShareOpen = false;
+let _workspaceShareIndex = -1;
+
+function workspaceShareMatches() {
+  const input = document.getElementById('ws-share-email');
+  const query = String(input && input.value || '').trim().toLowerCase();
+  const users = _workspaceUsers || [];
+  if (!query) return users.slice();
+  return users.filter(email => email.includes(query));
+}
+
+function paintWorkspaceShareOptions() {
+  const list = document.getElementById('ws-share-options');
+  const input = document.getElementById('ws-share-email');
+  if (!list || !input) return;
+  if (!_workspaceShareOpen) {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    return;
+  }
+  const matches = workspaceShareMatches();
+  if (_workspaceShareIndex >= matches.length) _workspaceShareIndex = matches.length ? matches.length - 1 : -1;
+  let body = '';
+  if (_workspaceUsers == null && !_workspaceUsersError) body = '<div class="ws-share-empty">Loading users…</div>';
+  else if (_workspaceUsersError) body = `<div class="ws-share-empty">${esc(_workspaceUsersError)}</div>`;
+  else if (!matches.length) body = `<div class="ws-share-empty">${(_workspaceUsers || []).length ? 'No matching users.' : 'No other dashboard accounts yet.'}</div>`;
+  else {
+    body = matches.map((email, index) => `<button type="button" class="ws-share-option${index === _workspaceShareIndex ? ' is-active' : ''}" role="option" id="ws-share-opt-${index}" data-email="${esc(email)}" onclick="chooseWorkspaceShareUser(this.dataset.email)">${esc(email)}</button>`).join('');
+  }
+  list.innerHTML = body;
+  list.hidden = false;
+  input.setAttribute('aria-expanded', 'true');
+  if (_workspaceShareIndex >= 0) input.setAttribute('aria-activedescendant', 'ws-share-opt-' + _workspaceShareIndex);
+  else input.removeAttribute('aria-activedescendant');
+  const active = _workspaceShareIndex >= 0 ? document.getElementById('ws-share-opt-' + _workspaceShareIndex) : null;
+  if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest' });
+}
+
+async function loadWorkspaceUsers() {
+  const response = await authFetch('/api/workspace-users');
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Could not load users.');
+  const mine = String(_dashboardUser && _dashboardUser.email || '').trim().toLowerCase();
+  _workspaceUsers = (Array.isArray(data.users) ? data.users : [])
+    .map(user => String(user && user.email || '').trim().toLowerCase())
+    .filter(email => email && email !== mine);
+  _workspaceUsersError = '';
+}
+
+function openWorkspaceShareList() {
+  _workspaceShareOpen = true;
+  paintWorkspaceShareOptions();
+}
+
+function onWorkspaceShareSearch() {
+  _workspaceShareOpen = true;
+  _workspaceShareIndex = -1;
+  paintWorkspaceShareOptions();
+}
+
+function chooseWorkspaceShareUser(email) {
+  const input = document.getElementById('ws-share-email');
+  if (input) input.value = email;
+  _workspaceShareOpen = false;
+  _workspaceShareIndex = -1;
+  const error = document.getElementById('ws-share-error');
+  if (error) error.textContent = '';
+  paintWorkspaceShareOptions();
+}
+
+function onWorkspaceSharePanelClick(event) {
+  const pick = document.getElementById('ws-share-pick');
+  if (pick && pick.contains(event.target)) return;
+  if (!_workspaceShareOpen) return;
+  _workspaceShareOpen = false;
+  paintWorkspaceShareOptions();
+}
+
+async function openWorkspaceShare() {
   const ws = workspaceByPage(S.page);
   if (!ws || !workspaceIsOwner(ws)) return;
   const root = document.getElementById('ws-share-root');
@@ -29218,19 +29593,64 @@ function openWorkspaceShare() {
   if (error) error.textContent = '';
   if (input) input.value = '';
   if (view) view.checked = true;
+  _workspaceUsers = null;
+  _workspaceUsersError = '';
+  _workspaceShareOpen = true;
+  _workspaceShareIndex = -1;
   paintWorkspaceShareList();
+  paintWorkspaceShareOptions();
   if (root) root.hidden = false;
   if (input) input.focus();
+  try {
+    await loadWorkspaceUsers();
+  } catch (err) {
+    _workspaceUsers = [];
+    _workspaceUsersError = err.message || 'Could not load users.';
+  }
+  if (root && !root.hidden) paintWorkspaceShareOptions();
 }
 
 function closeWorkspaceShare() {
+  _workspaceShareOpen = false;
   const root = document.getElementById('ws-share-root');
   if (root) root.hidden = true;
 }
 
 function onWorkspaceShareKey(event) {
-  if (event.key === 'Enter') { event.preventDefault(); submitWorkspaceShare(); }
-  if (event.key === 'Escape') closeWorkspaceShare();
+  const matches = workspaceShareMatches();
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    _workspaceShareOpen = true;
+    _workspaceShareIndex = Math.min(matches.length - 1, _workspaceShareIndex + 1);
+    paintWorkspaceShareOptions();
+    return;
+  }
+  if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    if (!_workspaceShareOpen) _workspaceShareOpen = true;
+    _workspaceShareIndex = Math.max(0, _workspaceShareIndex - 1);
+    paintWorkspaceShareOptions();
+    return;
+  }
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    if (_workspaceShareOpen && _workspaceShareIndex >= 0 && matches[_workspaceShareIndex]) {
+      chooseWorkspaceShareUser(matches[_workspaceShareIndex]);
+      return;
+    }
+    submitWorkspaceShare();
+    return;
+  }
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    if (_workspaceShareOpen) {
+      _workspaceShareOpen = false;
+      paintWorkspaceShareOptions();
+      return;
+    }
+    closeWorkspaceShare();
+  }
 }
 
 async function submitWorkspaceShare() {
@@ -29239,8 +29659,17 @@ async function submitWorkspaceShare() {
   const error = document.getElementById('ws-share-error');
   const button = document.getElementById('ws-share-submit');
   const chosen = document.querySelector('input[name="ws-share-access"]:checked');
-  const email = input ? input.value : '';
+  const email = String(input ? input.value : '').trim().toLowerCase();
   const access = chosen ? chosen.value : 'view';
+  if (_workspaceUsers == null) {
+    if (error) error.textContent = 'Still loading users.';
+    return;
+  }
+  if (!_workspaceUsers.includes(email)) {
+    if (error) error.textContent = 'Choose a user from the list.';
+    openWorkspaceShareList();
+    return;
+  }
   if (button) button.disabled = true;
   try {
     const data = await workspaceRequest('/api/workspaces/' + encodeURIComponent(id) + '/share', {
@@ -29549,7 +29978,7 @@ function paintTicketViewerToggle() {
   const on = ticketViewerOn();
   button.classList.toggle('is-on', on);
   button.setAttribute('aria-pressed', on ? 'true' : 'false');
-  const state = button.querySelector('.ticket-viewer-state');
+  const state = button.querySelector('.viewer-flip-state');
   if (state) state.textContent = on ? 'On' : 'Off';
   button.title = on
     ? 'Ticket viewer is on. Ticket clicks open the viewer.'
@@ -30993,7 +31422,9 @@ document.addEventListener('keydown', event => {
 async function initApp() {
   bindJiraSearch();
   applyStoredMenuGroup('config');
-  applyStoredMenuGroup('resource-planning');
+  applyStoredMenuSection('config', 'general');
+  applyStoredMenuSection('config', 'app');
+  applyStoredMenuSection('config', 'planning');
   checkProxy();
   if (!S.log) S.log = [];
   if (!S.customProjects) S.customProjects = [];

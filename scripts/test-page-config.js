@@ -9,7 +9,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { createPageConfig, PAGE_CONFIGS, stripProjectEnabledFlags } = require('../lib/page-config');
+const { createPageConfig, PAGE_CONFIGS, stripProjectEnabledFlags, retainAdminConfig } = require('../lib/page-config');
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jira-dashboard-page-config-'));
 const pageConfig = createPageConfig({ configDir: tmpDir });
@@ -28,7 +28,7 @@ const state = {
   milestones: [{ id: 'sc', label: 'Scope Complete' }],
   enabled: ['key', 'summary'],
   customIds: { cf_devest: 'customfield_10204' },
-  connector: { releases: ['N2026.R1'], scheduleEnabled: true, intervals: { 'N2026.R1': 60 }, lastRun: { 'N2026.R1': 123 } },
+  connector: { releases: ['N2026.R1'], scheduleEnabled: true, intervals: { 'N2026.R1': 60 }, lastRun: { 'N2026.R1': 123 }, lastSync: { at: 123, pairs: ['N2026.R1 · NFS'] } },
   menuGroups: [
     { id: 'delivery', label: 'Products', categories: [], catchAll: true, pages: ['velocity', 'analytics'] },
     { id: 'quality', label: 'Quality', categories: ['Quality'], catchAll: false, pages: ['quality-insights'] },
@@ -58,6 +58,7 @@ const connector = JSON.parse(fs.readFileSync(path.join(tmpDir, 'connector.json')
 assert.strictEqual(connector.scheduleEnabled, true);
 assert.deepStrictEqual(connector.releases, ['N2026.R1']);
 assert.ok(!('lastRun' in connector));
+assert.ok(!('lastSync' in connector));
 assert.ok(!('connector' in connector));
 
 const stripped = pageConfig.stripFromState(state);
@@ -78,6 +79,7 @@ assert.strictEqual(merged.projectSettings.NFS.jql, 'project = NFS AND issuetype 
 assert.strictEqual(merged.releases[0].name, 'N2026.R1');
 assert.strictEqual(merged.connector.scheduleEnabled, true);
 assert.ok(!merged.connector.lastRun);
+assert.ok(!merged.connector.lastSync);
 assert.strictEqual(merged.menuGroups[0].label, 'Products');
 assert.deepStrictEqual(merged.menuGroups[1].pages, ['quality-insights']);
 assert.strictEqual(merged.creds.email, 'admin@example.com');
@@ -221,6 +223,32 @@ assert.strictEqual(savedManager.resources.people.find(person => person.name === 
 assert.strictEqual(savedManager.resources.teams[0].devManagerCountry, undefined);
 assert.ok(resourcePages.writeFromState({ resources: { teams: [], holidays: [], timeOff: [] } }).includes('resources.json'));
 assert.deepStrictEqual(JSON.parse(fs.readFileSync(resourceFile, 'utf8')).teams, []);
+
+const existingConfig = {
+  connector: { releases: ['A'], projects: ['P'], scheduleReleases: ['A'], scheduleEnabled: true, intervals: { A: 60 } },
+  customProjects: [{ key: 'X' }],
+  projectSettings: { X: { jql: 'project = X', enabled: true } },
+  releases: [{ name: 'A' }],
+  milestones: [{ id: 'm1' }],
+  enabled: ['summary'],
+  customIds: { summary: 'customfield_1' },
+};
+const incomingConfig = JSON.parse(JSON.stringify(existingConfig));
+incomingConfig.connector.releases = ['B'];
+incomingConfig.connector.scheduleEnabled = false;
+incomingConfig.projectSettings.X.jql = 'changed';
+incomingConfig.releases = [];
+incomingConfig.milestones = [];
+incomingConfig.enabled = [];
+incomingConfig.customIds = {};
+const keptConfig = retainAdminConfig(existingConfig, incomingConfig, { role: 'admin', email: 'admin@example.com' });
+assert.deepStrictEqual(keptConfig.connector.releases, ['A']);
+assert.strictEqual(keptConfig.connector.scheduleEnabled, true);
+assert.strictEqual(keptConfig.projectSettings.X.jql, 'project = X');
+assert.strictEqual(keptConfig.releases[0].name, 'A');
+assert.strictEqual(keptConfig.milestones[0].id, 'm1');
+assert.deepStrictEqual(keptConfig.enabled, ['summary']);
+assert.strictEqual(keptConfig.customIds.summary, 'customfield_1');
 
 fs.rmSync(tmpDir, { recursive: true, force: true });
 fs.rmSync(otherDir, { recursive: true, force: true });
