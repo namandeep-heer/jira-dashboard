@@ -203,6 +203,14 @@ body.theme-dark .theme-switch-btn:focus-visible { outline-color: #fff; }
 .connector-schedule-row select { width:100%; padding:6px 8px; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); font:inherit; }
 .connector-status { min-height:18px; margin-top:12px; font-size:12px; color:var(--text2); }
 .connector-preview { margin-top:16px; }
+.master-jira-card { margin-bottom: 16px; }
+.master-jira-card .desc { margin-bottom: 8px; }
+.master-jira-status { margin: 0 0 12px; font-size: 12px; color: var(--text2); }
+.master-jira-status.is-saved { color: var(--green); }
+.master-jira-fields { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.master-jira-fields .field-row { margin: 0; flex: 1 1 240px; min-width: 200px; }
+.master-jira-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.master-jira-card .msg { margin-top: 10px; }
 .connector-preview-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
 .connector-preview-count { font-size:12px; color:var(--text2); }
 .connector-preview-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:8px; }
@@ -289,6 +297,8 @@ html.sidebar-collapsed .nav-item { width: calc(100% - 8px); margin: 1px 4px; pad
 .ticket-viewer-toggle.is-on { color: var(--text); background: var(--blue-bg); }
 .ticket-viewer-toggle.is-on svg, .ticket-viewer-toggle.is-on .ticket-viewer-state { color: var(--blue); }
 html.sidebar-collapsed .ticket-viewer-state { display: none; }
+html.sidebar-collapsed .project-visibility-count { display: none; }
+.project-visibility-count { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text3); }
 #content:has(#page-ticket.active) { padding: 0; background: var(--bg2); }
 .ticket-page { padding: 14px 20px 36px; }
 .ticket-page ::selection { background: var(--blue-bg); color: var(--text); }
@@ -978,7 +988,16 @@ table.issues tr.is-just-created td { background: var(--bg2); }
 .ws-add-btn.has-workspace { color: var(--blue); background: var(--blue-bg); border-color: transparent; }
 .ws-add-btn.has-workspace svg { fill: currentColor; }
 .ws-count { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--text3); }
-.nav-item.active .ws-count { color: var(--text2); }
+.ws-access { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--text3); }
+.ws-access + .ws-count { margin-left: 6px; }
+.nav-item.active .ws-count, .nav-item.active .ws-access { color: var(--text2); }
+.ws-share-modes { display: flex; gap: 14px; margin-top: 10px; font-size: 13px; }
+.ws-share-modes label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.ws-create-panel input[type="radio"] { width: auto; }
+.ws-share-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; max-height: 180px; overflow-y: auto; }
+.ws-share-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ws-share-row > span:first-child { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-share-mode { font-size: 11px; color: var(--text3); white-space: nowrap; }
 #ws-picker { position: fixed; z-index: 1500; width: 280px; max-width: calc(100vw - 16px); background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 12px 32px rgba(0,0,0,.16); padding: 10px; }
 .ws-picker-title { font-size: 12px; font-weight: 600; margin-bottom: 8px; }
 .ws-picker-list { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; }
@@ -2045,6 +2064,10 @@ body.theme-dark .plan-shade.is-weekend, body.theme-dark .plan-date.is-weekend { 
 
 /* ── Section heading ── */
 .section-h { font-size: 13px; font-weight: 600; color: var(--text2); margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+.menu-page-columns { display: flex; align-items: flex-start; gap: 32px; }
+.menu-page-columns > section { flex: 1 1 0; min-width: 280px; max-width: 720px; }
+#menu-config-section[hidden] { display: none; }
+@media (max-width: 980px) { .menu-page-columns { flex-direction: column; } }
 .section-h::after { content:''; flex:1; height:0.5px; background:var(--border); }
 
 code { font-family: monospace; font-size: 12px; background: var(--bg3); padding: 1px 5px; border-radius: 4px; }
@@ -2082,6 +2105,15 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
     <div id="menu-groups"></div>
 
     <div id="menu-tools">
+      <button type="button" id="nav-setup" class="nav-item" data-page="setup" title="Jira Setup">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        <span class="nav-label">Jira Setup</span>
+      </button>
+      <button type="button" id="nav-menu" class="nav-item" data-page="menu" title="Menu">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/><polyline points="15 10 19 12 15 14"/></svg>
+        <span class="nav-label">Menu</span>
+        <span class="project-visibility-count" id="project-visibility-count"></span>
+      </button>
       <button type="button" id="ticket-viewer-toggle" class="nav-item ticket-viewer-toggle is-on" aria-pressed="true" title="Ticket viewer is on. Ticket clicks open the viewer." onclick="toggleTicketViewer()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h5"/></svg>
         <span class="nav-label">Ticket viewer</span>
@@ -2105,10 +2137,6 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
             <span class="nav-label">Projects</span>
           </button>
-          <button type="button" class="nav-item" id="nav-menu" data-page="menu" title="Menu">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/><polyline points="15 10 19 12 15 14"/></svg>
-            <span class="nav-label">Menu</span>
-          </button>
           <button type="button" class="nav-item" id="nav-releases-config" data-page="releases-config" title="Releases">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
             <span class="nav-label">Releases</span>
@@ -2125,10 +2153,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             <span class="nav-label">Field Configuration</span>
           </button>
-          <button type="button" class="nav-item" id="nav-setup" data-page="setup" title="Jira Setup">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
-            <span class="nav-label">Jira Setup</span>
-          </button>
+
         </div>
       </div>
       <div class="nav-group is-collapsed" data-group="resource-planning">
@@ -2264,7 +2289,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <div class="ws-create-backdrop" onclick="closeCreateWorkspace()"></div>
       <div class="ws-create-panel" role="dialog" aria-modal="true" aria-labelledby="ws-create-title">
         <h2 id="ws-create-title">New workspace</h2>
-        <p class="ws-kicker">Name a list of tickets you are watching or tracking. Everyone who signs in on this machine can see it.</p>
+        <p class="ws-kicker">Name a list of tickets you are watching or tracking. Only you can see it until you share it.</p>
         <input id="ws-create-name" type="text" maxlength="60" placeholder="Closing watch" aria-label="Workspace name" onkeydown="onCreateWorkspaceKey(event)">
         <p id="ws-create-error" class="ws-error"></p>
         <div class="ws-create-foot">
@@ -2283,6 +2308,25 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         <div class="ws-create-foot">
           <button type="button" class="btn btn-sm" onclick="closeWorkspaceRename()">Cancel</button>
           <button type="button" class="btn btn-sm primary" id="ws-rename-submit" onclick="commitWorkspaceRename()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ws-share-root" hidden>
+      <div class="ws-create-backdrop" onclick="closeWorkspaceShare()"></div>
+      <div class="ws-create-panel" role="dialog" aria-modal="true" aria-labelledby="ws-share-title">
+        <h2 id="ws-share-title">Share workspace</h2>
+        <p class="ws-kicker">Type a dashboard account email. View only can open the folder. Can edit can rename it and add or remove tickets. Sharing the same email again changes that access.</p>
+        <input id="ws-share-email" type="email" maxlength="200" placeholder="name@company.com" aria-label="Email" onkeydown="onWorkspaceShareKey(event)">
+        <div class="ws-share-modes" role="radiogroup" aria-label="Access">
+          <label><input type="radio" name="ws-share-access" value="view" checked> View only</label>
+          <label><input type="radio" name="ws-share-access" value="edit"> Can edit</label>
+        </div>
+        <p id="ws-share-error" class="ws-error"></p>
+        <div id="ws-share-list"></div>
+        <div class="ws-create-foot">
+          <button type="button" class="btn btn-sm" onclick="closeWorkspaceShare()">Close</button>
+          <button type="button" class="btn btn-sm primary" id="ws-share-submit" onclick="submitWorkspaceShare()">Share</button>
         </div>
       </div>
     </div>
@@ -2594,18 +2638,18 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             </div>
           </div>
 
-          <!-- Jira credentials -->
+          <!-- Your Jira token. Write-back uses this. Sync uses the master token. -->
           <div class="card">
-            <h2>Jira credentials</h2>
-            <p class="desc">The API token is encrypted in data/store.json. The proxy forwards requests to your Jira using Basic Auth.</p>
-            <p class="desc">Jira base URL is managed by the proxy configuration. Enter only the Jira email and API token here.</p>
+            <h2>Your Jira token</h2>
+            <p class="desc">This token is yours. Edits, new tickets, and comments are written to Jira with it. Sync does not use it.</p>
+            <p class="desc">Jira base URL is managed by the proxy configuration. Enter the Jira email and API token for your account.</p>
             <div class="field-row">
               <label>Email</label>
               <input type="email" id="inp-email" placeholder="you@company.com" />
             </div>
             <div class="field-row">
               <label>API token &nbsp;<a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank">Generate ↗</a></label>
-              <input type="password" id="inp-token" placeholder="Atlassian API token" />
+              <input type="password" id="inp-token" placeholder="Atlassian API token" autocomplete="off" />
             </div>
             <div class="setup-actions">
               <button class="btn primary" onclick="saveCredentials()">
@@ -2628,6 +2672,26 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         <div id="connector-page">
           <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Jira Connector</h2>
           <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:18px">Sync selected market releases and projects from Jira. A project is queried only when that market release is enabled on it, using its include mode (market, patches, or both). Scheduled sync runs while this dashboard is open. Selections are saved to <strong>config/connector.json</strong>.</p>
+          <div class="connector-card master-jira-card" id="master-jira-card" hidden>
+            <h3>Master Jira token</h3>
+            <p class="desc">Sync reads Jira with this token. Ticket edits use each person's own token.</p>
+            <p class="master-jira-status" id="master-jira-status">No master token saved.</p>
+            <div class="master-jira-fields">
+              <div class="field-row">
+                <label for="master-jira-email">Email</label>
+                <input type="email" id="master-jira-email" placeholder="sync@company.com" autocomplete="off" />
+              </div>
+              <div class="field-row">
+                <label for="master-jira-token">API token</label>
+                <input type="password" id="master-jira-token" placeholder="Atlassian API token" autocomplete="new-password" spellcheck="false" />
+              </div>
+              <div class="master-jira-actions">
+                <button class="btn primary" type="button" onclick="saveMasterCredentials()">Save</button>
+                <button class="btn" type="button" onclick="testMasterConnection()">Test connection</button>
+              </div>
+            </div>
+            <div class="msg" id="master-jira-msg"></div>
+          </div>
           <div class="connector-grid">
             <div class="connector-card">
               <h3>Manual sync</h3>
@@ -2697,19 +2761,35 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       </div>
 
       <div class="page" id="page-menu">
-        <div style="max-width:760px">
+        <div>
           <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Menu</h2>
-          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">
-            Each main item collapses. Inside it, projects are listed first, then insights. A project category is listed under the first menu item that names it. Categories that no item names stay on the item that includes remaining categories.
-            <br><strong>Saved to config/menu.json</strong>
-          </p>
-          <div id="menu-config-list" style="display:flex;flex-direction:column;gap:12px"></div>
-          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
-            <button class="btn btn-sm" type="button" onclick="addMenuGroup()">Add menu item</button>
-            <button class="btn btn-sm primary" type="button" onclick="saveMenuConfig()">Save menu</button>
-            <button class="btn btn-sm" type="button" onclick="resetMenuConfig()">Reset to defaults</button>
+          <div class="menu-page-columns">
+          <section id="menu-config-section" hidden>
+            <h3 class="section-h">Config</h3>
+            <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">
+              Each main item collapses. Inside it, projects are listed first, then insights. A project category is listed under the first menu item that names it. Categories that no item names stay on the item that includes remaining categories.
+              <br><strong>Saved to config/menu.json</strong>
+            </p>
+            <div id="menu-config-list" style="display:flex;flex-direction:column;gap:12px"></div>
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+              <button class="btn btn-sm" type="button" onclick="addMenuGroup()">Add menu item</button>
+              <button class="btn btn-sm primary" type="button" onclick="saveMenuConfig()">Save menu</button>
+              <button class="btn btn-sm" type="button" onclick="resetMenuConfig()">Reset to defaults</button>
+            </div>
+            <div id="menu-config-msg" style="margin-top:10px;font-size:13px;color:var(--text3)"></div>
+          </section>
+          <section id="menu-settings-section">
+            <h3 class="section-h">Menu Settings</h3>
+            <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">
+              Choose which projects you see. Uncheck a project to hide it for you. It stays enabled, and other people still see it.
+            </p>
+            <div id="menu-settings-list" style="display:flex;flex-direction:column;gap:8px"></div>
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+              <button class="btn btn-sm" type="button" onclick="showAllProjectsForMe()">Show all projects</button>
+            </div>
+            <div id="menu-settings-msg" style="margin-top:10px;font-size:13px;color:var(--text3)"></div>
+          </section>
           </div>
-          <div id="menu-config-msg" style="margin-top:10px;font-size:13px;color:var(--text3)"></div>
         </div>
       </div>
 
@@ -3062,12 +3142,12 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                   </div>
                 </div>
               </div>
-              <select id="qi-phase-period" class="section-control" onchange="renderPhaseTimeline()">
+              <select id="qi-phase-period" class="section-control" onchange="onGraphControlChange(renderPhaseTimeline)">
                 <option value="day">By Day</option>
                 <option value="week" selected>By Week</option>
                 <option value="month">By Month</option>
               </select>
-              <select id="qi-phase-range" class="section-control" onchange="renderPhaseTimeline()">
+              <select id="qi-phase-range" class="section-control" onchange="onGraphControlChange(renderPhaseTimeline)">
                 <option value="milestones" selected>Release milestones</option>
                 <option value="30">Last 30 days</option>
                 <option value="60">Last 60 days</option>
@@ -3150,11 +3230,11 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 </div>
               </div>
             </div>
-            <select id="qi-log-period" class="section-control" onchange="renderDailyProgress()">
+            <select id="qi-log-period" class="section-control" onchange="onGraphControlChange(renderDailyProgress)">
               <option value="day">By Day</option>
               <option value="week" selected>By Week</option>
             </select>
-            <select id="qi-log-range" class="section-control" onchange="renderDailyProgress()">
+            <select id="qi-log-range" class="section-control" onchange="onGraphControlChange(renderDailyProgress)">
               <option value="30">Last 30 days</option>
               <option value="60">Last 60 days</option>
               <option value="90" selected>Last 90 days</option>
@@ -3513,12 +3593,12 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                   </div>
                 </div>
               </div>
-              <select id="phase-period" class="section-control" onchange="renderPhaseTimeline()">
+              <select id="phase-period" class="section-control" onchange="onGraphControlChange(renderPhaseTimeline)">
                 <option value="day">By Day</option>
                 <option value="week" selected>By Week</option>
                 <option value="month">By Month</option>
               </select>
-              <select id="phase-range" class="section-control" onchange="renderPhaseTimeline()">
+              <select id="phase-range" class="section-control" onchange="onGraphControlChange(renderPhaseTimeline)">
                 <option value="milestones" selected>Release milestones</option>
                 <option value="30">Last 30 days</option>
                 <option value="60">Last 60 days</option>
@@ -3587,11 +3667,11 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 </div>
               </div>
             </div>
-            <select id="log-period" class="section-control" onchange="renderDailyProgress()">
+            <select id="log-period" class="section-control" onchange="onGraphControlChange(renderDailyProgress)">
               <option value="day">By Day</option>
               <option value="week" selected>By Week</option>
             </select>
-            <select id="log-range" class="section-control" onchange="renderDailyProgress()">
+            <select id="log-range" class="section-control" onchange="onGraphControlChange(renderDailyProgress)">
               <option value="30">Last 30 days</option>
               <option value="60">Last 60 days</option>
               <option value="90" selected>Last 90 days</option>
@@ -3624,22 +3704,22 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 </div>
               </div>
             </div>
-            <select id="scope-period" class="section-control" onchange="renderScopeChange()">
+            <select id="scope-period" class="section-control" onchange="onGraphControlChange(renderScopeChange)">
               <option value="day">By Day</option>
               <option value="week" selected>By Week</option>
               <option value="month">By Month</option>
             </select>
-            <select id="scope-range" class="section-control" onchange="renderScopeChange()">
+            <select id="scope-range" class="section-control" onchange="onGraphControlChange(renderScopeChange)">
               <option value="30">Last 30 days</option>
               <option value="90" selected>Last 90 days</option>
               <option value="180">Last 6 months</option>
               <option value="365">Last year</option>
             </select>
-            <select id="scope-measure" class="section-control" onchange="renderScopeChange()">
+            <select id="scope-measure" class="section-control" onchange="onGraphControlChange(renderScopeChange)">
               <option value="count" selected>By count</option>
               <option value="effort">By effort</option>
             </select>
-            <select id="scope-breakdown" class="section-control" title="Break down added and removed scope" onchange="renderScopeChange()">
+            <select id="scope-breakdown" class="section-control" title="Break down added and removed scope" onchange="onGraphControlChange(renderScopeChange)">
               <option value="custcom" selected>Customer commitment</option>
               <option value="scope">Scope commitment</option>
               <option value="priority">Priority</option>
@@ -4411,6 +4491,7 @@ function updateAuthIndicator() {
   const gate = document.getElementById('auth-gate');
   if (gate) gate.classList.toggle('hidden', !!_dashboardUser);
   applyConfigSection();
+  paintMasterJiraCard();
 }
 
 function applyConfigSection() {
@@ -4420,7 +4501,7 @@ function applyConfigSection() {
 
 function configPageForRole(id) {
   if (!CONFIG_PAGES.has(id) || isAdmin()) return id;
-  const project = getAllProjects()[0];
+  const project = getViewProjects()[0];
   return project ? project.id : 'analytics';
 }
 
@@ -5157,16 +5238,33 @@ function getAllProjects() {
   return [...PROJECTS, ...custom].filter(isProjectVisible);
 }
 
+let _hiddenProjectKeys = [];
+
+function hiddenProjectSet() {
+  return new Set(_hiddenProjectKeys);
+}
+
+function isProjectHiddenForMe(key) {
+  return hiddenProjectSet().has(key);
+}
+
+function getViewProjects() {
+  const hidden = hiddenProjectSet();
+  const all = getAllProjects();
+  if (!hidden.size) return all;
+  return all.filter(proj => !hidden.has(proj.key));
+}
+
 function isQualityDashboardProject(proj) {
   return String(proj && proj.category || '').trim().toLowerCase() === 'quality';
 }
 
 function getDeliveryProjects() {
-  return getAllProjects().filter(p => !isQualityDashboardProject(p));
+  return getViewProjects().filter(p => !isQualityDashboardProject(p));
 }
 
 function getQualityProjects() {
-  return getAllProjects().filter(isQualityDashboardProject);
+  return getViewProjects().filter(isQualityDashboardProject);
 }
 
 function isQualityInsightPage() {
@@ -5237,6 +5335,7 @@ function renderConnectorPage() {
     return `<label class="connector-schedule-row"><span class="connector-option"><input type="checkbox" data-schedule-release="${esc(name)}"${state.scheduleReleases.includes(name) ? ' checked' : ''} onchange="updateConnectorSelections()"><span class="connector-option-copy"><span>${esc(name)}</span><span class="connector-option-meta">${esc(formatReleasePatchSummary(release))}</span></span></span><select data-interval-release="${esc(name)}" onchange="updateConnectorSelections()"><option value="15"${interval === 15 ? ' selected' : ''}>Every 15 minutes</option><option value="30"${interval === 30 ? ' selected' : ''}>Every 30 minutes</option><option value="60"${interval === 60 ? ' selected' : ''}>Every hour</option><option value="180"${interval === 180 ? ' selected' : ''}>Every 3 hours</option><option value="360"${interval === 360 ? ' selected' : ''}>Every 6 hours</option><option value="720"${interval === 720 ? ' selected' : ''}>Every 12 hours</option><option value="1440"${interval === 1440 ? ' selected' : ''}>Every day</option></select></label>`;
   }).join('') || '<span style="font-size:12px;color:var(--text3)">Add market releases in Config &gt; Releases first.</span>';
   renderConnectorSyncPreview();
+  paintMasterJiraCard();
   persist();
 }
 
@@ -5950,8 +6049,10 @@ function startSyncStatusTimer() {
 }
 
 function getDefaultProjectPage() {
-  const p = getAllProjects()[0];
-  return p ? p.id : 'setup';
+  const visible = getViewProjects()[0];
+  if (visible) return visible.id;
+  if (getAllProjects()[0]) return 'analytics';
+  return 'setup';
 }
 
 function persist() {
@@ -6033,6 +6134,13 @@ function getStoredState() {
   });
   state.creds = { ...(state.creds || {}) };
   delete state.creds.token;
+  [
+    'analyticsViews', 'analyticsCardCols', 'breakdownAxis', 'breakdownCustomer', 'analyticsProjects',
+    'clarityScopes', 'qiClarityScopes', 'scopeChartOptions', 'scopeChartFilters', 'scopeProjects',
+    'phaseSelectedMilestones', 'phaseTrendVisible', 'qiPhaseTrendVisible', 'phaseDrillByProject',
+    'phaseProjectVisible', 'phaseDetailsView', 'logDetailsView', 'qiHistoryPeriod', 'qiHistoryVisible',
+    'qiHistorySeries',
+  ].forEach(key => { delete state[key]; });
   return state;
 }
 
@@ -6114,6 +6222,14 @@ async function loadStoredState() {
         token: data.credentials.token
       };
     }
+    const master = data.masterJira && typeof data.masterJira === 'object' ? data.masterJira : {};
+    _masterJira = {
+      configured: !!master.configured,
+      jiraEmail: master.jiraEmail ? String(master.jiraEmail) : '',
+      updatedAt: master.updatedAt || null,
+      token: isSuperAdmin() && master.token ? String(master.token) : '',
+    };
+    paintMasterJiraCard();
     return true;
   } catch (err) {
     _storeError = err.message;
@@ -6986,8 +7102,9 @@ function nav(id, opts = {}) {
     if (S._ticketKey && !(S._ticketIssue && String(S._ticketIssue.key || '').toUpperCase() === S._ticketKey)) loadTicketPage(S._ticketKey);
   } else if (id === 'setup') {
     document.getElementById('topbar-title').textContent = 'Jira Setup';
-    document.getElementById('inp-email').value = S.creds.email;
-    document.getElementById('inp-token').value = S.creds.token;
+    document.getElementById('inp-email').value = S.creds.email || '';
+    document.getElementById('inp-token').value = S.creds.token || '';
+    paintMasterJiraCard();
     checkProxy();
   } else if (isWorkspacePageId(id)) {
     const ws = workspaceByPage(id);
@@ -7241,22 +7358,48 @@ function cancelRefresh() {
 }
 
 // ── Credentials ──────────────────────────────────────────────────────────────
+// Personal token is used for write-back. The master token is used for sync.
+let _masterJira = { configured: false, jiraEmail: '', updatedAt: null, token: '' };
+
+function paintMasterJiraCard() {
+  const card = document.getElementById('master-jira-card');
+  if (!card) return;
+  const show = isSuperAdmin();
+  const status = document.getElementById('master-jira-status');
+  const email = document.getElementById('master-jira-email');
+  const token = document.getElementById('master-jira-token');
+  card.hidden = !show;
+  if (!show) {
+    if (token) token.value = '';
+    return;
+  }
+  if (email && _masterJira.jiraEmail && document.activeElement !== email) email.value = _masterJira.jiraEmail;
+  if (token && document.activeElement !== token) token.value = _masterJira.token || '';
+  if (token) token.placeholder = 'Atlassian API token';
+  if (status) {
+    status.classList.toggle('is-saved', !!_masterJira.configured);
+    status.textContent = _masterJira.configured
+      ? 'Saved for ' + (_masterJira.jiraEmail || 'the sync account') + '.'
+      : 'No master token saved.';
+  }
+}
+
 async function saveCredentials() {
   const url   = _jiraBaseUrl;
   const email = document.getElementById('inp-email').value.trim();
   const token = document.getElementById('inp-token').value.trim();
   const msg   = document.getElementById('setup-msg');
-  if (!isAdmin()) { msg.className='msg err'; msg.textContent='Only dashboard admins can change configuration.'; return; }
-  if (!url || !email || !token) { msg.className='msg err'; msg.textContent='Fill in all three fields.'; return; }
-  S.creds = { url, email, token };
-  const saved = await persistNow();
-  let credentialSaved = saved;
-  if (saved && _dashboardUser) {
-    try { await saveUserCredentials(email, token); }
-    catch (err) { credentialSaved = false; _storeError = err.message; }
+  if (!url || !email || !token) { msg.className='msg err'; msg.textContent='Enter your Jira email and API token.'; return; }
+  msg.className = 'msg'; msg.style.display = 'block'; msg.textContent = 'Saving…';
+  try {
+    await saveUserCredentials(email, token);
+    S.creds = { url, email, token };
+    msg.className = 'msg ok';
+    msg.textContent = 'Saved. Edits, new tickets, and comments use this token.';
+  } catch (err) {
+    msg.className = 'msg err';
+    msg.textContent = err.message || 'Could not save that token.';
   }
-  msg.className = credentialSaved ? 'msg ok' : 'msg err';
-  msg.textContent = credentialSaved ? '✓ Token encrypted in data/store.json.' : '✗ Failed to save credentials locally.';
 }
 
 async function testConnection() {
@@ -7264,24 +7407,93 @@ async function testConnection() {
   const email = document.getElementById('inp-email').value.trim();
   const token = document.getElementById('inp-token').value.trim();
   const msg   = document.getElementById('setup-msg');
-  if (!url||!email||!token) { msg.className='msg err'; msg.textContent='Fill in all fields first.'; return; }
+  if (!url||!email||!token) { msg.className='msg err'; msg.textContent='Enter your Jira email and API token.'; return; }
   msg.className='msg'; msg.style.display='block'; msg.textContent='Testing…';
 
   const result = await jiraFetch(url + '/rest/api/3/myself', email, token);
   if (result.ok) {
     const d = await result.json().catch(()=>({}));
-    msg.className='msg ok'; msg.textContent='✓ Connected as ' + (d.displayName || d.emailAddress || 'unknown user');
-    S.creds = { url, email, token };
-    const saved = await persistNow();
-    let credentialSaved = saved;
-    if (saved && _dashboardUser) {
-      try { await saveUserCredentials(email, token); }
-      catch (err) { credentialSaved = false; _storeError = err.message; }
+    msg.className='msg ok'; msg.textContent='Connected as ' + (d.displayName || d.emailAddress || 'unknown user');
+    try {
+      await saveUserCredentials(email, token);
+      S.creds = { url, email, token };
+    } catch (err) {
+      msg.textContent = 'Connected, but the token could not be saved. ' + (err.message || '');
     }
-    if (!credentialSaved) msg.textContent = '✗ Connected, but credentials could not be saved.';
   } else {
-    msg.className='msg err'; msg.textContent='✗ HTTP ' + result.status + ' — check credentials or proxy.';
+    msg.className='msg err'; msg.textContent='HTTP ' + result.status + ' — check the email and API token.';
   }
+}
+
+async function saveMasterCredentials() {
+  if (!isSuperAdmin()) return;
+  const email = document.getElementById('master-jira-email').value.trim();
+  const token = document.getElementById('master-jira-token').value.trim();
+  const msg = document.getElementById('master-jira-msg');
+  if (!email || !token) {
+    msg.className = 'msg err';
+    msg.textContent = _masterJira.configured
+      ? 'Enter a new API token to replace the saved one.'
+      : 'Enter the master Jira email and API token.';
+    return;
+  }
+  msg.className = 'msg';
+  msg.style.display = 'block';
+  msg.textContent = 'Saving…';
+  const response = await authFetch('/api/jira/master', {
+    method: 'PUT',
+    body: JSON.stringify({ email, token }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    msg.className = 'msg err';
+    msg.textContent = data.error || 'Could not save the master token.';
+    return;
+  }
+  _masterJira = {
+    configured: true,
+    jiraEmail: data.jiraEmail || email,
+    updatedAt: data.updatedAt || null,
+    token,
+  };
+  paintMasterJiraCard();
+  msg.className = 'msg ok';
+  msg.textContent = 'Master token saved. Sync uses it.';
+}
+
+async function testMasterConnection() {
+  if (!isSuperAdmin()) return;
+  const email = document.getElementById('master-jira-email').value.trim();
+  const token = document.getElementById('master-jira-token').value.trim();
+  const msg = document.getElementById('master-jira-msg');
+  if (!token && !_masterJira.configured) {
+    msg.className = 'msg err';
+    msg.textContent = 'Enter the master Jira email and API token to test them.';
+    return;
+  }
+  if (token && !email) {
+    msg.className = 'msg err';
+    msg.textContent = 'Enter the email for that API token.';
+    return;
+  }
+  msg.className = 'msg';
+  msg.style.display = 'block';
+  msg.textContent = 'Testing…';
+  const response = await authFetch('/api/jira/master/test', {
+    method: 'POST',
+    body: JSON.stringify(token ? { email, token } : {}),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    msg.className = 'msg err';
+    msg.textContent = data.error || 'Jira rejected that email and API token.';
+    return;
+  }
+  const who = data.displayName || data.emailAddress || 'the saved account';
+  msg.className = 'msg ok';
+  msg.textContent = token
+    ? 'Connected as ' + who + '. Save to use this token for sync.'
+    : 'Connected as ' + who + '.';
 }
 
 // ── Jira fetch via proxy ─────────────────────────────────────────────────────
@@ -7314,7 +7526,7 @@ function autoMapFieldsFromNames(names) {
 }
 
 async function fetchIssues(proj, autoFetchAll = false, releaseName) {
-  const { url, email, token } = S.creds;
+  const url = S.creds.url || _jiraBaseUrl;
   if (!url) return { err: 'not_configured' };
 
   const jql = getEffectiveProjectJql(proj, releaseName);
@@ -7325,13 +7537,11 @@ async function fetchIssues(proj, autoFetchAll = false, releaseName) {
   let isLast = false;
 
   try {
-    const auth = btoa(unescape(encodeURIComponent(email + ':' + token)));
-
     async function finishFetch(extra = {}) {
       console.log('[fetchIssues] Complete. Total issues:', allIssues.length);
       // Search expand=changelog is capped; fill in full history when truncated so
       // recent movements (e.g. "today") are not missing for busy tickets.
-      await hydrateTruncatedChangelogs(allIssues, url, auth);
+      await hydrateTruncatedChangelogs(allIssues);
       allIssues = allIssues.map(slimIssueForCache);
       return {
         issues: allIssues,
@@ -7343,7 +7553,7 @@ async function fetchIssues(proj, autoFetchAll = false, releaseName) {
     }
     
     // First fetch
-    const firstResponse = await fetchJiraBatch(url, auth, jql, startAt, maxResults, nextPageToken);
+    const firstResponse = await fetchJiraBatch(jql, startAt, maxResults, nextPageToken);
     if (firstResponse.err) return firstResponse;
     
     allIssues = firstResponse.issues || [];
@@ -7360,7 +7570,7 @@ async function fetchIssues(proj, autoFetchAll = false, releaseName) {
       console.log('[fetchIssues] Auto-fetch mode enabled, fetching all batches...');
       
       while (!isLast && nextPageToken) {
-        const batchResponse = await fetchJiraBatch(url, auth, jql, 0, maxResults, nextPageToken);
+        const batchResponse = await fetchJiraBatch(jql, 0, maxResults, nextPageToken);
         if (batchResponse.err) {
           return finishFetch({
             partial: true,
@@ -7402,7 +7612,7 @@ async function fetchIssues(proj, autoFetchAll = false, releaseName) {
         }
         
         // Fetch next batch
-        const batchResponse = await fetchJiraBatch(url, auth, jql, 0, maxResults, nextPageToken);
+        const batchResponse = await fetchJiraBatch(jql, 0, maxResults, nextPageToken);
         if (batchResponse.err) {
           return finishFetch({
             partial: true,
@@ -7425,7 +7635,26 @@ async function fetchIssues(proj, autoFetchAll = false, releaseName) {
   }
 }
 
-async function fetchJiraBatch(url, auth, jql, startAt, maxResults, nextPageToken = null) {
+async function jiraSyncRequest(path, options) {
+  const method = options && options.method ? options.method : 'GET';
+  const body = options ? options.body : undefined;
+  return authFetch('/api/jira/sync', {
+    method: 'POST',
+    body: JSON.stringify({ path, method, body }),
+  });
+}
+
+async function syncErrorText(response) {
+  const text = await response.text().catch(() => '');
+  if (!text) return 'HTTP ' + response.status;
+  try {
+    const data = JSON.parse(text);
+    if (data && data.error) return data.error;
+  } catch (_) { /* upstream body */ }
+  return 'HTTP ' + response.status + ': ' + text.slice(0, 300);
+}
+
+async function fetchJiraBatch(jql, startAt, maxResults, nextPageToken = null) {
   // Match the exact format that works in the original code
   const payload = { 
     jql: jql, 
@@ -7444,26 +7673,14 @@ async function fetchJiraBatch(url, auth, jql, startAt, maxResults, nextPageToken
     payload.nextPageToken = nextPageToken;
   }
   
-  const body = JSON.stringify(payload);
-  
   try {
-    const proxyUrl = PROXY + '?target=' + encodeURIComponent(url + '/rest/api/3/search/jql');
     console.log('[fetchJiraBatch] Requesting:', { startAt, maxResults, nextPageToken: nextPageToken ? 'present' : 'null', jqlPreview: jql.substring(0, 80) });
-    
-    const r = await fetch(proxyUrl, {
-      method: 'POST',
-      headers: { 
-        'Authorization': 'Basic ' + auth, 
-        'Accept': 'application/json', 
-        'Content-Type': 'application/json' 
-      },
-      body,
-    });
+    const r = await jiraSyncRequest('/rest/api/3/search/jql', { method: 'POST', body: payload });
     
     if (!r.ok) { 
-      const t = await r.text().catch(()=>''); 
-      console.error('[fetchJiraBatch] Error response:', r.status, t);
-      return { err: 'HTTP ' + r.status + (t ? ': ' + t.slice(0,300) : '') }; 
+      const message = await syncErrorText(r);
+      console.error('[fetchJiraBatch] Error response:', r.status, message);
+      return { err: message }; 
     }
     
     const json = await r.json();
@@ -7541,23 +7758,19 @@ function normalizeChangelogHistory(h) {
 }
 
 /** Fetch full changelog for one issue (paginated). Returns histories array or null on failure. */
-async function fetchFullIssueChangelog(baseUrl, auth, issueKey) {
+async function fetchFullIssueChangelog(issueKey) {
   const pageSize = 100;
   let startAt = 0;
   let total = Infinity;
   const histories = [];
 
   while (startAt < total) {
-    const target = baseUrl.replace(/\/$/, '')
-      + '/rest/api/3/issue/' + encodeURIComponent(issueKey)
+    const path = '/rest/api/3/issue/' + encodeURIComponent(issueKey)
       + '/changelog?startAt=' + startAt + '&maxResults=' + pageSize;
-    const proxyUrl = PROXY + '?target=' + encodeURIComponent(target);
-    const r = await fetch(proxyUrl, {
-      headers: { 'Authorization': 'Basic ' + auth, 'Accept': 'application/json' },
-    });
+    const r = await jiraSyncRequest(path, { method: 'GET' });
     if (!r.ok) {
-      const t = await r.text().catch(() => '');
-      console.warn('[changelog]', issueKey, 'HTTP', r.status, t.slice(0, 200));
+      const message = await syncErrorText(r);
+      console.warn('[changelog]', issueKey, message);
       return null;
     }
     const json = await r.json();
@@ -7576,7 +7789,7 @@ async function fetchFullIssueChangelog(baseUrl, auth, issueKey) {
  * Returns Map<issueId string, histories[]>. Paginates via nextPageToken.
  * @param {string[]|null} fieldIds  When set (e.g. ['status']), only those fields.
  */
-async function fetchBulkChangelogs(baseUrl, auth, issueIdsOrKeys, fieldIds = ['status']) {
+async function fetchBulkChangelogs(issueIdsOrKeys, fieldIds = ['status']) {
   const byIssueId = new Map();
   let nextPageToken = null;
   let pageGuard = 0;
@@ -7589,20 +7802,9 @@ async function fetchBulkChangelogs(baseUrl, auth, issueIdsOrKeys, fieldIds = ['s
     if (fieldIds && fieldIds.length) body.fieldIds = fieldIds;
     if (nextPageToken) body.nextPageToken = nextPageToken;
 
-    const target = baseUrl.replace(/\/$/, '') + '/rest/api/3/changelog/bulkfetch';
-    const proxyUrl = PROXY + '?target=' + encodeURIComponent(target);
-    const r = await fetch(proxyUrl, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Basic ' + auth,
-        'Accept': 'application/json',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
+    const r = await jiraSyncRequest('/rest/api/3/changelog/bulkfetch', { method: 'POST', body });
     if (!r.ok) {
-      const t = await r.text().catch(() => '');
-      throw new Error('bulkfetch HTTP ' + r.status + (t ? ': ' + t.slice(0, 300) : ''));
+      throw new Error(await syncErrorText(r));
     }
     const json = await r.json();
     (json.issueChangeLogs || []).forEach(block => {
@@ -7645,7 +7847,7 @@ async function mapPool(items, concurrency, worker) {
  * Replace search-expanded (truncated) changelogs with full status history.
  * Uses bulkfetch for speed; falls back to per-issue /changelog when needed.
  */
-async function hydrateTruncatedChangelogs(issues, baseUrl, auth) {
+async function hydrateTruncatedChangelogs(issues) {
   if (!issues?.length) return { hydrated: 0, failed: 0 };
 
   const byId = new Map();
@@ -7667,11 +7869,11 @@ async function hydrateTruncatedChangelogs(issues, baseUrl, auth) {
   try {
     for (let i = 0; i < keys.length; i += BATCH) {
       const batchKeys = keys.slice(i, i + BATCH);
-      let byIssueId = await fetchBulkChangelogs(baseUrl, auth, batchKeys, ['status', 'fixVersions']);
+      let byIssueId = await fetchBulkChangelogs(batchKeys, ['status', 'fixVersions']);
       // Some sites reject/ignore fieldIds — retry without filter if empty
       if (byIssueId.size === 0) {
         console.warn('[changelog] bulkfetch status filter returned empty; retrying without fieldIds');
-        byIssueId = await fetchBulkChangelogs(baseUrl, auth, batchKeys, null);
+        byIssueId = await fetchBulkChangelogs(batchKeys, null);
       }
 
       batchKeys.forEach(key => {
@@ -7716,7 +7918,7 @@ async function hydrateTruncatedChangelogs(issues, baseUrl, auth) {
     console.log('[changelog] Per-issue fallback for', fallbackUnique.length, 'issue(s)');
     await mapPool(fallbackUnique, 4, async (issue) => {
       try {
-        const histories = await fetchFullIssueChangelog(baseUrl, auth, issue.key);
+        const histories = await fetchFullIssueChangelog(issue.key);
         if (!histories) { failed++; return; }
         const keptHistories = histories
           .map(h => ({
@@ -8454,6 +8656,9 @@ function rememberUserPreferences(data) {
     columnViews,
     sortConfigs,
   };
+  _hiddenProjectKeys = Array.isArray(data && data.hiddenProjects) ? data.hiddenProjects.filter(key => typeof key === 'string' && key) : [];
+  applyGraphPrefs(data && data.graphs);
+  paintProjectVisibilityButton();
   paintTicketViewerToggle();
   if (!S._projSort) S._projSort = {};
   Object.entries(projectSorts).forEach(([key, levels]) => {
@@ -8461,6 +8666,158 @@ function rememberUserPreferences(data) {
     if (clean.length) S._projSort[key] = { levels: clean };
     else if (Array.isArray(levels)) S._projSort[key] = { none: true, levels: [] };
   });
+}
+
+const GRAPH_PREF_KEYS = [
+  'analyticsViews', 'analyticsCardCols', 'breakdownAxis', 'breakdownCustomer', 'analyticsProjects',
+  'clarityScopes', 'qiClarityScopes', 'scopeChartOptions', 'scopeChartFilters', 'scopeProjects',
+  'phaseSelectedMilestones', 'phaseTrendVisible', 'qiPhaseTrendVisible', 'phaseDrillByProject',
+  'phaseProjectVisible', 'phaseDetailsView', 'logDetailsView', 'qiHistoryPeriod', 'qiHistoryVisible',
+  'qiHistorySeries',
+];
+const GRAPH_CONTROL_IDS = {
+  phasePeriod: 'phase-period',
+  phaseRange: 'phase-range',
+  qiPhasePeriod: 'qi-phase-period',
+  qiPhaseRange: 'qi-phase-range',
+  logPeriod: 'log-period',
+  logRange: 'log-range',
+  qiLogPeriod: 'qi-log-period',
+  qiLogRange: 'qi-log-range',
+  scopePeriod: 'scope-period',
+  scopeRange: 'scope-range',
+  scopeMeasure: 'scope-measure',
+  scopeBreakdown: 'scope-breakdown',
+};
+let _graphSaveTimer = null;
+let _graphApplying = false;
+
+function readGraphControls() {
+  const controls = {};
+  Object.keys(GRAPH_CONTROL_IDS).forEach(key => {
+    const el = document.getElementById(GRAPH_CONTROL_IDS[key]);
+    if (el && el.value) controls[key] = el.value;
+  });
+  return controls;
+}
+
+function graphPrefsFromState() {
+  const graphs = {};
+  GRAPH_PREF_KEYS.forEach(key => {
+    if (S[key] !== undefined) graphs[key] = S[key];
+  });
+  const controls = readGraphControls();
+  if (Object.keys(controls).length) graphs.graphControls = controls;
+  if (typeof S._qiShowPriorityOnChart === 'boolean') graphs.qiShowPriority = S._qiShowPriorityOnChart;
+  return graphs;
+}
+
+function applyGraphPrefs(graphs) {
+  if (!graphs || typeof graphs !== 'object' || !Object.keys(graphs).length) return;
+  _graphApplying = true;
+  try {
+    GRAPH_PREF_KEYS.forEach(key => {
+      if (Object.prototype.hasOwnProperty.call(graphs, key)) S[key] = graphs[key];
+    });
+    if (typeof graphs.qiShowPriority === 'boolean') S._qiShowPriorityOnChart = graphs.qiShowPriority;
+    const controls = graphs.graphControls || {};
+    Object.keys(GRAPH_CONTROL_IDS).forEach(key => {
+      if (!controls[key]) return;
+      const el = document.getElementById(GRAPH_CONTROL_IDS[key]);
+      if (el) el.value = controls[key];
+    });
+  } finally {
+    _graphApplying = false;
+  }
+}
+
+function scheduleSaveGraphPrefs() {
+  if (_graphApplying || _routeNavigating || _storeHydrating || !_dashboardUser) return;
+  clearTimeout(_graphSaveTimer);
+  _graphSaveTimer = setTimeout(saveGraphPrefs, 400);
+}
+
+async function saveGraphPrefs() {
+  if (!_dashboardUser) return;
+  try {
+    const response = await authFetch('/api/user-preferences/graphs', {
+      method: 'PUT',
+      body: JSON.stringify({ graphs: graphPrefsFromState() }),
+    });
+    if (!response.ok) {
+      const result = await response.json().catch(() => ({}));
+      console.warn('[graphs]', result.error || 'Could not save graph settings.');
+    }
+  } catch (err) {
+    console.warn('[graphs]', err.message);
+  }
+}
+
+function onGraphControlChange(render) {
+  scheduleSaveGraphPrefs();
+  if (typeof render === 'function') render();
+}
+
+function paintProjectVisibilityButton() {
+  const count = document.getElementById('project-visibility-count');
+  const hidden = _hiddenProjectKeys.filter(key => getAllProjects().some(proj => proj.key === key)).length;
+  if (count) count.textContent = hidden ? (hidden + ' hidden') : '';
+}
+
+function setProjectVisibilityNote(message) {
+  const note = document.getElementById('menu-settings-msg');
+  if (note) note.textContent = message || '';
+}
+
+function refreshAfterProjectHide() {
+  rebuildDynamicUI();
+  if (S.page === 'menu') renderMenuSettings();
+  else if (S.page) nav(S.page);
+}
+
+async function saveHiddenProjects() {
+  if (!_dashboardUser) return false;
+  try {
+    const response = await authFetch('/api/user-preferences/hidden-projects', {
+      method: 'PUT',
+      body: JSON.stringify({ keys: _hiddenProjectKeys }),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'Could not save which projects you see.');
+    if (Array.isArray(result.keys)) _hiddenProjectKeys = result.keys;
+    setProjectVisibilityNote('');
+    paintProjectVisibilityButton();
+    return true;
+  } catch (err) {
+    setProjectVisibilityNote(err.message);
+    return false;
+  }
+}
+
+async function setProjectShownToMe(key, shown) {
+  if (!key) return;
+  const next = _hiddenProjectKeys.filter(item => item !== key);
+  if (!shown) next.push(key);
+  _hiddenProjectKeys = next;
+  paintProjectVisibilityButton();
+  refreshAfterProjectHide();
+  const saved = await saveHiddenProjects();
+  if (!saved) {
+    await loadUserPreferences();
+    refreshAfterProjectHide();
+  }
+}
+
+async function showAllProjectsForMe() {
+  if (!_hiddenProjectKeys.length) return;
+  _hiddenProjectKeys = [];
+  paintProjectVisibilityButton();
+  refreshAfterProjectHide();
+  const saved = await saveHiddenProjects();
+  if (!saved) {
+    await loadUserPreferences();
+    refreshAfterProjectHide();
+  }
 }
 
 async function loadUserPreferences() {
@@ -12880,7 +13237,7 @@ function renderIssueTable(proj, issues, activeFilter) {
       <button class="btn btn-sm proj-bulk-btn${bulkOn ? ' is-on' : ''}" type="button" onclick='openBulkEdit(${JSON.stringify(proj.key)})' ${bulkCount && !bulkBusy ? '' : 'disabled'} title="${bulkCount ? 'Edit the selected tickets' : 'Select tickets to bulk edit'}">Bulk edit</button>
       <button class="btn btn-sm proj-bulk-delete" type="button" onclick='deleteBulkIssues(${JSON.stringify(proj.key)})' ${bulkCount && !bulkBusy ? '' : 'disabled'} title="${bulkCount ? 'Delete the selected tickets from Jira' : 'Select tickets to delete'}">Bulk delete</button>
       <button class="btn btn-sm ws-bulk-add" type="button" data-proj="${esc(proj.key)}" onclick="event.stopPropagation();openWorkspacePicker(event)" ${bulkCount && !bulkBusy ? '' : 'disabled'} title="${bulkCount ? 'Add the selected tickets to a workspace' : 'Select tickets to add to a workspace'}">Add to workspace</button>
-      ${workspaceById(proj.key) ? `<button class="btn btn-sm ws-bulk-remove" type="button" onclick='removeSelectedFromWorkspace(${JSON.stringify(proj.key)})' ${bulkCount && !bulkBusy ? '' : 'disabled'} title="${bulkCount ? 'Remove the selected tickets from this workspace' : 'Select tickets to remove from this workspace'}">Remove from workspace</button>` : ''}
+      ${workspaceById(proj.key) && workspaceCanEdit(workspaceById(proj.key)) ? `<button class="btn btn-sm ws-bulk-remove" type="button" onclick='removeSelectedFromWorkspace(${JSON.stringify(proj.key)})' ${bulkCount && !bulkBusy ? '' : 'disabled'} title="${bulkCount ? 'Remove the selected tickets from this workspace' : 'Select tickets to remove from this workspace'}">Remove from workspace</button>` : ''}
     </div>
     ${tableRegion}`;
 
@@ -13153,7 +13510,7 @@ function renderBreakdownSurface() {
 function setAnalyticsView(section, value) {
   ensureAnalyticsViews();
   S.analyticsViews[section] = value;
-  persist();
+  scheduleSaveGraphPrefs();
   renderBreakdownSurface();
   if (!_routeNavigating) syncRoute();
 }
@@ -13188,7 +13545,7 @@ function hasIssueDays(issue, fieldAlias, fallbackFieldId) {
 
 function resetAnalyticsViews() {
   S.analyticsViews = { phase:'table', dev:'table', priority:'doughnut', type:'doughnut', clarity:'bar', custcom:'bar', custint:'bar' };
-  persist();
+  scheduleSaveGraphPrefs();
   renderAnalytics();
 }
 
@@ -15916,6 +16273,7 @@ function selectAllQualityStatuses(prefix) {
 
 function toggleQualityPriorityOnChart(checked) {
   S._qiShowPriorityOnChart = !!checked;
+  scheduleSaveGraphPrefs();
   syncQualityPriorityChartToggle();
   if (S.page === 'quality-insights') renderQualityInsights();
   if (!_routeNavigating) syncRoute();
@@ -16385,12 +16743,14 @@ function toggleQualityHistoryMenu() {
 
 function setQualityHistoryPeriod(value) {
   S.qiHistoryPeriod = value === 'month' ? 'month' : 'week';
+  scheduleSaveGraphPrefs();
   renderQualityInsights();
 }
 
 function toggleQualityHistoryChart(id, checked) {
   const visible = ensureQualityHistoryVisible();
   visible[id] = !!checked;
+  scheduleSaveGraphPrefs();
   renderQualityInsights();
 }
 
@@ -16398,6 +16758,7 @@ function toggleQualityHistorySeries(chartKey, seriesKey, checked) {
   if (!S.qiHistorySeries) S.qiHistorySeries = {};
   if (!S.qiHistorySeries[chartKey]) S.qiHistorySeries[chartKey] = {};
   S.qiHistorySeries[chartKey][seriesKey] = !!checked;
+  scheduleSaveGraphPrefs();
   const chart = S.charts && S.charts[chartKey];
   if (!chart) return;
   const index = chart.data.datasets.findIndex(ds => ds.seriesKey === seriesKey);
@@ -17013,7 +17374,7 @@ function bindQualityCustomerCharts() {
       else current.splice(index, 1);
       S.qiClarityScopes = current;
     }
-    persist();
+    scheduleSaveGraphPrefs();
     renderQualityInsights();
     if (!_routeNavigating) syncRoute();
   });
@@ -17314,6 +17675,7 @@ function bindAnalyticsClarity() {
       else current.splice(index, 1);
       S.clarityScopes = current;
     }
+    scheduleSaveGraphPrefs();
     renderAnalytics();
   });
 }
@@ -17448,7 +17810,7 @@ function analyticsCardCols() {
 function setAnalyticsCardCols(value) {
   const count = Number(value);
   S.analyticsCardCols = count === 2 || count === 3 ? count : 1;
-  persist();
+  scheduleSaveGraphPrefs();
   renderAnalytics();
   if (!_routeNavigating) syncRoute();
 }
@@ -17475,7 +17837,7 @@ function analyticsAxisControl(id, noun, fallback) {
 function setBreakdownAxis(specId, value) {
   if (!S.breakdownAxis) S.breakdownAxis = {};
   S.breakdownAxis[specId] = value === 'x' ? 'x' : 'y';
-  persist();
+  scheduleSaveGraphPrefs();
   renderBreakdownSurface();
   if (!_routeNavigating) syncRoute();
 }
@@ -17483,7 +17845,7 @@ function setBreakdownAxis(specId, value) {
 function setBreakdownCustomer(specId, value) {
   if (!S.breakdownCustomer) S.breakdownCustomer = {};
   S.breakdownCustomer[specId] = Array.isArray(value) ? value.filter(Boolean) : (value ? [value] : []);
-  persist();
+  scheduleSaveGraphPrefs();
   renderBreakdownSurface();
   if (!_routeNavigating) syncRoute();
 }
@@ -17685,7 +18047,7 @@ function setAnalyticsProjectFilter(id, keys) {
   if (Array.isArray(keys)) S.analyticsProjects[id] = keys;
   else delete S.analyticsProjects[id];
   _openAnalyticsProjectFilter = id;
-  persist();
+  scheduleSaveGraphPrefs();
   renderAnalytics();
   if (!_routeNavigating) syncRoute();
 }
@@ -23359,16 +23721,19 @@ function updateScopeProjectFilter() {
   const selected = [...getSelectedScopeProjects()];
   const total = document.querySelectorAll('#scope-project-filter-options input[type="checkbox"]').length;
   S.scopeProjects = !selected.length ? [] : selected.length === total ? null : selected;
+  scheduleSaveGraphPrefs();
   renderScopeChange();
 }
 
 function clearScopeProjectFilter() {
   S.scopeProjects = [];
+  scheduleSaveGraphPrefs();
   renderScopeChange();
 }
 
 function selectAllScopeProjects() {
   S.scopeProjects = null;
+  scheduleSaveGraphPrefs();
   renderScopeChange();
 }
 
@@ -23402,6 +23767,7 @@ function setScopeChartOption(key, value) {
   if (!S.scopeChartOptions) S.scopeChartOptions = {};
   S.scopeChartOptions[key] = value === 'true' ? true : value === 'false' ? false : value;
   S._scopeFilterOpen = 'chart-options';
+  scheduleSaveGraphPrefs();
   renderScopeChange();
 }
 
@@ -23426,6 +23792,7 @@ function scopeGroupedCategoryTick(scale, value, chartData, chartView, measure) {
 function resetScopeChartOptions() {
   S.scopeChartOptions = {};
   S._scopeFilterOpen = 'chart-options';
+  scheduleSaveGraphPrefs();
   renderScopeChange();
 }
 
@@ -23521,6 +23888,7 @@ function updateScopeChartFilter(id) {
   S.scopeChartFilters[key] = !checked.length ? [] : checked.length === total ? null : checked.slice();
   S.scopeChartFilters.breakdown = document.getElementById('scope-breakdown')?.value || 'custcom';
   S._scopeFilterOpen = id;
+  scheduleSaveGraphPrefs();
   renderScopeChange();
 }
 
@@ -23698,12 +24066,14 @@ function applyPhaseSeriesVisibilityToChart() {
 function togglePhaseSeriesVisibility(key, checked) {
   const vis = ensurePhaseTrendVisible();
   vis[key] = !!checked;
+  scheduleSaveGraphPrefs();
   if (!applyPhaseSeriesVisibilityToChart()) renderPhaseTimeline();
   if (!_routeNavigating) syncRoute();
 }
 
 function togglePhaseDrillByProject(checked) {
   S.phaseDrillByProject = !!checked;
+  scheduleSaveGraphPrefs();
   renderPhaseTimeline();
   if (!_routeNavigating) syncRoute();
 }
@@ -23711,6 +24081,7 @@ function togglePhaseDrillByProject(checked) {
 /** Period detail hierarchy: 'phase' = Phase → Project, 'project' = Project → Phase */
 function setPhaseDetailsView(view) {
   S.phaseDetailsView = view === 'project' ? 'project' : 'phase';
+  scheduleSaveGraphPrefs();
   renderPhaseTimeline();
   if (!_routeNavigating) syncRoute();
 }
@@ -23749,6 +24120,7 @@ function renderPdBlock(blockId, titleHtml, count, bodyHtml, options = {}) {
 function togglePhaseProjectLineVisibility(projKey, checked) {
   if (!S.phaseProjectVisible) S.phaseProjectVisible = {};
   S.phaseProjectVisible[projKey] = !!checked;
+  scheduleSaveGraphPrefs();
   renderPhaseTimeline();
   if (!_routeNavigating) syncRoute();
 }
@@ -23756,6 +24128,7 @@ function togglePhaseProjectLineVisibility(projKey, checked) {
 function setAllPhaseProjectLineVisibility(projects, visible) {
   if (!S.phaseProjectVisible) S.phaseProjectVisible = {};
   (projects || []).forEach(p => { S.phaseProjectVisible[p.key] = !!visible; });
+  scheduleSaveGraphPrefs();
   renderPhaseTimeline();
   if (!_routeNavigating) syncRoute();
 }
@@ -25321,6 +25694,7 @@ function updatePhaseMilestoneFilterLabel() {
 
 function updatePhaseMilestoneFilter() {
   S.phaseSelectedMilestones = [...getSelectedPhaseMilestones()];
+  scheduleSaveGraphPrefs();
   updatePhaseMilestoneFilterLabel();
   renderPhaseTimeline();
   if (!_routeNavigating) syncRoute();
@@ -25328,6 +25702,7 @@ function updatePhaseMilestoneFilter() {
 
 function clearPhaseMilestoneFilter() {
   S.phaseSelectedMilestones = null;
+  scheduleSaveGraphPrefs();
   const optionsEl = insightEl('phase-milestone-filter-options');
   if (optionsEl) delete optionsEl.dataset.signature;
   renderPhaseTimeline();
@@ -25471,6 +25846,7 @@ const LOG_DIRECTION_SECTIONS = [
 /** Period detail hierarchy for Daily Tracker: 'direction' | 'project' */
 function setLogDetailsView(view) {
   S.logDetailsView = view === 'project' ? 'project' : 'direction';
+  scheduleSaveGraphPrefs();
   renderDailyProgress();
   if (!_routeNavigating) syncRoute();
 }
@@ -26264,7 +26640,7 @@ function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'
 
 // ── Dynamic project UI ────────────────────────────────────────────────────────
 const MENU_OPEN_KEY = 'jira-dashboard-menu-open';
-const CONFIG_PAGES = new Set(['connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'resource-time', 'fields', 'users-config', 'setup']);
+const CONFIG_PAGES = new Set(['connector', 'projects-config', 'releases-config', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'resource-time', 'fields', 'users-config']);
 const MENU_PAGE_ICONS = {
   velocity: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
   'data-gaps': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
@@ -26621,10 +26997,11 @@ function rebuildDynamicUI() {
 
   if (menuRoot && window.Menu) {
     const groups = menuGroupsNow();
-    const buckets = Menu.assignProjects(groups, allProjects);
+    const buckets = Menu.assignProjects(groups, getViewProjects());
     menuRoot.innerHTML = groups.map((group, index) => renderMenuGroup(group, buckets[index])).join('');
     renderWorkspacesNav();
   }
+  paintProjectVisibilityButton();
 
   const currentProjectVisible = allProjects.some(p => p.id === S.page);
   if (!currentProjectVisible && /^p\d+$|^cp_/.test(S.page || '')) {
@@ -26648,7 +27025,29 @@ function knownMenuCategories(draft) {
   return [...labels.values()].sort((a, b) => a.localeCompare(b));
 }
 
+function renderMenuSettings() {
+  const list = document.getElementById('menu-settings-list');
+  if (!list) return;
+  const hidden = hiddenProjectSet();
+  const projects = getAllProjects();
+  if (!projects.length) {
+    list.innerHTML = '<p style="font-size:13px;color:var(--text3)">No enabled projects yet.</p>';
+    return;
+  }
+  list.innerHTML = sortedProjectCategories(projects).map(entry => {
+    const rows = entry.projects.map(proj => {
+      const shown = !hidden.has(proj.key);
+      return `<label style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);font-size:13px"><input type="checkbox" ${shown ? 'checked' : ''} data-project-key="${esc(proj.key)}" onchange="setProjectShownToMe(this.dataset.projectKey, this.checked)"><span class="proj-dot" style="background:${esc(proj.color)}"></span><span>${esc(proj.name)}</span></label>`;
+    }).join('');
+    return `<div><div style="font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.04em;text-transform:uppercase;margin:8px 0 6px">${esc(entry.category)}</div><div style="display:flex;flex-direction:column;gap:8px">${rows}</div></div>`;
+  }).join('');
+}
+
 function renderMenuConfig() {
+  const configSection = document.getElementById('menu-config-section');
+  if (configSection) configSection.hidden = !isAdmin();
+  renderMenuSettings();
+  if (!isAdmin()) return;
   if (!_menuDraft) _menuDraft = JSON.parse(JSON.stringify(menuGroupsNow()));
   const list = document.getElementById('menu-config-list');
   if (!list || !window.Menu) return;
@@ -26744,7 +27143,7 @@ function addMenuGroup() {
 async function saveMenuConfig() {
   const msg = document.getElementById('menu-config-msg');
   if (!isAdmin()) {
-    if (msg) msg.textContent = 'Only dashboard admins can change configuration.';
+    if (msg) msg.textContent = 'Only an admin or superadmin can change the menu.';
     return;
   }
   if (!window.Menu) return;
@@ -26757,6 +27156,7 @@ async function saveMenuConfig() {
 }
 
 async function resetMenuConfig() {
+  if (!isAdmin()) return;
   if (!window.Menu) return;
   if (!confirm('Reset the menu to Delivery and Quality?')) return;
   _menuDraft = Menu.defaultMenuGroups();
@@ -27225,7 +27625,20 @@ function showProjectsSaveMessage(success) {
   }, 3000);
 }
 
+function projectEnabledControl(key, enabled, removed) {
+  if (!isSuperAdmin()) {
+    const label = removed ? 'Removed' : (enabled ? 'Enabled' : 'Disabled');
+    return `<span style="font-size:11px;color:var(--text3);flex-shrink:0">${label}</span>`;
+  }
+  return `<label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);flex-shrink:0"><input type="checkbox" ${enabled ? 'checked' : ''} ${removed ? 'disabled' : ''} onchange="setProjectEnabled('${key}', this.checked)">Enabled</label>`;
+}
+
 async function setProjectEnabled(key, enabled) {
+  if (!isSuperAdmin()) {
+    setProjectsConfigNote('Only a superadmin can disable a project.', true);
+    renderProjectsConfig();
+    return;
+  }
   getProjectSettings(key, true).enabled = !!enabled;
   const saved = await saveProjectsConfig();
   showProjectsSaveMessage(saved);
@@ -27237,7 +27650,7 @@ async function removeBuiltinProject(key) {
   if (!confirm('Remove this built-in project from dashboard views? You can restore it later.')) return;
   const st = getProjectSettings(key, true);
   st.removed = true;
-  st.enabled = false;
+  if (isSuperAdmin()) st.enabled = false;
   delete S.cache[key];
   const saved = await saveProjectsConfig();
   showProjectsSaveMessage(saved);
@@ -27248,7 +27661,7 @@ async function removeBuiltinProject(key) {
 async function restoreBuiltinProject(key) {
   const st = getProjectSettings(key, true);
   st.removed = false;
-  st.enabled = true;
+  if (isSuperAdmin()) st.enabled = true;
   const saved = await saveProjectsConfig();
   showProjectsSaveMessage(saved);
   rebuildDynamicUI();
@@ -27314,7 +27727,7 @@ async function renderProjectsConfig() {
       <span style="font-size:10px;color:var(--text2);background:var(--bg3);padding:2px 8px;border-radius:999px;flex-shrink:0" title="Include mode for Jira fixVersion queries">${esc(modeLabel)}</span>
       <span style="font-size:11px;color:var(--text3);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1" title="${esc(effectiveJql)}">${esc(effectiveJql)}</span>
       ${hasOverride ? '<span style="font-size:10px;color:var(--blue);background:var(--blue-bg);padding:2px 8px;border-radius:999px;flex-shrink:0">JQL edited</span>' : ''}
-      <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);flex-shrink:0"><input type="checkbox" ${enabled ? 'checked' : ''} ${removed ? 'disabled' : ''} onchange="setProjectEnabled('${p.key}', this.checked)">Enabled</label>
+      ${projectEnabledControl(p.key, enabled, removed)}
       <button class="btn btn-sm" onclick="openProjectJqlModal('${p.key}')">Edit JQL</button>
       ${removed
         ? `<button class="btn btn-sm" onclick="restoreBuiltinProject('${p.key}')">Restore</button>`
@@ -27354,7 +27767,7 @@ async function renderProjectsConfig() {
       <span style="font-size:10px;color:var(--text2);background:var(--bg3);padding:2px 8px;border-radius:999px;flex-shrink:0" title="Include mode for Jira fixVersion queries">${esc(modeLabel)}</span>
       <span style="font-size:11px;color:var(--text3);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1" title="${esc(effectiveJql)}">${esc(effectiveJql)}</span>
       ${hasOverride ? '<span style="font-size:10px;color:var(--blue);background:var(--blue-bg);padding:2px 8px;border-radius:999px;flex-shrink:0">JQL edited</span>' : ''}
-      <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);flex-shrink:0"><input type="checkbox" ${enabled ? 'checked' : ''} onchange="setProjectEnabled('${p.key}', this.checked)">Enabled</label>
+      ${projectEnabledControl(p.key, enabled, false)}
       <button class="btn btn-sm" onclick="openProjectJqlModal('${p.key}')">Edit JQL</button>
       <button class="btn btn-sm" onclick="openProjectModal(${idx})">Edit</button>
       <button class="btn btn-sm" style="color:var(--red)" onclick="deleteCustomProject(${idx})">Delete</button>`;
@@ -28381,6 +28794,24 @@ function workspaceById(id) {
   return _workspaces.find(ws => ws.id === id) || null;
 }
 
+function workspaceAccess(ws) {
+  if (!ws) return '';
+  if (ws.access === 'owner' || ws.access === 'edit' || ws.access === 'view') return ws.access;
+  const me = String(currentUserEmail() || '').trim().toLowerCase();
+  const owner = String(ws.owner || ws.createdBy || '').trim().toLowerCase();
+  if (me && owner && me === owner) return 'owner';
+  return '';
+}
+
+function workspaceCanEdit(ws) {
+  const access = workspaceAccess(ws);
+  return access === 'owner' || access === 'edit';
+}
+
+function workspaceIsOwner(ws) {
+  return workspaceAccess(ws) === 'owner';
+}
+
 function workspaceByPage(page) {
   return workspaceById(workspaceIdFromPage(page));
 }
@@ -28437,9 +28868,15 @@ function workspacesNavHtml() {
   const items = _workspaces.map(ws => {
     const page = workspacePageId(ws.id);
     const count = (ws.items || []).length;
-    return `<button type="button" class="nav-item" id="nav-${esc(page)}" data-page="${esc(page)}" title="${esc(ws.name)}">
+    const access = workspaceAccess(ws);
+    const hint = access === 'view' ? 'View' : (access === 'edit' ? 'Edit' : '');
+    const title = access === 'view'
+      ? (ws.name + ' · shared with you as view only')
+      : (access === 'edit' ? (ws.name + ' · shared with you. You can edit it.') : ws.name);
+    return `<button type="button" class="nav-item" id="nav-${esc(page)}" data-page="${esc(page)}" title="${esc(title)}">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
       <span class="nav-label">${esc(ws.name)}</span>
+      ${hint ? `<span class="nav-label ws-access">${hint}</span>` : ''}
       <span class="nav-label ws-count">${count}</span>
     </button>`;
   }).join('');
@@ -28478,6 +28915,8 @@ function applyWorkspacesPayload(data) {
   if (!isWorkspacePageId(S.page)) return;
   if (workspaceByPage(S.page)) renderWorkspacePage();
   else nav(typeof getDefaultProjectPage === 'function' && S.creds.url ? getDefaultProjectPage() : 'setup');
+  const share = document.getElementById('ws-share-root');
+  if (share && !share.hidden) paintWorkspaceShareList();
 }
 
 async function loadWorkspaces() {
@@ -28586,13 +29025,14 @@ function paintWorkspacePicker() {
   if (!picker) return;
   const count = _wsPickerItems.length;
   const noun = count === 1 ? _wsPickerItems[0].key : (count + ' tickets');
-  const rows = _workspaces.map(ws => {
+  const editable = _workspaces.filter(workspaceCanEdit);
+  const rows = editable.map(ws => {
     return `<label class="ws-picker-row"><input type="checkbox" id="ws-pick-${esc(ws.id)}" onchange="onWorkspacePickerToggle('${esc(ws.id)}', this.checked)"><span>${esc(ws.name)}</span></label>`;
   }).join('');
   picker.innerHTML = `<div class="ws-picker-title">Add ${esc(noun)} to</div>`
-    + (rows ? `<div class="ws-picker-list">${rows}</div>` : `<p class="ws-picker-empty">No workspaces yet. Create one and these tickets will be added to it.</p><button type="button" class="btn btn-sm primary" onclick="openCreateWorkspace(true)">New workspace</button>`)
+    + (rows ? `<div class="ws-picker-list">${rows}</div>` : `<p class="ws-picker-empty">No workspaces you can edit yet. Create one and these tickets will be added to it.</p><button type="button" class="btn btn-sm primary" onclick="openCreateWorkspace(true)">New workspace</button>`)
     + `<p class="ws-picker-error" id="ws-picker-error"></p>`;
-  _workspaces.forEach(ws => {
+  editable.forEach(ws => {
     const input = document.getElementById('ws-pick-' + ws.id);
     if (!input) return;
     const state = pickerMembership(ws);
@@ -28703,6 +29143,134 @@ async function submitCreateWorkspace() {
     if (error) error.textContent = err.message;
   } finally {
     if (button) button.disabled = false;
+  }
+}
+
+function openWorkspaceRename() {
+  const id = workspaceIdFromPage(S.page);
+  const ws = workspaceById(id);
+  if (!ws || !workspaceCanEdit(ws)) return;
+  const root = document.getElementById('ws-rename-root');
+  const input = document.getElementById('ws-rename');
+  const error = document.getElementById('ws-rename-error');
+  if (error) error.textContent = '';
+  if (input) input.value = ws.name || '';
+  if (root) root.hidden = false;
+  if (input) {
+    input.focus();
+    input.select();
+  }
+}
+
+function closeWorkspaceRename() {
+  const root = document.getElementById('ws-rename-root');
+  if (root) root.hidden = true;
+}
+
+function onWorkspaceRenameKey(event) {
+  if (event.key === 'Enter') { event.preventDefault(); commitWorkspaceRename(); }
+  if (event.key === 'Escape') closeWorkspaceRename();
+}
+
+async function commitWorkspaceRename() {
+  const id = workspaceIdFromPage(S.page);
+  const input = document.getElementById('ws-rename');
+  const error = document.getElementById('ws-rename-error');
+  const button = document.getElementById('ws-rename-submit');
+  const name = input ? input.value : '';
+  if (button) button.disabled = true;
+  try {
+    const data = await workspaceRequest('/api/workspaces/' + encodeURIComponent(id), {
+      method: 'PUT',
+      body: JSON.stringify({ name }),
+    });
+    applyWorkspacesPayload(data);
+    closeWorkspaceRename();
+  } catch (err) {
+    if (error) error.textContent = err.message;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function paintWorkspaceShareList() {
+  const list = document.getElementById('ws-share-list');
+  if (!list) return;
+  const ws = workspaceByPage(S.page);
+  const shares = (ws && workspaceIsOwner(ws) && ws.shares) || [];
+  if (!shares.length) {
+    list.innerHTML = '<p class="ws-kicker">Not shared yet.</p>';
+    return;
+  }
+  list.innerHTML = shares.map(share => {
+    const label = share.access === 'edit' ? 'Can edit' : 'View only';
+    return `<div class="ws-share-row"><span>${esc(share.email)}</span><span class="ws-share-mode">${label}</span><button type="button" class="btn btn-sm" data-email="${esc(share.email)}" onclick="removeWorkspaceShare(this.dataset.email)">Remove</button></div>`;
+  }).join('');
+}
+
+function openWorkspaceShare() {
+  const ws = workspaceByPage(S.page);
+  if (!ws || !workspaceIsOwner(ws)) return;
+  const root = document.getElementById('ws-share-root');
+  const input = document.getElementById('ws-share-email');
+  const error = document.getElementById('ws-share-error');
+  const view = document.querySelector('input[name="ws-share-access"][value="view"]');
+  if (error) error.textContent = '';
+  if (input) input.value = '';
+  if (view) view.checked = true;
+  paintWorkspaceShareList();
+  if (root) root.hidden = false;
+  if (input) input.focus();
+}
+
+function closeWorkspaceShare() {
+  const root = document.getElementById('ws-share-root');
+  if (root) root.hidden = true;
+}
+
+function onWorkspaceShareKey(event) {
+  if (event.key === 'Enter') { event.preventDefault(); submitWorkspaceShare(); }
+  if (event.key === 'Escape') closeWorkspaceShare();
+}
+
+async function submitWorkspaceShare() {
+  const id = workspaceIdFromPage(S.page);
+  const input = document.getElementById('ws-share-email');
+  const error = document.getElementById('ws-share-error');
+  const button = document.getElementById('ws-share-submit');
+  const chosen = document.querySelector('input[name="ws-share-access"]:checked');
+  const email = input ? input.value : '';
+  const access = chosen ? chosen.value : 'view';
+  if (button) button.disabled = true;
+  try {
+    const data = await workspaceRequest('/api/workspaces/' + encodeURIComponent(id) + '/share', {
+      method: 'PUT',
+      body: JSON.stringify({ email, access }),
+    });
+    applyWorkspacesPayload(data);
+    if (input) input.value = '';
+    if (error) error.textContent = '';
+    paintWorkspaceShareList();
+  } catch (err) {
+    if (error) error.textContent = err.message;
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+async function removeWorkspaceShare(email) {
+  const id = workspaceIdFromPage(S.page);
+  const error = document.getElementById('ws-share-error');
+  try {
+    const data = await workspaceRequest('/api/workspaces/' + encodeURIComponent(id) + '/share/remove', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+    applyWorkspacesPayload(data);
+    if (error) error.textContent = '';
+    paintWorkspaceShareList();
+  } catch (err) {
+    if (error) error.textContent = err.message;
   }
 }
 
@@ -30005,6 +30573,7 @@ async function addWorkspaceSearchResults(id, mode) {
 
 async function deleteWorkspace(id) {
   const ws = workspaceById(id);
+  if (!workspaceIsOwner(ws)) return;
   const name = ws && ws.name ? ws.name : 'this workspace';
   if (!confirm('Delete “' + name + '”? Tickets stay in Jira. This only removes the folder.')) return;
   try {
@@ -30313,17 +30882,29 @@ function renderWorkspacePage() {
   const releaseLabel = formatSelectedReleasesLabel(selectedReleases);
   const resolved = selectedReleases.length ? workspaceListingIssues(ws) : { issues: [], missing: [], source: {} };
   const ownerKeys = [...new Set(Object.values(resolved.source).map(row => row && row.key).filter(Boolean))];
+  const access = workspaceAccess(ws);
+  const canEdit = access === 'owner' || access === 'edit';
+  const isOwner = access === 'owner';
   const newTicket = ownerKeys.length === 1
     ? `<button class="btn btn-sm primary proj-new-ticket" type="button" onclick='JiraWrite.openCreate(${JSON.stringify(ownerKeys[0])})'>New ticket</button>`
     : '';
   const addClass = newTicket ? 'btn btn-sm' : 'btn btn-sm primary';
+  const renameBtn = canEdit
+    ? `<button type="button" class="ws-edit-btn" onclick="openWorkspaceRename()" aria-label="Rename workspace" title="Rename workspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>`
+    : '';
+  const addBtn = canEdit ? `<button type="button" class="${addClass}" onclick="openWorkspaceSearch()">Add tickets</button>` : '';
+  const shareBtn = isOwner ? `<button type="button" class="btn btn-sm" onclick="openWorkspaceShare()">Share</button>` : '';
+  const deleteBtn = isOwner ? `<button type="button" class="btn btn-sm" style="color:var(--red)" onclick="deleteWorkspace('${esc(id)}')">Delete</button>` : '';
+  const accessNote = access === 'view'
+    ? 'Shared with you as view only.'
+    : (access === 'edit' ? 'Shared with you. You can rename it and add or remove tickets.' : '');
   page.innerHTML = `
     <div class="proj-page-top">
       <div class="proj-header">
         <div class="proj-title">
           <span class="proj-dot" style="background:${WORKSPACE_COLOR};width:12px;height:12px"></span>
           <h2>${esc(ws.name)}</h2>
-          <button type="button" class="ws-edit-btn" onclick="openWorkspaceRename()" aria-label="Rename workspace" title="Rename workspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
+          ${renameBtn}
           <span class="proj-title-actions">
             <span class="proj-sync-status" id="proj-sync-status-${esc(id)}"></span>
             <button class="btn btn-sm proj-sync-btn" id="proj-sync-btn-${esc(id)}" type="button" onclick='syncWorkspacePage(${JSON.stringify(id)})' title="Sync the project pages that hold these tickets, for the releases selected in the top bar">
@@ -30331,10 +30912,12 @@ function renderWorkspacePage() {
               Sync
             </button>
             ${newTicket}
-            <button type="button" class="${addClass}" onclick="openWorkspaceSearch()">Add tickets</button>
-            <button type="button" class="btn btn-sm" style="color:var(--red)" onclick="deleteWorkspace('${esc(id)}')">Delete</button>
+            ${addBtn}
+            ${shareBtn}
+            ${deleteBtn}
           </span>
         </div>
+        ${accessNote ? `<p class="ws-kicker">${esc(accessNote)}</p>` : ''}
         <div class="jql-box" title="Click to expand/collapse" onclick="this.classList.toggle('expanded')">Folder of ${total} ticket reference${total === 1 ? '' : 's'} from any project. Columns, notes, sort, views, and edits are the project page for ${esc(releaseLabel || 'the selected releases')}.</div>
       </div>
       ${status.message ? `<p class="ws-status${status.error ? ' is-error' : ''}">${esc(status.message)}</p>` : ''}
@@ -30362,7 +30945,7 @@ function renderWorkspacePage() {
     partialWarning: workspaceMissingNote(resolved.missing),
   };
   if (!resolved.issues.length) {
-    if (issuesEl) issuesEl.innerHTML = '<div class="state-box"><span>No issues yet. Add one from a project page, or use Add tickets.</span></div>';
+    if (issuesEl) issuesEl.innerHTML = '<div class="state-box"><span>' + (canEdit ? 'No issues yet. Add one from a project page, or use Add tickets.' : 'No issues in this workspace.') + '</span></div>';
     setExportSnapshot({ page: S.page, title: ws.name, kicker: 'Workspace', tickets: [], filename: (ws.name || 'workspace').replace(/[^\w.-]+/g, '-').replace(/^-|-$/g, '') + '.html', emptyMessage: 'This workspace has no tickets to export.' });
   } else {
     renderProjectStatCards(id);
@@ -30380,6 +30963,8 @@ function renderWorkspacePage() {
 }
 
 function openWorkspaceSearch() {
+  const ws = workspaceByPage(S.page);
+  if (!ws || !workspaceCanEdit(ws)) return;
   _wsAddOpen = true;
   renderWorkspacePage();
   const input = document.getElementById('ws-query');
@@ -30396,6 +30981,8 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   const create = document.getElementById('ws-create-root');
   if (create && !create.hidden) { closeCreateWorkspace(); return; }
+  const share = document.getElementById('ws-share-root');
+  if (share && !share.hidden) { closeWorkspaceShare(); return; }
   const rename = document.getElementById('ws-rename-root');
   if (rename && !rename.hidden) { closeWorkspaceRename(); return; }
   if (_wsAddOpen) { closeWorkspaceSearch(); return; }

@@ -15,7 +15,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jira-dashboard-prefs-'));
 const filePath = path.join(tmpDir, 'user-preferences.json');
 const prefs = createUserPreferences({ filePath });
 
-assert.deepStrictEqual(prefs.get('user-a'), { version: 1, projectSorts: {}, groupByEpic: true, ticketViewer: true, showBounced: true, hiddenPhases: [], columnWidths: {}, columnFreeze: {}, columnViews: {}, sortConfigs: {} });
+assert.deepStrictEqual(prefs.get('user-a'), { version: 1, projectSorts: {}, groupByEpic: true, ticketViewer: true, showBounced: true, hiddenPhases: [], columnWidths: {}, columnFreeze: {}, columnViews: {}, sortConfigs: {}, graphs: {}, hiddenProjects: [], menu: null });
 
 const saved = prefs.setProjectSort('user-a', 'NFS', [
   { col: 'priority', dir: 'asc' },
@@ -91,7 +91,7 @@ assert.deepStrictEqual(prefs.get('user-a').projectSorts, {});
 assert.deepStrictEqual(createUserPreferences({ filePath }).get('user-a').groupByEpic, false);
 
 prefs.setGroupByEpic('user-a', true);
-assert.deepStrictEqual(prefs.get('user-a'), { version: 1, projectSorts: {}, groupByEpic: true, ticketViewer: true, showBounced: true, hiddenPhases: [], columnWidths: {}, columnFreeze: {}, columnViews: {}, sortConfigs: {} });
+assert.deepStrictEqual(prefs.get('user-a'), { version: 1, projectSorts: {}, groupByEpic: true, ticketViewer: true, showBounced: true, hiddenPhases: [], columnWidths: {}, columnFreeze: {}, columnViews: {}, sortConfigs: {}, graphs: {}, hiddenProjects: [], menu: null });
 assert.throws(() => prefs.setGroupByEpic('user-a', 'no'), /on or off/);
 
 const hiddenBounced = prefs.setShowBounced('user-a', false);
@@ -260,6 +260,42 @@ assert.ok(dashboard.includes('class="phase-visibility"'));
 assert.ok(dashboard.includes('phaseTicketsShown(label)'));
 assert.ok(proxy.includes("app.put('/api/user-preferences/phase-visibility'"));
 assert.ok(proxy.includes("app.put('/api/user-preferences/ticket-viewer'"));
+assert.ok(proxy.includes("app.put('/api/user-preferences/graphs'"));
+assert.ok(dashboard.includes('function scheduleSaveGraphPrefs'));
+assert.ok(dashboard.includes('function onGraphControlChange'));
+assert.ok(dashboard.includes('onGraphControlChange(renderPhaseTimeline)'));
+assert.ok(dashboard.includes('onGraphControlChange(renderScopeChange)'));
+
+const mine = prefs.setGraphs('user-a', {
+  analyticsViews: { phase: 'bar', clarity: 'numbers', nope: 'pie' },
+  analyticsCardCols: 3,
+  breakdownAxis: { clarity: 'x' },
+  scopeChartOptions: { type: 'line', other: false, value: 'nope' },
+  graphControls: { scopePeriod: 'month', scopeMeasure: 'effort', phasePeriod: 'year' },
+  qiShowPriority: false,
+  phaseDrillByProject: true,
+  junk: { cache: true },
+});
+assert.strictEqual(mine.graphs.analyticsViews.phase, 'bar');
+assert.strictEqual(mine.graphs.analyticsViews.clarity, 'numbers');
+assert.strictEqual(mine.graphs.analyticsViews.nope, undefined);
+assert.strictEqual(mine.graphs.analyticsCardCols, 3);
+assert.strictEqual(mine.graphs.breakdownAxis.clarity, 'x');
+assert.strictEqual(mine.graphs.scopeChartOptions.type, 'line');
+assert.strictEqual(mine.graphs.scopeChartOptions.other, false);
+assert.strictEqual(mine.graphs.scopeChartOptions.value, undefined);
+assert.strictEqual(mine.graphs.graphControls.scopePeriod, 'month');
+assert.strictEqual(mine.graphs.graphControls.phasePeriod, undefined);
+assert.strictEqual(mine.graphs.qiShowPriority, false);
+assert.strictEqual(mine.graphs.junk, undefined);
+assert.strictEqual(prefs.get('user-b').graphs.analyticsCardCols, undefined);
+assert.deepStrictEqual(prefs.get('user-a').graphs.analyticsViews, { phase: 'bar', clarity: 'numbers' });
+const { omitGraphState } = require('../lib/user-preferences');
+const shared = { analyticsViews: { phase: 'bar' }, theme: 'dark', scopeProjects: null };
+omitGraphState(shared);
+assert.strictEqual(shared.analyticsViews, undefined);
+assert.strictEqual(shared.scopeProjects, undefined);
+assert.strictEqual(shared.theme, 'dark');
 assert.ok(dashboard.includes('id="ticket-viewer-toggle"'));
 assert.ok(dashboard.includes('function openTicketViewer'));
 assert.ok(dashboard.includes('id="page-ticket"'));
@@ -276,5 +312,40 @@ assert.strictEqual(createUserPreferences({ filePath }).get('user-a').ticketViewe
 prefs.setTicketViewer('user-a', true);
 assert.strictEqual(prefs.get('user-a').ticketViewer, true);
 assert.throws(() => prefs.setTicketViewer('user-a', 'no'), /on or off/);
+
+const hiddenProjects = prefs.setHiddenProjects('user-hide', [' NFS ', 'QA', 'NFS', '../nope', '']);
+assert.deepStrictEqual(hiddenProjects.keys, ['NFS', 'QA']);
+assert.deepStrictEqual(prefs.get('user-hide').hiddenProjects, ['NFS', 'QA']);
+assert.deepStrictEqual(prefs.get('user-a').hiddenProjects, []);
+assert.deepStrictEqual(createUserPreferences({ filePath }).get('user-hide').hiddenProjects, ['NFS', 'QA']);
+assert.deepStrictEqual(prefs.setHiddenProjects('user-hide', []).keys, []);
+assert.deepStrictEqual(prefs.get('user-hide').hiddenProjects, []);
+assert.throws(() => prefs.setHiddenProjects('user-hide', 'NFS'), /list/);
+assert.throws(() => prefs.setHiddenProjects('user-hide', Array.from({ length: 201 }, (_, i) => 'P' + i)), /at most 200/);
+assert.ok(dashboard.includes('function setProjectShownToMe'));
+assert.ok(dashboard.includes('function getViewProjects'));
+assert.ok(dashboard.includes('Only a superadmin can disable a project.'));
+assert.ok(dashboard.includes('id="nav-menu"'));
+assert.ok(dashboard.includes('id="menu-config-section"'));
+assert.ok(dashboard.includes('id="menu-settings-section"'));
+assert.ok(dashboard.includes('>Config</h3>'));
+assert.ok(dashboard.includes('>Menu Settings</h3>'));
+assert.ok(dashboard.includes('configSection.hidden = !isAdmin()'));
+assert.ok(dashboard.includes('It stays enabled, and other people still see it.'));
+assert.ok(!dashboard.includes('id="project-visibility-toggle"'));
+assert.ok(dashboard.includes('Saved to config/menu.json'));
+assert.ok(proxy.includes("app.put('/api/user-preferences/hidden-projects'"));
+assert.ok(proxy.includes("app.put('/api/user-preferences/menu'"));
+assert.ok(proxy.includes("if (user.role !== 'superadmin') stripProjectEnabledFlags"));
+const myMenu = prefs.setMenu('user-menu', [
+  { id: 'delivery', label: 'My Delivery', categories: ['Core'], catchAll: false, pages: ['analytics', 'nope'] },
+]);
+assert.strictEqual(myMenu.menu[0].label, 'My Delivery');
+assert.deepStrictEqual(myMenu.menu[0].pages, ['analytics']);
+assert.strictEqual(prefs.get('user-a').menu, null);
+assert.strictEqual(createUserPreferences({ filePath }).get('user-menu').menu[0].label, 'My Delivery');
+assert.strictEqual(prefs.setMenu('user-menu', null).menu, null);
+assert.strictEqual(prefs.get('user-menu').menu, null);
+assert.throws(() => prefs.setMenu('user-menu', { label: 'Nope' }), /list/);
 
 console.log('user preferences ok');

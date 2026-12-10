@@ -31,12 +31,13 @@ const { createLocalStore } = require('./lib/local-store');
 const { createTicketNotes } = require('./lib/ticket-notes');
 const { createReleasePlanStore } = require('./lib/release-plan-store');
 const { createWorkspaces } = require('./lib/workspaces');
-const { createUserPreferences } = require('./lib/user-preferences');
+const { createUserPreferences, GRAPH_STATE_KEYS, cleanGraphs, omitGraphState } = require('./lib/user-preferences');
 const { slimDashboardState, dashboardStateForClient, preserveChangelogAuthors } = require('./lib/slim-cache');
-const { createPageConfig } = require('./lib/page-config');
+const { createPageConfig, stripProjectEnabledFlags } = require('./lib/page-config');
 const { createConnectorLastRun } = require('./lib/connector-last-run');
 const { ensureStatusPipelineFile, loadStatusPipeline } = require('./lib/status-pipeline');
 const { createJiraWriteApi } = require('./lib/jira-write');
+const { masterSyncTarget } = require('./lib/jira-sync');
 if (!fs.existsSync(CONFIG_DIR)) {
   fs.mkdirSync(CONFIG_DIR, { recursive: true });
 }
@@ -85,6 +86,7 @@ try { ensureStatusPipelineFile(CONFIG_DIR); } catch (err) {
 
 function persistDashboardState(state, opts) {
   const slimmed = slimDashboardState(state);
+  omitGraphState(slimmed);
   preserveChangelogAuthors(slimmed, store.getSharedState());
   connectorLastRun.rememberFromState(slimmed);
   if (!opts || opts.pages !== false) pageConfig.writeFromState(slimmed);
@@ -109,6 +111,26 @@ function compactStoredDashboardState() {
   persistDashboardState(current, { pages: false });
 }
 
+function migrateSharedGraphSettings() {
+  const state = store.getSharedState();
+  if (!state || typeof state !== 'object') return;
+  const snap = {};
+  GRAPH_STATE_KEYS.forEach(key => {
+    if (Object.prototype.hasOwnProperty.call(state, key)) snap[key] = state[key];
+  });
+  const graphs = cleanGraphs(snap);
+  if (Object.keys(graphs).length) {
+    store.listUsers().forEach(user => {
+      const current = userPreferences.get(user.id);
+      if (current.graphs && Object.keys(current.graphs).length) return;
+      userPreferences.setGraphs(user.id, graphs);
+    });
+  }
+  if (!GRAPH_STATE_KEYS.some(key => Object.prototype.hasOwnProperty.call(state, key))) return;
+  GRAPH_STATE_KEYS.forEach(key => { delete state[key]; });
+  store.setSharedState(state);
+}
+
 function migratePageConfigFromStore() {
   const stored = store.getSharedState();
   const merged = pageConfig.migrateFromStore(stored);
@@ -118,6 +140,7 @@ function migratePageConfigFromStore() {
 }
 
 try {
+  migrateSharedGraphSettings();
   const before = fs.existsSync(store.filePath) ? fs.statSync(store.filePath).size : 0;
   compactStoredDashboardState();
   migratePageConfigFromStore();
@@ -178,6 +201,8 @@ async function verifyJiraAccess(url, email, token) {
   return {
     ok: upstream.ok,
     status: upstream.status,
+    displayName: responseBody.displayName || '',
+    emailAddress: responseBody.emailAddress || '',
     error: detail || (upstream.ok ? undefined : 'Jira rejected the credential check'),
   };
 }
@@ -399,6 +424,7 @@ app.get('/api/dashboard', async (req, res) => {
         token: credentials.token,
       } : null,
       state: dashboardStateForClient(loadDashboardState()),
+      masterJira: masterJiraForClient(user),
     });
   } catch (err) {
     sendStoreError(res, err);
@@ -413,6 +439,7 @@ app.post('/api/dashboard/state', (req, res) => {
     return;
   }
   try {
+    if (user.role !== 'superadmin') stripProjectEnabledFlags(req.body.state);
     persistDashboardState(req.body.state);
     res.json({ ok: true });
   } catch (err) {
@@ -495,7 +522,7 @@ app.get('/api/workspaces', (req, res) => {
   const user = requireUser(req, res);
   if (!user) return;
   try {
-    res.json(workspaces.list());
+    res.json(workspaces.list(user.email));
   } catch (err) {
     sendStoreError(res, err);
   }
@@ -515,7 +542,7 @@ app.put('/api/workspaces/:id', (req, res) => {
   const user = requireUser(req, res);
   if (!user) return;
   try {
-    res.json(workspaces.rename(req.params.id, { name: req.body?.name }));
+    res.json(workspaces.rename(req.params.id, { name: req.body?.name, actor: user.email }));
   } catch (err) {
     sendStoreError(res, err);
   }
@@ -525,7 +552,32 @@ app.delete('/api/workspaces/:id', (req, res) => {
   const user = requireUser(req, res);
   if (!user) return;
   try {
-    res.json(workspaces.remove(req.params.id));
+    res.json(workspaces.remove(req.params.id, user.email));
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.put('/api/workspaces/:id/share', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  if (!store.findUserByEmail(email)) {
+    res.status(400).json({ error: 'No dashboard account uses that email.' });
+    return;
+  }
+  try {
+    res.json(workspaces.setShare(req.params.id, { email, access: req.body?.access, actor: user.email }));
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.post('/api/workspaces/:id/share/remove', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  try {
+    res.json(workspaces.clearShare(req.params.id, { email: req.body?.email, actor: user.email }));
   } catch (err) {
     sendStoreError(res, err);
   }
@@ -539,6 +591,7 @@ app.post('/api/workspaces/:id/items', (req, res) => {
       keys: req.body?.keys,
       items: req.body?.items,
       author: user.email,
+      actor: user.email,
     }));
   } catch (err) {
     sendStoreError(res, err);
@@ -549,7 +602,7 @@ app.post('/api/workspaces/:id/items/remove', (req, res) => {
   const user = requireUser(req, res);
   if (!user) return;
   try {
-    res.json(workspaces.removeItems(req.params.id, { keys: req.body?.keys }));
+    res.json(workspaces.removeItems(req.params.id, { keys: req.body?.keys, actor: user.email }));
   } catch (err) {
     sendStoreError(res, err);
   }
@@ -666,6 +719,36 @@ app.put('/api/user-preferences/show-bounced', (req, res) => {
   if (!user) return;
   try {
     res.json(userPreferences.setShowBounced(user.id, req.body?.enabled));
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.put('/api/user-preferences/graphs', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  try {
+    res.json(userPreferences.setGraphs(user.id, req.body?.graphs));
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.put('/api/user-preferences/hidden-projects', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  try {
+    res.json(userPreferences.setHiddenProjects(user.id, req.body?.keys));
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.put('/api/user-preferences/menu', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  try {
+    res.json(userPreferences.setMenu(user.id, req.body?.menu));
   } catch (err) {
     sendStoreError(res, err);
   }
@@ -817,7 +900,7 @@ app.delete('/api/jira/issue/:key', (req, res) => {
   handleJiraWrite(req, res, creds => jiraWrite.deleteIssue(creds, req.params.key));
 });
 
-app.put('/api/credentials', (req, res) => {
+app.put('/api/credentials', async (req, res) => {
   const user = requireUser(req, res);
   if (!user) return;
   const email = String(req.body?.email || '').trim();
@@ -827,12 +910,116 @@ app.put('/api/credentials', (req, res) => {
     return;
   }
   try {
+    const check = await verifyJiraAccess(jiraBaseUrl, email, token);
+    if (!check.ok) {
+      res.status(400).json({ error: 'Jira rejected that email and API token.' });
+      return;
+    }
     store.upsertCredentials(user.id, {
       jiraUrl: jiraBaseUrl,
       jiraEmail: email,
       token,
     });
-    res.json({ ok: true });
+    res.json({ ok: true, jiraEmail: email });
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+function masterJiraForClient(user) {
+  const status = store.publicMasterCredentials();
+  if (!user || user.role !== 'superadmin') return { configured: status.configured };
+  const master = store.getMasterCredentials({ decrypt: true });
+  return {
+    configured: status.configured,
+    jiraEmail: status.jiraEmail,
+    updatedAt: status.updatedAt,
+    token: master && master.token ? master.token : '',
+  };
+}
+
+app.get('/api/jira/master', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  res.json(masterJiraForClient(user));
+});
+
+app.put('/api/jira/master', async (req, res) => {
+  const user = requireSuperAdmin(req, res);
+  if (!user) return;
+  const email = String(req.body?.email || '').trim();
+  const token = String(req.body?.token || '').trim();
+  if (!email || !token) {
+    res.status(400).json({ error: 'Jira email and API token are required' });
+    return;
+  }
+  try {
+    const check = await verifyJiraAccess(jiraBaseUrl, email, token);
+    if (!check.ok) {
+      res.status(400).json({ error: 'Jira rejected that email and API token.' });
+      return;
+    }
+    res.json(store.setMasterCredentials({ jiraUrl: jiraBaseUrl, jiraEmail: email, token }));
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.post('/api/jira/master/test', async (req, res) => {
+  const user = requireSuperAdmin(req, res);
+  if (!user) return;
+  const typedEmail = String(req.body?.email || '').trim();
+  const typedToken = String(req.body?.token || '').trim();
+  let email = typedEmail;
+  let token = typedToken;
+  if (!token) {
+    const master = store.getMasterCredentials({ decrypt: true });
+    if (!master || !master.token || !master.jiraEmail) {
+      res.status(400).json({ error: 'Save a master Jira token before testing it.' });
+      return;
+    }
+    email = master.jiraEmail;
+    token = master.token;
+  }
+  if (!email) {
+    res.status(400).json({ error: 'Jira email and API token are required' });
+    return;
+  }
+  try {
+    const check = await verifyJiraAccess(jiraBaseUrl, email, token);
+    if (!check.ok) {
+      res.status(400).json({ error: 'Jira rejected that email and API token.' });
+      return;
+    }
+    res.json({
+      ok: true,
+      displayName: check.displayName || '',
+      emailAddress: check.emailAddress || email,
+    });
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.post('/api/jira/sync', async (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  let target;
+  try {
+    target = masterSyncTarget(req.body || {});
+  } catch (err) {
+    sendStoreError(res, err);
+    return;
+  }
+  const master = store.getMasterCredentials({ decrypt: true });
+  if (!master || !master.token || !master.jiraEmail) {
+    res.status(400).json({ error: 'A superadmin must save the master Jira token before syncing.' });
+    return;
+  }
+  try {
+    const upstream = await jiraFetchForUser(master, target.method, target.path, target.body);
+    const payload = upstream.json != null ? JSON.stringify(upstream.json) : (upstream.text || '');
+    res.status(upstream.status).type('application/json').send(payload);
   } catch (err) {
     sendStoreError(res, err);
   }

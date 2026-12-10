@@ -17,6 +17,9 @@ process.stdin.on('end', () => {
     process.stderr.write('data/store.json is not valid JSON, so it was not staged.\n');
     process.exit(1);
   }
+  if (data.masterCredentials && typeof data.masterCredentials === 'object') {
+    delete data.masterCredentials.jiraTokenCiphertext;
+  }
   if (Array.isArray(data.credentials)) {
     data.credentials.forEach(row => {
       if (row && typeof row === 'object') delete row.jiraTokenCiphertext;

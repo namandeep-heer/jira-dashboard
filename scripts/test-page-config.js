@@ -9,7 +9,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { createPageConfig, PAGE_CONFIGS } = require('../lib/page-config');
+const { createPageConfig, PAGE_CONFIGS, stripProjectEnabledFlags } = require('../lib/page-config');
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jira-dashboard-page-config-'));
 const pageConfig = createPageConfig({ configDir: tmpDir });
@@ -171,6 +171,28 @@ const kept = JSON.parse(fs.readFileSync(keepProjects, 'utf8'));
 assert.strictEqual(kept.projectSettings.NFS.jql, 'project = NFS');
 assert.strictEqual(kept.projectSettings.NFS.releaseMode, undefined);
 assert.deepStrictEqual(kept.projectSettings.PEGL, { releaseMode: 'market', releases: [] });
+
+const enabledDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jira-dashboard-page-config-enabled-'));
+const enabledPages = createPageConfig({ configDir: enabledDir });
+enabledPages.writeFromState({
+  customProjects: [],
+  projectSettings: { NFS: { jql: 'project = NFS', enabled: true } },
+});
+const disableAttempt = {
+  customProjects: [],
+  projectSettings: { NFS: { jql: 'project = NFS AND type = Bug', enabled: false } },
+};
+stripProjectEnabledFlags(disableAttempt);
+assert.strictEqual(disableAttempt.projectSettings.NFS.enabled, undefined);
+enabledPages.writeFromState(disableAttempt);
+const keptFlag = JSON.parse(fs.readFileSync(path.join(enabledDir, 'projects.json'), 'utf8'));
+assert.strictEqual(keptFlag.projectSettings.NFS.enabled, true);
+assert.strictEqual(keptFlag.projectSettings.NFS.jql, 'project = NFS AND type = Bug');
+enabledPages.writeFromState({
+  customProjects: [],
+  projectSettings: { NFS: { enabled: false } },
+});
+assert.strictEqual(JSON.parse(fs.readFileSync(path.join(enabledDir, 'projects.json'), 'utf8')).projectSettings.NFS.enabled, false);
 
 const resourceDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jira-dashboard-page-config-resources-'));
 const resourcePages = createPageConfig({ configDir: resourceDir });

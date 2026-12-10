@@ -107,6 +107,30 @@ assert.strictEqual(reopened.findUserByEmail('admin@example.com').role, 'admin');
 assert.deepStrictEqual(reopened.getSharedState(), { page: 'setup', enabled: ['key'] });
 assert.strictEqual(reopened.getCredentials(admin.id, { decrypt: true }).token, 'jira-api-token');
 
+const master = db.setMasterCredentials({
+  jiraUrl: 'https://example.atlassian.net/',
+  jiraEmail: 'Sync@example.com',
+  token: 'master-token',
+});
+assert.strictEqual(master.configured, true);
+assert.strictEqual(master.jiraEmail, 'sync@example.com');
+assert.ok(!('token' in master));
+assert.ok(!('jiraTokenCiphertext' in master));
+const hiddenMaster = db.getMasterCredentials();
+assert.strictEqual(hiddenMaster.jiraEmail, 'sync@example.com');
+assert.ok(!('token' in hiddenMaster));
+assert.strictEqual(db.getMasterCredentials({ decrypt: true }).token, 'master-token');
+assert.strictEqual(store().getMasterCredentials({ decrypt: true }).token, 'master-token');
+assert.deepStrictEqual(db.publicMasterCredentials(), {
+  configured: true,
+  jiraEmail: 'sync@example.com',
+  updatedAt: master.updatedAt,
+});
+assert.throws(
+  () => db.setMasterCredentials({ jiraUrl: 'https://example.atlassian.net', jiraEmail: 'not-an-email', token: 'abc' }),
+  /email/
+);
+
 const promoted = store({ fileName: 'promote.json', adminEmail: 'later-admin@example.com' });
 const later = promoted.createUser({ email: 'later-admin@example.com', password: 'secret123' });
 assert.strictEqual(later.role, 'admin');
