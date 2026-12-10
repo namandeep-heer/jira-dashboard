@@ -612,7 +612,7 @@ async function testPptx() {
     for (const name of names) {
       const xml = await zip.file(name).async('string');
       const text = (xml.match(/<a:t>[^<]*<\/a:t>/g) || []).map(t => t.replace(/<[^>]+>/g, '')).join('|');
-      if (text.includes('Scope change')) found = text;
+      if (text.includes('Scope Tracker')) found = text;
     }
     assert.ok(found.includes('57') && found.includes('DA → KO') && found.includes('Sep 15 – Sep 28'), found);
   }

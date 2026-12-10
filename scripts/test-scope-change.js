@@ -237,7 +237,7 @@ assert.strictEqual(breakdown[2].addedCount, 1);
 assert.strictEqual(breakdown[2].addedDays, 4);
 
 const page = Menu.insightPage('scope-change');
-assert.ok(page && page.label === 'Scope change');
+assert.ok(page && page.label === 'Scope Tracker');
 assert.ok(Menu.defaultMenuGroups()[0].pages.includes('scope-change'));
 
 const root = path.join(__dirname, '..');

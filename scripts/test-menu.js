@@ -6,7 +6,7 @@
 'use strict';
 
 const assert = require('assert');
-const { normalizeMenuGroups, assignProjects, defaultMenuGroups } = require('../lib/menu');
+const { normalizeMenuGroups, assignProjects, defaultMenuGroups, layoutInsightPages } = require('../lib/menu');
 
 const projects = [
   { key: 'NFS', id: 'p0', name: 'Lease Accounting', category: 'Core Modules' },
@@ -21,6 +21,12 @@ assert.strictEqual(defaults[0].id, 'delivery');
 assert.strictEqual(defaults[0].catchAll, true);
 assert.strictEqual(defaults[1].label, 'Quality');
 assert.deepStrictEqual(defaults[1].categories, ['Quality']);
+assert.deepStrictEqual(defaults[0].pages, [
+  'phase-timeline', 'log', 'scope-change',
+  'analytics', 'release-report',
+  'release-plan', 'data-gaps',
+  'team', 'velocity',
+]);
 assert.ok(defaults[0].pages.includes('velocity'));
 assert.ok(defaults[1].pages.includes('quality-insights'));
 assert.ok(!defaults[0].pages.includes('quality-insights'));
@@ -52,7 +58,34 @@ const firstWins = assignProjects([
 assert.deepStrictEqual(firstWins[0].map(p => p.key), ['BUGS', 'PEGL']);
 assert.ok(firstWins[1].every(p => p.category !== 'Quality'));
 
+const laidOut = layoutInsightPages(defaults[0].pages);
+assert.deepStrictEqual(laidOut.map(section => section.label), ['Trackers', 'Insights', 'Planning', 'Dev Tools']);
+assert.deepStrictEqual(laidOut[0].pages, ['phase-timeline', 'log', 'scope-change']);
+assert.deepStrictEqual(laidOut[1].pages, ['analytics', 'release-report']);
+assert.deepStrictEqual(laidOut[2].pages, ['release-plan', 'data-gaps']);
+assert.deepStrictEqual(laidOut[3].pages, ['team', 'velocity']);
+assert.deepStrictEqual(layoutInsightPages(['velocity', 'analytics', 'quality-insights']), [
+  { id: 'insights', label: 'Insights', pages: ['analytics'] },
+  { id: 'dev-tools', label: 'Dev Tools', pages: ['velocity'] },
+  { id: '', label: '', pages: ['quality-insights'] },
+]);
+assert.deepStrictEqual(layoutInsightPages(defaults[1].pages), [
+  { id: '', label: '', pages: ['quality-insights', 'quality-phase', 'quality-progress'] },
+]);
+
 assert.strictEqual(normalizeMenuGroups([])[0].id, 'delivery');
 assert.strictEqual(defaultMenuGroups()[1].id, 'quality');
+
+const dashboard = require('fs').readFileSync(require('path').join(__dirname, '..', 'dashboard.html'), 'utf8');
+assert.match(dashboard, /function renderMenuSection\(groupId, section, label, bodyHtml\)/);
+assert.match(dashboard, /function toggleMenuSection\(groupId, section\)/);
+assert.match(dashboard, /class="nav-section-toggle"/);
+assert.match(dashboard, /renderMenuSection\(group\.id, 'projects', 'Projects', projectHtml\)/);
+assert.match(dashboard, /renderMenuSection\(group\.id, 'insights', 'Insights', insightHtml\)/);
+assert.match(dashboard, /Menu\.layoutInsightPages\(group\.pages\)/);
+assert.match(dashboard, /class="nav-group-mark"/);
+assert.match(dashboard, /function openNavFlyout\(group\)/);
+assert.match(dashboard, /nav-group\.is-flyout > \.nav-group-body/);
+assert.match(dashboard, /closest\('\.nav-section-toggle'\)/);
 
 console.log('menu: ok');

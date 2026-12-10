@@ -240,23 +240,49 @@ html.sidebar-collapsed .sidebar-toggle svg { transform: scaleX(-1); }
 .nav-group-toggle { display: flex; align-items: center; gap: 8px; width: calc(100% - 12px); margin: 8px 6px 2px; padding: 7px 10px; border: none; border-radius: var(--radius); background: none; color: var(--text); font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; text-align: left; }
 .nav-group-toggle:hover { background: var(--bg3); }
 .nav-group-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.nav-group-mark { display: none; }
 .nav-group-chevron { width: 14px; height: 14px; flex-shrink: 0; transition: transform .15s ease; }
 .nav-group.is-collapsed .nav-group-chevron { transform: rotate(-90deg); }
 .nav-group.is-collapsed .nav-group-body { display: none; }
 .nav-subhead { padding: 8px 14px 2px 22px; font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; }
+.nav-section-toggle { display: flex; align-items: center; gap: 6px; width: calc(100% - 12px); margin: 6px 6px 2px; padding: 5px 10px 5px 22px; border: none; border-radius: var(--radius); background: none; color: var(--text3); font: inherit; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; text-align: left; }
+.nav-section-toggle:hover { background: var(--bg3); color: var(--text2); }
+.nav-section-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.nav-section-chevron { width: 12px; height: 12px; flex-shrink: 0; transition: transform .15s ease; }
+.nav-section.is-collapsed .nav-section-chevron { transform: rotate(-90deg); }
+.nav-section.is-collapsed .nav-section-body { display: none; }
 .nav-group .category-label { padding-left: 22px; }
 .nav-group .nav-item { padding-left: 22px; }
+.nav-section .category-label { padding-left: 36px; }
+.nav-section .nav-item { padding-left: 36px; }
 html.sidebar-collapsed #sidebar { width: 56px; }
 html.sidebar-collapsed .brand-copy,
 html.sidebar-collapsed .sec-label,
 html.sidebar-collapsed .category-label,
 html.sidebar-collapsed .nav-subhead,
-html.sidebar-collapsed .nav-group-toggle,
-html.sidebar-collapsed .nav-label { display: none; }
-html.sidebar-collapsed .nav-group.is-collapsed .nav-group-body { display: block; }
-html.sidebar-collapsed .nav-group .nav-item { padding-left: 0; }
+html.sidebar-collapsed .nav-section-toggle,
+html.sidebar-collapsed .nav-label,
+html.sidebar-collapsed .nav-group-chevron { display: none; }
+html.sidebar-collapsed .nav-group > .nav-group-body { display: none; }
+html.sidebar-collapsed .nav-group > .nav-group-toggle { display: flex; justify-content: center; width: calc(100% - 8px); margin: 4px 4px 2px; padding: 6px 0; overflow: hidden; }
+html.sidebar-collapsed .nav-group-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--bg); color: var(--text); font-size: 12px; font-weight: 700; box-shadow: 0 0 0 0.5px var(--border); }
+html.sidebar-collapsed .nav-group-toggle:hover .nav-group-mark,
+html.sidebar-collapsed .nav-group.is-flyout .nav-group-mark,
+html.sidebar-collapsed .nav-group:has(.nav-item.active) .nav-group-mark { background: var(--blue-bg); color: var(--blue); box-shadow: 0 0 0 0.5px var(--blue); }
+html.sidebar-collapsed .nav-group.is-flyout > .nav-group-body { display: block; position: fixed; z-index: 80; width: 248px; max-height: calc(100vh - 16px); overflow: auto; padding: 6px 0 8px; background: var(--bg); border: 0.5px solid var(--border2); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.16); }
+html.sidebar-collapsed .nav-group.is-flyout > .nav-group-body::before { content: attr(data-label); display: block; margin: 2px 10px 4px; padding: 4px 4px 8px; border-bottom: 0.5px solid var(--border); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); }
+html.sidebar-collapsed .nav-group.is-flyout > .nav-group-body::after { content: ''; position: absolute; right: 100%; top: 0; width: 14px; height: 100%; }
+html.sidebar-collapsed .nav-group.is-flyout .nav-section-toggle,
+html.sidebar-collapsed .nav-group.is-flyout .category-label { display: block; }
+html.sidebar-collapsed .nav-group.is-flyout .nav-section-toggle { display: flex; }
+html.sidebar-collapsed .nav-group.is-flyout > .nav-group-body .nav-label { display: block; }
+html.sidebar-collapsed .nav-group.is-flyout .nav-item { width: calc(100% - 12px); margin: 1px 6px; padding: 7px 12px 7px 22px; justify-content: flex-start; gap: 9px; }
+html.sidebar-collapsed .nav-group.is-flyout .nav-section .nav-item { padding-left: 36px; }
+html.sidebar-collapsed .nav-group .nav-item,
+html.sidebar-collapsed .nav-section .nav-item { padding-left: 0; }
 html.sidebar-collapsed .sidebar-brand { padding: 10px 6px; flex-direction: column; gap: 8px; }
 html.sidebar-collapsed .nav-item { width: calc(100% - 8px); margin: 1px 4px; padding: 8px 0; justify-content: center; gap: 0; }
+#nav-rail-tip { position: fixed; z-index: 90; padding: 6px 10px; border-radius: 8px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 600; line-height: 1.3; pointer-events: none; box-shadow: 0 8px 20px rgba(0,0,0,.16); }
 #menu-tools { flex: 0 0 auto; border-top: 0.5px solid var(--border); padding: 6px 0 4px; }
 .ticket-viewer-toggle svg { flex-shrink: 0; }
 .ticket-viewer-toggle .ticket-viewer-state { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text3); }
@@ -416,7 +442,7 @@ html.sidebar-collapsed #log-badge { position: absolute; top: 3px; right: 3px; ma
 .page { display: none; }
 .page.active { display: block; }
 
-/* Project Phase: pin header + chart; only Phase Transitions table scrolls */
+/* Delivery Tracker: pin header + chart; only Phase Transitions table scrolls */
 #content:has(#page-phase-timeline.active) {
   overflow: hidden;
   display: flex;
@@ -1157,7 +1183,7 @@ table.issues tr.is-bulk-selected.is-closed:hover td.notes-cell,
 .fid-row label { font-size: 11px; color: var(--text3); }
 .fid-row input { padding: 5px 8px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg2); color: var(--text); font-size: 12px; font-family: monospace; width: 100%; }
 
-/* ── Analytics ── */
+/* ── Delivery Insights ── */
 .analytics-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .analytics-head h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
 .analytics-head .sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
@@ -2065,11 +2091,12 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
 
     <div id="menu-config" hidden>
       <div class="nav-group is-collapsed" data-group="config">
-        <button type="button" class="nav-group-toggle" data-group="config" aria-expanded="false" aria-controls="nav-group-config">
+        <button type="button" class="nav-group-toggle" data-group="config" aria-expanded="false" aria-controls="nav-group-config" aria-label="Config">
           <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          <span class="nav-group-mark" aria-hidden="true">C</span>
           <span class="nav-label">Config</span>
         </button>
-        <div class="nav-group-body" id="nav-group-config">
+        <div class="nav-group-body" id="nav-group-config" data-label="Config">
           <button type="button" class="nav-item" id="nav-connector" data-page="connector" title="Jira Connector">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/><path d="M7 3l-4 4M17 3l4 4M7 21l-4-4M17 21l4-4"/></svg>
             <span class="nav-label">Jira Connector</span>
@@ -2105,11 +2132,12 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         </div>
       </div>
       <div class="nav-group is-collapsed" data-group="resource-planning">
-        <button type="button" class="nav-group-toggle" data-group="resource-planning" aria-expanded="false" aria-controls="nav-group-resource-planning">
+        <button type="button" class="nav-group-toggle" data-group="resource-planning" aria-expanded="false" aria-controls="nav-group-resource-planning" aria-label="Resource planning">
           <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          <span class="nav-group-mark" aria-hidden="true">R</span>
           <span class="nav-label">Resource planning</span>
         </button>
-        <div class="nav-group-body" id="nav-group-resource-planning">
+        <div class="nav-group-body" id="nav-group-resource-planning" data-label="Resource planning">
           <button type="button" class="nav-item" id="nav-resource-teams" data-page="resource-teams" title="Team Management">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span class="nav-label">Team Management</span>
@@ -2421,7 +2449,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
           <label class="deck-opt" id="deck-opt-milestones-wrap"><input type="checkbox" id="deck-opt-milestones" checked /> Milestone dates</label>
           <label class="deck-opt"><input type="checkbox" id="deck-opt-portfolio" checked /> Portfolio summary</label>
           <label class="deck-opt"><input type="checkbox" id="deck-opt-highValue" checked /> High-value deliverables</label>
-          <label class="deck-opt"><input type="checkbox" id="deck-opt-scopeChange" checked /> Scope change summary</label>
+          <label class="deck-opt"><input type="checkbox" id="deck-opt-scopeChange" checked /> Scope Tracker summary</label>
           <label class="deck-opt"><input type="checkbox" id="deck-opt-risks" checked /> Risks and issues</label>
         </div>
 
@@ -2831,11 +2859,11 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         <div id="data-gaps-body"></div>
       </div>
 
-      <!-- Analytics -->
+      <!-- Delivery Insights -->
       <div class="page" id="page-analytics">
         <div class="analytics-head">
           <div>
-            <h2>Analytics</h2>
+            <h2>Delivery Insights</h2>
             <p class="sub">History and current breakdowns for market-release projects. Quality (bugs/support) is under Quality Insights.</p>
           </div>
           <label class="analytics-cols">Cards per line
@@ -2966,12 +2994,12 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         <div id="quality-insights-body"></div>
       </div>
 
-      <!-- Quality Phase -->
+      <!-- Quality Tracker -->
       <div class="page" id="page-quality-phase">
         <div class="phase-fixed-top" id="qi-phase-fixed-top">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:20px">
             <div style="flex:1">
-              <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Quality Phase</h2>
+              <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Quality Tracker</h2>
               <p style="font-size:13px;color:var(--text2)">Quality tickets are grouped into Product, Dev, QA, Rejected, Closed, On-Hold, or Other so every ticket in the selected project query has a status category.</p>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
@@ -3055,11 +3083,11 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         <div class="phase-scroll-body" id="qi-phase-timeline-content"></div>
       </div>
 
-      <!-- Quality Progress -->
+      <!-- Quality Daily Tracker -->
       <div class="page" id="page-quality-progress">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:20px">
           <div style="flex:1">
-            <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Quality Progress</h2>
+            <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Daily Tracker</h2>
             <p style="font-size:13px;color:var(--text2)">Status movements in the open quality queue (bugs/support still not in QA or closed). Forward, bounce, and rework over time.</p>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
@@ -3400,12 +3428,12 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         </div>
       </div>
 
-      <!-- Project Phase -->
+      <!-- Delivery Tracker -->
       <div class="page" id="page-phase-timeline">
         <div class="phase-fixed-top" id="phase-fixed-top">
           <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:20px">
             <div style="flex:1">
-              <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Project Phase Timeline</h2>
+              <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Delivery Tracker</h2>
               <p style="font-size:13px;color:var(--text2)">Track Prod→Dev, Dev→QA, and QA→Closed flows for market-release projects. Status snapshots group every ticket into Product, Dev, QA, Rejected, Closed, On-Hold, or Other. Quality (bugs/support) is under Quality Insights.</p>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
@@ -3506,11 +3534,11 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         <div class="phase-scroll-body" id="phase-timeline-content"></div>
       </div>
 
-      <!-- Daily Progress -->
+      <!-- Daily Tracker -->
       <div class="page" id="page-log">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:20px">
           <div style="flex:1">
-            <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Daily Progress</h2>
+            <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Daily Tracker</h2>
             <p style="font-size:13px;color:var(--text2)">Track ticket status movements over time across all projects.</p>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
@@ -3574,11 +3602,11 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         <div id="log-content"></div>
       </div>
 
-      <!-- Scope change -->
+      <!-- Scope Tracker -->
       <div class="page" id="page-scope-change">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:20px">
           <div style="flex:1">
-            <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Scope change</h2>
+            <h2 style="font-size:18px;font-weight:600;margin-bottom:3px">Scope Tracker</h2>
             <p style="font-size:13px;color:var(--text2)">Tickets added to or removed from the selected release, by day, week, or month. Below the period list, one chart splits that change across milestone spans by customer commitment, scope commitment, priority, or project. Effort uses Dev Actual days, or Dev Estimate when actual is not set.</p>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
@@ -6169,6 +6197,8 @@ async function applySidebar(collapsed, shouldPersist = true) {
     btn.setAttribute('aria-label', label);
     btn.setAttribute('aria-expanded', S.sidebarCollapsed ? 'false' : 'true');
   }
+  closeNavFlyout();
+  if (!S.sidebarCollapsed) restoreMenuGroupToggles();
   if (shouldPersist) await persistNow();
 }
 
@@ -6894,7 +6924,7 @@ function nav(id, opts = {}) {
     document.getElementById('topbar-title').textContent = 'Data Gaps';
     renderDataGaps();
   } else if (id === 'analytics') {
-    document.getElementById('topbar-title').textContent = 'Analytics';
+    document.getElementById('topbar-title').textContent = 'Delivery Insights';
     renderAnalytics();
   } else if (id === 'release-report') {
     document.getElementById('topbar-title').textContent = 'Release Report';
@@ -6903,10 +6933,10 @@ function nav(id, opts = {}) {
     document.getElementById('topbar-title').textContent = 'Quality Insights';
     renderQualityInsights();
   } else if (id === 'quality-phase') {
-    document.getElementById('topbar-title').textContent = 'Quality Phase';
+    document.getElementById('topbar-title').textContent = 'Quality Tracker';
     renderPhaseTimeline();
   } else if (id === 'quality-progress') {
-    document.getElementById('topbar-title').textContent = 'Quality Progress';
+    document.getElementById('topbar-title').textContent = 'Daily Tracker';
     renderDailyProgress();
   } else if (id === 'team') {
     document.getElementById('topbar-title').textContent = 'Team View';
@@ -6916,13 +6946,13 @@ function nav(id, opts = {}) {
     S._planFileHold = false;
     renderReleasePlan({ toToday: true });
   } else if (id === 'phase-timeline') {
-    document.getElementById('topbar-title').textContent = 'Project Phase Timeline';
+    document.getElementById('topbar-title').textContent = 'Delivery Tracker';
     renderPhaseTimeline();
   } else if (id === 'log') {
-    document.getElementById('topbar-title').textContent = 'Daily Progress';
+    document.getElementById('topbar-title').textContent = 'Daily Tracker';
     renderDailyProgress();
   } else if (id === 'scope-change') {
-    document.getElementById('topbar-title').textContent = 'Scope change';
+    document.getElementById('topbar-title').textContent = 'Scope Tracker';
     renderScopeChange();
   } else if (id === 'projects-config') {
     document.getElementById('topbar-title').textContent = 'Projects';
@@ -7107,7 +7137,7 @@ async function refreshAll() {
     statusEl.textContent = 'Loading issues…';
 
     // Call fetchIssues without autoFetchAll - will prompt batch-by-batch
-    // (also bulk-fetches full status changelogs so Daily Progress has latest moves)
+    // (also bulk-fetches full status changelogs so Daily Tracker has latest moves)
     const data = await fetchIssues(proj, false);
 
     done++;
@@ -13162,7 +13192,7 @@ function resetAnalyticsViews() {
   renderAnalytics();
 }
 
-// ── Analytics ─────────────────────────────────────────────────────────────────
+// ── Delivery Insights ─────────────────────────────────────────────────────────
 function renderAnalytics() {
   const breakdownHold = holdBreakdownList();
   closeBreakdownTotalList();
@@ -17230,7 +17260,7 @@ function renderQualityInsights() {
   restoreBreakdownList(breakdownHold);
 }
 
-// ── A + Clarity chart on Analytics ───────────────────────────────────────────
+// ── A + Clarity chart on Delivery Insights ───────────────────────────────────
 function bindAnalyticsClarity() {
   if (S._clarityMatrixBound) return;
   const page = document.getElementById('page-analytics');
@@ -17575,7 +17605,7 @@ function analyticsBreakdownNote(spec, view, numbers) {
   return `${focus}${split} Select any scope types to narrow it. ${clickHint} to open that project filtered to that ${spec.noun}.${totalHint}`;
 }
 
-// ── Per-chart project filter on Analytics ────────────────────────────────────
+// ── Per-chart project filter on Delivery Insights ────────────────────────────
 let _openAnalyticsProjectFilter = '';
 
 // null = all projects; otherwise the picked keys (empty = none).
@@ -21588,7 +21618,7 @@ function scopeIssueIsNewer(next, prev) {
 
 function buildScopeChangeDeckSummary() {
   if (!window.ScopeChange) {
-    return { added: 0, removed: 0, net: 0, spans: [], note: 'Scope change is unavailable until the dashboard server is restarted.' };
+    return { added: 0, removed: 0, net: 0, spans: [], note: 'Scope Tracker is unavailable until the dashboard server is restarted.' };
   }
   const selected = getSelectedReleaseReportProjects();
   let rows = scopeChangeRows();
@@ -22726,7 +22756,7 @@ function renderScopeChange() {
   function emptySnapshot() {
     setExportSnapshot({
       page: 'scope-change',
-      title: 'Scope change',
+      title: 'Scope Tracker',
       kicker: `${releaseLabel} · added and removed scope`,
       tickets: [],
       filename: 'scope-change-tickets.html',
@@ -22736,7 +22766,7 @@ function renderScopeChange() {
 
   if (!window.ScopeChange) {
     emptySnapshot();
-    contentEl.innerHTML = '<div class="info-box">Scope change is unavailable. Restart the dashboard server so it can serve scope-change.js.</div>';
+    contentEl.innerHTML = '<div class="info-box">Scope Tracker is unavailable. Restart the dashboard server so it can serve scope-change.js.</div>';
     finishScopeChangeRender();
     return;
   }
@@ -22810,7 +22840,7 @@ function renderScopeChange() {
   });
   setExportSnapshot({
     page: 'scope-change',
-    title: 'Scope change',
+    title: 'Scope Tracker',
     kicker: `${releaseLabel} · added and removed scope`,
     tickets,
     filename: 'scope-change-tickets.html',
@@ -23698,7 +23728,7 @@ function pdSafeId(...parts) {
   return 'pd-' + parts.map(p => String(p).replace(/[^a-zA-Z0-9_-]/g, '_')).join('--');
 }
 
-/** Shared collapsible block used by Project Phase and Daily Progress period details. */
+/** Shared collapsible block used by Delivery Tracker and Daily Tracker period details. */
 function renderPdBlock(blockId, titleHtml, count, bodyHtml, options = {}) {
   const open = options.open !== false;
   const nested = options.nested ? ' pd-nested' : '';
@@ -23942,7 +23972,7 @@ if (!S._phaseChartFsBound) {
   });
 }
 
-// ── Project Phase Timeline ────────────────────────────────────────────────────
+// ── Delivery Tracker ──────────────────────────────────────────────────────────
 const PHASE_SCOPE_DEFAULT_EXCLUDE = 'Opportunistic';
 
 function renderPhaseTimeline() {
@@ -24062,7 +24092,7 @@ function renderPhaseTimeline() {
 
   setExportSnapshot({
     page: S.page,
-    title: isQualityInsightPage() ? 'Quality Phase' : 'Project Phase',
+    title: isQualityInsightPage() ? 'Quality Tracker' : 'Delivery Tracker',
     kicker: `${S.activeRelease || 'Release'} · filtered ticket list`,
     tickets: filteredIssues.map(item => exportTicketFromIssue(item.issue, item.proj)),
     filename: `${isQualityInsightPage() ? 'quality-phase' : 'phase'}-tickets.html`,
@@ -25338,7 +25368,7 @@ function formatDateTime(date) {
   });
 }
 
-// ── Daily Progress (Historical Movements) ─────────────────────────────────────
+// ── Daily Tracker (Historical Movements) ──────────────────────────────────────
 /** Pipeline order for forward/backward classification (matches PHASES). */
 const LOG_PHASE_ORDER = PHASES.map(p => p.label);
 
@@ -25438,7 +25468,7 @@ const LOG_DIRECTION_SECTIONS = [
   { key: 'other', title: 'Other / Unclassified', color: '#888780' },
 ];
 
-/** Period detail hierarchy for Daily Progress: 'direction' | 'project' */
+/** Period detail hierarchy for Daily Tracker: 'direction' | 'project' */
 function setLogDetailsView(view) {
   S.logDetailsView = view === 'project' ? 'project' : 'direction';
   renderDailyProgress();
@@ -25607,7 +25637,7 @@ function renderLogPeriodDetailsProjectFirst(periodBucket) {
   }).join('');
 }
 
-/** Expanded Daily Progress details: collapsible by direction or by project. */
+/** Expanded Daily Tracker details: collapsible by direction or by project. */
 function renderLogPeriodDetails(periodBucket) {
   const movements = periodBucket.movements || [];
   if (!movements.length) {
@@ -25789,7 +25819,7 @@ function renderDailyProgress() {
   });
   setExportSnapshot({
     page: S.page,
-    title: isQualityInsightPage() ? 'Quality Progress' : 'Daily Progress',
+    title: 'Daily Tracker',
     kicker: `${S.activeRelease || 'Release'} · filtered ticket list`,
     tickets: progressTickets,
     filename: `${isQualityInsightPage() ? 'quality-progress' : 'daily-progress'}-tickets.html`,
@@ -26309,6 +26339,27 @@ function groupIdForPage(pageId) {
   return group ? group.id : '';
 }
 
+function menuSectionKey(groupId, section) {
+  return groupId + ':' + section;
+}
+
+function isMenuSectionOpen(groupId, section) {
+  const map = readMenuOpenMap();
+  const key = menuSectionKey(groupId, section);
+  if (!Object.prototype.hasOwnProperty.call(map, key)) return true;
+  return map[key] !== false;
+}
+
+function revealMenuSection(groupEl, groupId, section) {
+  if (!section || !groupEl) return;
+  if (!isMenuSectionOpen(groupId, section)) setMenuGroupOpen(menuSectionKey(groupId, section), true);
+  const sectionEl = groupEl.querySelector('.nav-section[data-section="' + CSS.escape(section) + '"]');
+  if (!sectionEl) return;
+  sectionEl.classList.remove('is-collapsed');
+  const sectionBtn = sectionEl.querySelector(':scope > .nav-section-toggle');
+  if (sectionBtn) sectionBtn.setAttribute('aria-expanded', 'true');
+}
+
 function revealMenuGroup(pageId) {
   const groupId = groupIdForPage(pageId);
   if (!groupId) return;
@@ -26318,6 +26369,20 @@ function revealMenuGroup(pageId) {
   el.classList.remove('is-collapsed');
   const btn = el.querySelector(':scope > .nav-group-toggle');
   if (btn) btn.setAttribute('aria-expanded', 'true');
+  const section = getAllProjects().some(proj => proj.id === pageId)
+    ? 'projects'
+    : (window.Menu && Menu.insightPage(pageId) ? 'insights' : '');
+  revealMenuSection(el, groupId, section);
+}
+
+function toggleMenuSection(groupId, section) {
+  const open = !isMenuSectionOpen(groupId, section);
+  setMenuGroupOpen(menuSectionKey(groupId, section), open);
+  const el = document.querySelector('.nav-section[data-group="' + CSS.escape(groupId) + '"][data-section="' + CSS.escape(section) + '"]');
+  if (!el) return;
+  el.classList.toggle('is-collapsed', !open);
+  const btn = el.querySelector(':scope > .nav-section-toggle');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 function toggleMenuGroup(id) {
@@ -26326,8 +26391,87 @@ function toggleMenuGroup(id) {
   const el = document.querySelector('.nav-group[data-group="' + CSS.escape(id) + '"]');
   if (!el) return;
   el.classList.toggle('is-collapsed', !open);
-  const btn = el.querySelector('.nav-group-toggle');
+  const btn = el.querySelector(':scope > .nav-group-toggle');
   if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function restoreMenuGroupToggles() {
+  document.querySelectorAll('.nav-group').forEach(group => {
+    const id = group.dataset.group;
+    if (!id) return;
+    const open = isMenuGroupOpen(id);
+    group.classList.toggle('is-collapsed', !open);
+    const btn = group.querySelector(':scope > .nav-group-toggle');
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+}
+
+function positionNavFlyout(group) {
+  const body = group.querySelector(':scope > .nav-group-body');
+  const btn = group.querySelector(':scope > .nav-group-toggle');
+  if (!body || !btn) return;
+  const rect = btn.getBoundingClientRect();
+  body.style.left = (rect.right + 8) + 'px';
+  const height = Math.min(body.scrollHeight, window.innerHeight - 16);
+  const maxTop = Math.max(8, window.innerHeight - height - 8);
+  body.style.top = Math.max(8, Math.min(rect.top, maxTop)) + 'px';
+}
+
+function pointerHitsFlyout(event, group) {
+  const nodes = [
+    group.querySelector(':scope > .nav-group-toggle'),
+    group.querySelector(':scope > .nav-group-body'),
+  ];
+  return nodes.some(node => {
+    if (!node) return false;
+    const rect = node.getBoundingClientRect();
+    return event.clientX >= rect.left - 16 && event.clientX <= rect.right + 8
+      && event.clientY >= rect.top - 8 && event.clientY <= rect.bottom + 8;
+  });
+}
+
+function closeNavFlyout(group) {
+  const groups = group ? [group] : [...document.querySelectorAll('.nav-group.is-flyout')];
+  groups.forEach(item => {
+    item.classList.remove('is-flyout');
+    const btn = item.querySelector(':scope > .nav-group-toggle');
+    if (btn && document.documentElement.classList.contains('sidebar-collapsed')) btn.setAttribute('aria-expanded', 'false');
+  });
+  const tip = document.getElementById('nav-rail-tip');
+  if (tip) tip.hidden = true;
+}
+
+function openNavFlyout(group) {
+  if (!group || !document.documentElement.classList.contains('sidebar-collapsed')) return;
+  document.querySelectorAll('.nav-group.is-flyout').forEach(item => {
+    if (item !== group) item.classList.remove('is-flyout');
+  });
+  group.classList.add('is-flyout');
+  const btn = group.querySelector(':scope > .nav-group-toggle');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  const tip = document.getElementById('nav-rail-tip');
+  if (tip) tip.hidden = true;
+  positionNavFlyout(group);
+}
+
+function showNavRailTip(item) {
+  if (!item || !document.documentElement.classList.contains('sidebar-collapsed')) return;
+  if (item.closest('.nav-group')) return;
+  const label = item.querySelector('.nav-label');
+  const text = (label ? label.textContent : item.getAttribute('title') || '').trim();
+  if (!text) return;
+  let tip = document.getElementById('nav-rail-tip');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = 'nav-rail-tip';
+    tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
+  }
+  tip.textContent = text;
+  tip.hidden = false;
+  const rect = item.getBoundingClientRect();
+  tip.style.left = (rect.right + 8) + 'px';
+  tip.style.top = Math.max(8, rect.top + (rect.height - tip.offsetHeight) / 2) + 'px';
 }
 
 function bindMenuGroups() {
@@ -26336,13 +26480,61 @@ function bindMenuGroups() {
   if (!root) return;
   _menuGroupsBound = true;
   root.addEventListener('click', event => {
+    const sectionToggle = event.target.closest('.nav-section-toggle');
+    if (sectionToggle) {
+      toggleMenuSection(sectionToggle.dataset.group, sectionToggle.dataset.section);
+      return;
+    }
     const toggle = event.target.closest('.nav-group-toggle');
     if (toggle) {
+      if (document.documentElement.classList.contains('sidebar-collapsed')) {
+        const group = toggle.closest('.nav-group');
+        if (group.classList.contains('is-flyout')) closeNavFlyout(group);
+        else openNavFlyout(group);
+        return;
+      }
       toggleMenuGroup(toggle.dataset.group);
       return;
     }
     const item = event.target.closest('.nav-item[data-page]');
-    if (item) nav(item.dataset.page);
+    if (item) {
+      closeNavFlyout();
+      nav(item.dataset.page);
+    }
+  });
+  root.addEventListener('mouseover', event => {
+    if (!document.documentElement.classList.contains('sidebar-collapsed')) return;
+    const group = event.target.closest('.nav-group');
+    if (group && root.contains(group)) {
+      openNavFlyout(group);
+      return;
+    }
+    const item = event.target.closest('.nav-item');
+    if (item && root.contains(item)) showNavRailTip(item);
+  });
+  root.addEventListener('mouseout', event => {
+    if (!event.relatedTarget || !event.relatedTarget.closest || !event.relatedTarget.closest('.nav-item')) {
+      const tip = document.getElementById('nav-rail-tip');
+      if (tip) tip.hidden = true;
+    }
+  });
+  document.addEventListener('mousemove', event => {
+    const group = document.querySelector('.nav-group.is-flyout');
+    if (group && !pointerHitsFlyout(event, group)) closeNavFlyout(group);
+  });
+  window.addEventListener('resize', () => {
+    const group = document.querySelector('.nav-group.is-flyout');
+    if (group) positionNavFlyout(group);
+  });
+  root.addEventListener('focusin', event => {
+    if (!document.documentElement.classList.contains('sidebar-collapsed')) return;
+    const group = event.target.closest('.nav-group');
+    if (group) openNavFlyout(group);
+    const item = event.target.closest('.nav-item');
+    if (item) showNavRailTip(item);
+  });
+  root.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeNavFlyout();
   });
 }
 
@@ -26373,6 +26565,19 @@ function menuInsightButton(pageId) {
   return `<button type="button" class="nav-item" id="nav-${esc(page.id)}" data-page="${esc(page.id)}" title="${esc(page.label)}">${MENU_PAGE_ICONS[page.id] || ''}<span class="nav-label">${esc(page.label)}</span>${badge}</button>`;
 }
 
+function renderMenuSection(groupId, section, label, bodyHtml) {
+  if (!bodyHtml) return '';
+  const open = isMenuSectionOpen(groupId, section);
+  const sectionId = 'nav-section-' + groupId + '-' + section;
+  return `<div class="nav-section${open ? '' : ' is-collapsed'}" data-group="${esc(groupId)}" data-section="${esc(section)}">
+    <button type="button" class="nav-section-toggle" data-group="${esc(groupId)}" data-section="${esc(section)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="${esc(sectionId)}">
+      <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      <span>${esc(label)}</span>
+    </button>
+    <div class="nav-section-body" id="${esc(sectionId)}">${bodyHtml}</div>
+  </div>`;
+}
+
 function renderMenuGroup(group, projects) {
   const open = isMenuGroupOpen(group.id);
   const categories = sortedProjectCategories(projects || []);
@@ -26381,19 +26586,22 @@ function renderMenuGroup(group, projects) {
     const label = showCategory ? `<div class="category-label">${esc(entry.category)}</div>` : '';
     return label + entry.projects.map(menuProjectButton).join('');
   }).join('');
-  const insightHtml = (group.pages || []).map(menuInsightButton).join('');
-  const projectsBlock = projectHtml
-    ? `<div class="nav-subhead">Projects</div>${projectHtml}`
-    : '';
-  const insightsBlock = insightHtml
-    ? `<div class="nav-subhead">Insights</div>${insightHtml}`
-    : '';
+  const insightHtml = (window.Menu && Menu.layoutInsightPages ? Menu.layoutInsightPages(group.pages) : [{ label: '', pages: group.pages || [] }]).map(section => {
+    const buttons = (section.pages || []).map(menuInsightButton).join('');
+    if (!buttons) return '';
+    const label = section.label ? `<div class="category-label">${esc(section.label)}</div>` : '';
+    return label + buttons;
+  }).join('');
+  const projectsBlock = renderMenuSection(group.id, 'projects', 'Projects', projectHtml);
+  const insightsBlock = renderMenuSection(group.id, 'insights', 'Insights', insightHtml);
+  const mark = esc(String(group.label || '?').trim().charAt(0).toUpperCase() || '?');
   return `<div class="nav-group${open ? '' : ' is-collapsed'}" data-group="${esc(group.id)}">
-    <button type="button" class="nav-group-toggle" data-group="${esc(group.id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="nav-group-${esc(group.id)}">
+    <button type="button" class="nav-group-toggle" data-group="${esc(group.id)}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="nav-group-${esc(group.id)}" aria-label="${esc(group.label)}">
       <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      <span class="nav-group-mark" aria-hidden="true">${mark}</span>
       <span class="nav-label">${esc(group.label)}</span>
     </button>
-    <div class="nav-group-body" id="nav-group-${esc(group.id)}">${projectsBlock}${insightsBlock}</div>
+    <div class="nav-group-body" id="nav-group-${esc(group.id)}" data-label="${esc(group.label)}">${projectsBlock}${insightsBlock}</div>
   </div>`;
 }
 
@@ -28236,11 +28444,12 @@ function workspacesNavHtml() {
     </button>`;
   }).join('');
   return `<div id="menu-workspaces"><div class="nav-group${open ? '' : ' is-collapsed'}" data-group="workspaces">
-    <button type="button" class="nav-group-toggle" data-group="workspaces" aria-expanded="${open ? 'true' : 'false'}" aria-controls="nav-group-workspaces">
+    <button type="button" class="nav-group-toggle" data-group="workspaces" aria-expanded="${open ? 'true' : 'false'}" aria-controls="nav-group-workspaces" aria-label="Workspaces">
       <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      <span class="nav-group-mark" aria-hidden="true">W</span>
       <span class="nav-label">Workspaces</span>
     </button>
-    <div class="nav-group-body" id="nav-group-workspaces">
+    <div class="nav-group-body" id="nav-group-workspaces" data-label="Workspaces">
       ${items}
       <button type="button" class="nav-item" id="nav-ws-new" title="New workspace" onclick="openCreateWorkspace()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
