@@ -277,5 +277,10 @@ assert.match(dashboardHtml, /plain: true/);
 assert.match(dashboardHtml, /if \(!proj \|\| !isQualityDashboardProject\(proj\) \|\| !issue\) return;/);
 assert.ok(!dashboardHtml.includes('function deliveryProjectByKey('));
 assert.ok(!dashboardHtml.includes('${qualityHistoryMenuHtml()}'));
+assert.match(dashboardHtml, /id="data-gaps-col-filter-pop"/);
+assert.match(dashboardHtml, /function toggleDataGapsColFilter\(event, col\)/);
+assert.match(dashboardHtml, /data-gaps-col="\$\{col\}"/);
+assert.match(dashboardHtml, /class="btn btn-sm data-gaps-grid-clear"/);
+assert.match(dashboardHtml, /No tickets match the filters\./);
 
 console.log('quality-insights: ok');

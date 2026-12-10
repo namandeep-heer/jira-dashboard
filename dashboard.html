@@ -1443,6 +1443,9 @@ body.qi-history-fs-active { overflow:hidden; }
 .data-gaps-section-desc { font-size: 13px; color: var(--text2); margin: 0 0 14px; line-height: 1.5; }
 .data-gaps-section .status-cell { max-width: none; overflow: visible; white-space: nowrap; }
 .data-gaps-section .table-wrap { max-height: calc(100vh - 360px); }
+.data-gaps-grid-tools { display: flex; align-items: center; gap: 8px; min-height: 28px; margin-bottom: 8px; }
+.data-gaps-grid-count { font-size: 12px; color: var(--text3); }
+.data-gaps-grid-empty { display: none; font-size: 12px; color: var(--text3); padding: 4px 0 8px; }
 
 /* ── Phase pipeline ── */
 .pipeline-table { width:100%; border-collapse:collapse; margin-bottom:28px; background:var(--bg); border:0.5px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; }
@@ -2525,6 +2528,17 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <div class="ms-footer">
         <button type="button" onclick="selectVisibleProjectColValues()">Select visible</button>
         <button type="button" onclick="clearProjectColFilter()">Clear</button>
+      </div>
+    </div>
+
+    <div id="data-gaps-col-filter-pop" class="proj-col-filter-pop" role="dialog" aria-label="Column filter">
+      <div class="ms-dropdown-search">
+        <input type="text" id="data-gaps-col-filter-search" placeholder="Search values…" aria-label="Search filter values" oninput="filterDataGapsColOptions(this.value)" />
+      </div>
+      <div class="ms-options" id="data-gaps-col-filter-opts"></div>
+      <div class="ms-footer">
+        <button type="button" onclick="selectVisibleDataGapsColValues()">Select visible</button>
+        <button type="button" onclick="clearDataGapsColFilter()">Clear</button>
       </div>
     </div>
 
@@ -15170,6 +15184,255 @@ function dataGapsSort(section, col) {
   if (!_routeNavigating) syncRoute();
 }
 
+const DATA_GAPS_COLS = [
+  { id: 'key', label: 'Key' },
+  { id: 'summary', label: 'Summary' },
+  { id: 'project', label: 'Project' },
+  { id: 'dev', label: 'Developer' },
+  { id: 'status', label: 'Status' },
+  { id: 'phase', label: 'Phase' },
+  { id: 'priority', label: 'Priority' },
+  { id: 'releases', label: 'Release(s)' },
+  { id: 'estimate', label: 'Est Days' },
+  { id: 'actual', label: 'Actual Days' },
+];
+const DATA_GAPS_COL_SEL = {};
+let _dataGapsColPop = null;
+let _dataGapsExportLists = null;
+
+function dataGapsDaysLabel(hasValue, value) {
+  return hasValue ? Number(value).toFixed(1) + 'd' : 'Missing';
+}
+
+function dataGapsFilterValue(ticket, col) {
+  switch (col) {
+    case 'key': return ticket.key || '';
+    case 'summary': return ticket.summary || '';
+    case 'project': return ticket.project || '';
+    case 'dev': return ticket.devName || '';
+    case 'status': return ticket.status || '';
+    case 'phase': return ticket.phase || '';
+    case 'priority': {
+      const name = String(ticket.priority || '').trim();
+      return !name || name === 'None' ? '' : name;
+    }
+    case 'releases': return ticket.releases || '';
+    case 'estimate': return dataGapsDaysLabel(ticket.hasEstimate, ticket.estimate);
+    case 'actual': return dataGapsDaysLabel(ticket.hasActual, ticket.actual);
+    default: return '';
+  }
+}
+
+function dataGapsActiveCols(valuesFor) {
+  return DATA_GAPS_COLS.filter(col => {
+    const sel = DATA_GAPS_COL_SEL[col.id];
+    if (!sel) return false;
+    const values = valuesFor(col.id);
+    return values.some(value => sel.has(value));
+  }).map(col => col.id);
+}
+
+function dataGapsTicketVisible(ticket, siblings) {
+  const active = dataGapsActiveCols(col => siblings.map(row => dataGapsFilterValue(row, col)));
+  return active.every(col => DATA_GAPS_COL_SEL[col].has(dataGapsFilterValue(ticket, col)));
+}
+
+function dataGapsGridValues(grid, col) {
+  const counts = new Map();
+  grid.querySelectorAll('tbody tr[data-c-key]').forEach(tr => {
+    const value = tr.getAttribute('data-c-' + col) || '';
+    counts.set(value, (counts.get(value) || 0) + 1);
+  });
+  return [...counts.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => {
+    if ((a.value === '') !== (b.value === '')) return a.value === '' ? 1 : -1;
+    return a.value.localeCompare(b.value, undefined, { numeric: true, sensitivity: 'base' });
+  });
+}
+
+function applyDataGapsColFilters(grid) {
+  if (!grid) return;
+  const active = dataGapsActiveCols(col => dataGapsGridValues(grid, col).map(item => item.value));
+  let shown = 0;
+  const rows = grid.querySelectorAll('tbody tr[data-c-key]');
+  rows.forEach(tr => {
+    const match = active.every(col => DATA_GAPS_COL_SEL[col].has(tr.getAttribute('data-c-' + col) || ''));
+    tr.style.display = match ? '' : 'none';
+    if (match) shown += 1;
+  });
+  grid.querySelectorAll('.th-filter[data-gaps-col]').forEach(btn => {
+    const on = active.indexOf(btn.getAttribute('data-gaps-col')) !== -1;
+    btn.classList.toggle('has-filter', on);
+    const th = btn.closest('th');
+    if (th) th.classList.toggle('filtered', on);
+  });
+  const count = grid.querySelector('.data-gaps-grid-count');
+  if (count) count.textContent = shown === rows.length ? rows.length + ' tickets' : shown + ' of ' + rows.length + ' tickets';
+  const empty = grid.querySelector('.data-gaps-grid-empty');
+  if (empty) empty.style.display = shown ? 'none' : '';
+  const clear = grid.querySelector('.data-gaps-grid-clear');
+  if (clear) clear.style.display = active.length ? '' : 'none';
+}
+
+function applyAllDataGapsColFilters() {
+  document.querySelectorAll('.data-gaps-grid').forEach(applyDataGapsColFilters);
+  publishDataGapsExport(_dataGapsExportLists);
+}
+
+function publishDataGapsExport(lists) {
+  if (!lists) return;
+  const missing = lists.missingEstimate.filter(ticket => dataGapsTicketVisible(ticket, lists.missingEstimate));
+  const devDone = lists.devDoneMissingActual.filter(ticket => dataGapsTicketVisible(ticket, lists.devDoneMissingActual));
+  const gapExportTickets = [
+    ...missing.map(t => ({ ...t, section: 'Missing Estimate' })),
+    ...devDone.map(t => ({ ...t, section: 'Post-Dev, Missing Actual' })),
+    ...lists.inDevMissingActual.map(t => ({ ...t, section: 'In-Dev, Missing Actual' })),
+  ];
+  setExportSnapshot({
+    page: 'data-gaps',
+    title: 'Data Gaps',
+    kicker: `${S.activeRelease || 'Release'} · filtered ticket list`,
+    tickets: gapExportTickets.map(t => ({
+      key: t.key,
+      summary: t.summary,
+      type: t.section || '',
+      priority: t.priority || '',
+      status: t.status,
+      phase: t.phase,
+      assignee: t.devName,
+      estimate: t.hasEstimate ? t.estimate : '',
+      projectKey: t.project,
+      projectName: t.project,
+    })),
+    filename: 'data-gaps-tickets.html',
+    emptyMessage: 'No data-gap tickets match the current filters.',
+  });
+}
+
+function renderDataGapsColFilterOptions() {
+  const open = _dataGapsColPop;
+  const opts = document.getElementById('data-gaps-col-filter-opts');
+  if (!open || !opts) return;
+  const selected = DATA_GAPS_COL_SEL[open.col];
+  const q = String(open.query || '').toLowerCase();
+  const values = dataGapsGridValues(open.grid, open.col);
+  opts.innerHTML = values.map(item => {
+    const label = item.value || '(Blank)';
+    const hide = q && label.toLowerCase().indexOf(q) === -1;
+    return `<label class="ms-option" data-value="${esc(item.value)}"${hide ? ' style="display:none"' : ''}>
+      <input type="checkbox" ${!selected || selected.has(item.value) ? 'checked' : ''} />
+      <span class="ms-option-label" title="${esc(label)}">${esc(label)}</span>
+      <span style="color:var(--text3);font-size:11px">${item.count}</span>
+    </label>`;
+  }).join('') || '<div style="padding:12px;font-size:12px;color:var(--text3)">No values</div>';
+}
+
+function bindDataGapsColFilterPop() {
+  const pop = document.getElementById('data-gaps-col-filter-pop');
+  if (!pop || pop.dataset.bound) return;
+  pop.dataset.bound = '1';
+  pop.addEventListener('change', event => {
+    const input = event.target.closest('input[type="checkbox"]');
+    const row = input && input.closest('.ms-option');
+    if (!input || !row) return;
+    toggleDataGapsColValue(row.getAttribute('data-value') || '', input.checked);
+  });
+}
+
+function writeDataGapsColSelection(col, selected, all) {
+  if (all.length && all.every(value => selected.has(value))) delete DATA_GAPS_COL_SEL[col];
+  else DATA_GAPS_COL_SEL[col] = selected;
+  applyAllDataGapsColFilters();
+  renderDataGapsColFilterOptions();
+}
+
+function toggleDataGapsColValue(value, checked) {
+  const open = _dataGapsColPop;
+  if (!open) return;
+  const all = dataGapsGridValues(open.grid, open.col).map(item => item.value);
+  const selected = new Set(DATA_GAPS_COL_SEL[open.col] || all);
+  if (checked) selected.add(value);
+  else selected.delete(value);
+  writeDataGapsColSelection(open.col, selected, all);
+}
+
+function filterDataGapsColOptions(query) {
+  if (_dataGapsColPop) _dataGapsColPop.query = query || '';
+  const q = String(query || '').toLowerCase();
+  document.querySelectorAll('#data-gaps-col-filter-opts .ms-option').forEach(el => {
+    const label = (el.querySelector('.ms-option-label')?.textContent || '').toLowerCase();
+    el.style.display = !q || label.includes(q) ? '' : 'none';
+  });
+}
+
+function selectVisibleDataGapsColValues() {
+  const open = _dataGapsColPop;
+  if (!open) return;
+  const all = dataGapsGridValues(open.grid, open.col).map(item => item.value);
+  const selected = new Set(DATA_GAPS_COL_SEL[open.col] || all);
+  document.querySelectorAll('#data-gaps-col-filter-opts .ms-option').forEach(el => {
+    if (el.style.display === 'none') return;
+    const box = el.querySelector('input[type="checkbox"]');
+    if (!box) return;
+    box.checked = true;
+    selected.add(el.getAttribute('data-value') || '');
+  });
+  writeDataGapsColSelection(open.col, selected, all);
+}
+
+function clearDataGapsColFilter() {
+  if (!_dataGapsColPop) return;
+  delete DATA_GAPS_COL_SEL[_dataGapsColPop.col];
+  applyAllDataGapsColFilters();
+  renderDataGapsColFilterOptions();
+}
+
+function clearDataGapsColFilters() {
+  Object.keys(DATA_GAPS_COL_SEL).forEach(col => { delete DATA_GAPS_COL_SEL[col]; });
+  closeDataGapsColFilter();
+  applyAllDataGapsColFilters();
+}
+
+function closeDataGapsColFilter() {
+  const pop = document.getElementById('data-gaps-col-filter-pop');
+  if (pop) pop.classList.remove('open');
+  document.querySelectorAll('.th-filter[data-gaps-col].active').forEach(el => el.classList.remove('active'));
+  _dataGapsColPop = null;
+}
+
+function placeDataGapsColFilter(anchor) {
+  const pop = document.getElementById('data-gaps-col-filter-pop');
+  if (!pop || !anchor) return;
+  const rect = anchor.getBoundingClientRect();
+  let left = rect.left;
+  let top = rect.bottom + 4;
+  if (left + pop.offsetWidth > window.innerWidth - 8) left = Math.max(8, window.innerWidth - pop.offsetWidth - 8);
+  if (top + pop.offsetHeight > window.innerHeight - 8) top = Math.max(8, rect.top - pop.offsetHeight - 4);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function toggleDataGapsColFilter(event, col) {
+  event.stopPropagation();
+  const btn = event.currentTarget;
+  const grid = btn.closest('.data-gaps-grid');
+  if (!grid) return;
+  if (_dataGapsColPop && _dataGapsColPop.col === col && _dataGapsColPop.grid === grid) {
+    closeDataGapsColFilter();
+    return;
+  }
+  closeDataGapsColFilter();
+  bindDataGapsColFilterPop();
+  _dataGapsColPop = { col, grid, query: '' };
+  const pop = document.getElementById('data-gaps-col-filter-pop');
+  const search = document.getElementById('data-gaps-col-filter-search');
+  if (search) search.value = '';
+  renderDataGapsColFilterOptions();
+  btn.classList.add('active');
+  if (pop) pop.classList.add('open');
+  placeDataGapsColFilter(btn);
+  if (search) search.focus();
+}
+
 function gapEdit(key, fieldId, value, hasValue) {
   if (!window.JiraWrite) {
     return hasValue ? Number(value).toFixed(1) + 'd' : '<span style="color:var(--red);font-weight:600">Missing</span>';
@@ -15208,15 +15471,17 @@ function renderDataGapsTable(section, tickets) {
   function thSort(col, label) {
     const active = sortState.col === col;
     const icon = active ? (sortState.dir === 1 ? '▲' : '▼') : '▲';
-    return `<th class="${active ? 'sorted' : ''}" onclick="dataGapsSort('${section}','${col}')">${label} <span class="sort-icon">${icon}</span></th>`;
+    return `<th class="${active ? 'sorted' : ''}" data-c="${col}"><div class="th-inner"><span class="th-label" onclick="dataGapsSort('${section}','${col}')" title="Sort by ${esc(label)}">${esc(label)} <span class="sort-icon">${icon}</span></span><button type="button" class="th-filter" data-gaps-col="${col}" title="Filter ${esc(label)}" aria-label="Filter ${esc(label)}" onclick="toggleDataGapsColFilter(event,'${col}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polygon points="4 5 20 5 14 13 14 19 10 21 10 13 4 5"/></svg></button></div></th>`;
   }
 
   if (!sorted.length) {
     return '<div class="info-box" style="margin-bottom:0">No tickets found in this section.</div>';
   }
 
-  const rows = sorted.map(ticket => `
-    <tr class="${issueToneClass(ticket.status)}" onclick="window.open('${jiraUrl}/browse/${esc(ticket.key)}','_blank')" style="cursor:pointer">
+  const rows = sorted.map(ticket => {
+    const attrs = DATA_GAPS_COLS.map(col => `data-c-${col.id}="${esc(dataGapsFilterValue(ticket, col.id))}"`).join(' ');
+    return `
+    <tr class="${issueToneClass(ticket.status)}" ${attrs} onclick="window.open('${jiraUrl}/browse/${esc(ticket.key)}','_blank')" style="cursor:pointer">
       <td class="ticket-key-cell">${ticketRowTools(ticket.key, ticket.summary)}<a class="key-link" href="${jiraUrl}/browse/${esc(ticket.key)}" target="_blank" onclick="event.stopPropagation()">${esc(ticket.key)}</a></td>
       <td title="${esc(ticket.summary)}">${esc(ticket.summary)}</td>
       <td><span style="color:${ticket.projectColor}">${esc(ticket.project)}</span></td>
@@ -15227,26 +15492,33 @@ function renderDataGapsTable(section, tickets) {
       <td>${ticket.releases ? esc(ticket.releases) : '<span style="color:var(--text3)">—</span>'}</td>
       <td class="days-cell" onclick="event.stopPropagation()">${gapEdit(ticket.key, 'cf_devest', ticket.estimate, ticket.hasEstimate)}</td>
       <td class="days-cell" onclick="event.stopPropagation()">${gapEdit(ticket.key, 'cf_devact', ticket.actual, ticket.hasActual)}</td>
-    </tr>
-  `).join('');
+    </tr>`;
+  }).join('');
 
   return `
-    <div class="table-wrap">
-      <table class="issues" aria-label="${esc(section)} tickets">
-        <thead><tr>
-          ${thSort('key', 'Key')}
-          ${thSort('summary', 'Summary')}
-          ${thSort('project', 'Project')}
-          ${thSort('dev', 'Developer')}
-          ${thSort('status', 'Status')}
-          ${thSort('phase', 'Phase')}
-          ${thSort('priority', 'Priority')}
-          ${thSort('releases', 'Release(s)')}
-          ${thSort('estimate', 'Est Days')}
-          ${thSort('actual', 'Actual Days')}
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
+    <div class="data-gaps-grid">
+      <div class="data-gaps-grid-tools">
+        <button type="button" class="btn btn-sm data-gaps-grid-clear" style="display:none" onclick="clearDataGapsColFilters()">Clear filters</button>
+        <span class="data-gaps-grid-count"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="issues" aria-label="${esc(section)} tickets">
+          <thead><tr>
+            ${thSort('key', 'Key')}
+            ${thSort('summary', 'Summary')}
+            ${thSort('project', 'Project')}
+            ${thSort('dev', 'Developer')}
+            ${thSort('status', 'Status')}
+            ${thSort('phase', 'Phase')}
+            ${thSort('priority', 'Priority')}
+            ${thSort('releases', 'Release(s)')}
+            ${thSort('estimate', 'Est Days')}
+            ${thSort('actual', 'Actual Days')}
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="data-gaps-grid-empty">No tickets match the filters.</div>
     </div>`;
 }
 
@@ -15275,6 +15547,7 @@ function renderDataGapsSection(id, title, description, count, extraHtml, tableHt
 
 function renderDataGaps() {
   const body = document.getElementById('data-gaps-body');
+  closeDataGapsColFilter();
   const allLoaded = getDeliveryProjects().filter(p => S.cache[p.key] && !S.cache[p.key].err);
 
   if (!allLoaded.length) {
@@ -15352,30 +15625,8 @@ function renderDataGaps() {
     )}
   `;
 
-  const gapExportTickets = [
-    ...missingEstimate.map(t => ({ ...t, section: 'Missing Estimate' })),
-    ...devDoneMissingActual.map(t => ({ ...t, section: 'Post-Dev, Missing Actual' })),
-    ...inDevMissingActual.map(t => ({ ...t, section: 'In-Dev, Missing Actual' })),
-  ];
-  setExportSnapshot({
-    page: 'data-gaps',
-    title: 'Data Gaps',
-    kicker: `${S.activeRelease || 'Release'} · filtered ticket list`,
-    tickets: gapExportTickets.map(t => ({
-      key: t.key,
-      summary: t.summary,
-      type: t.section || '',
-      priority: t.priority || '',
-      status: t.status,
-      phase: t.phase,
-      assignee: t.devName,
-      estimate: t.hasEstimate ? t.estimate : '',
-      projectKey: t.project,
-      projectName: t.project,
-    })),
-    filename: 'data-gaps-tickets.html',
-    emptyMessage: 'No data-gap tickets match the current filters.',
-  });
+  _dataGapsExportLists = { missingEstimate, devDoneMissingActual, inDevMissingActual };
+  applyAllDataGapsColFilters();
 
   const fieldEst = jiraId(ALL_FIELDS.find(f => f.id === 'cf_devest') || { id: 'cf_devest', jira: 'customfield_10204' }) || 'customfield_10204';
   const fieldAct = jiraId(ALL_FIELDS.find(f => f.id === 'cf_devact') || { id: 'cf_devact', jira: 'customfield_10203' }) || 'customfield_10203';
@@ -19409,6 +19660,9 @@ document.addEventListener('click', e => {
   if (!e.target.closest('#proj-col-filter-pop') && !e.target.closest('.proj-issue-table .th-filter')) {
     closeProjectColFilter();
   }
+  if (!e.target.closest('#data-gaps-col-filter-pop') && !e.target.closest('.data-gaps-grid .th-filter')) {
+    closeDataGapsColFilter();
+  }
   if (!e.target.closest('#breakdown-list-filter-pop') && !e.target.closest('.breakdown-list-filter')) {
     if (e.target && e.target.isConnected === false) return;
     closeBreakdownListFilter();
@@ -19418,6 +19672,9 @@ document.addEventListener('scroll', e => {
   if (S._openColFilter) {
     if (!(e.target && e.target.closest && e.target.closest('#proj-col-filter-pop'))) closeProjectColFilter();
   }
+  if (_dataGapsColPop) {
+    if (!(e.target && e.target.closest && e.target.closest('#data-gaps-col-filter-pop'))) closeDataGapsColFilter();
+  }
   if (S._breakdownListFilterOpen && !_breakdownListHoldFilter) {
     if (!(e.target && e.target.closest && e.target.closest('#breakdown-list-filter-pop'))) closeBreakdownListFilter();
   }
@@ -19425,6 +19682,7 @@ document.addEventListener('scroll', e => {
 window.addEventListener('resize', () => {
   if (S._openColFilter) closeProjectColFilter();
   if (S._breakdownListFilterOpen) closeBreakdownListFilter();
+  if (_dataGapsColPop) closeDataGapsColFilter();
 });
 
 const PLAN_PHASES = ['Product', 'Developer Pending', 'Developing', 'QA', 'Rejected / Replied', 'On Hold', 'External Team', 'Other', 'Closed'];
