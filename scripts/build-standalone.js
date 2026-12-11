@@ -85,6 +85,10 @@ function copyPackageFiles(outDir) {
     path.join(ROOT, 'lib', 'jira-search.js'),
     path.join(outDir, 'lib', 'jira-search.js')
   );
+  fs.copyFileSync(
+    path.join(ROOT, 'lib', 'default-projects.js'),
+    path.join(outDir, 'lib', 'default-projects.js')
+  );
 
   fs.copyFileSync(
     path.join(ROOT, 'README.md'),

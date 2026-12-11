@@ -1,5 +1,5 @@
 /**
- * Allowlist for sync calls that use the master Jira token.
+ * Allowlist for browser sync calls. Those use the signed-in user's token.
  * Run: node scripts/test-jira-sync.js
  */
 
@@ -55,6 +55,9 @@ assert.throws(
 const proxy = fs.readFileSync(path.join(__dirname, '..', 'proxy.js'), 'utf8');
 const dashboard = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
 assert.ok(proxy.includes("app.post('/api/jira/sync'"));
+const syncRoute = proxy.slice(proxy.indexOf("app.post('/api/jira/sync'"), proxy.indexOf('function issueDescriptionText'));
+assert.ok(syncRoute.includes('store.getCredentials(user.id, { decrypt: true })'));
+assert.ok(!syncRoute.includes('getMasterCredentials'));
 assert.ok(proxy.includes("app.put('/api/jira/master'"));
 assert.ok(proxy.includes("app.post('/api/jira/master/test'"));
 assert.ok(proxy.includes("if (!user || user.role !== 'superadmin') return { configured: status.configured };"));

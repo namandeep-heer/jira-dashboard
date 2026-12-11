@@ -50,13 +50,38 @@ assert.throws(
   /at least 8/
 );
 
+const beforeLogin = Date.now();
 const login = db.login({ email: 'admin@example.com', password: 'secret123' });
 assert.ok(login.token);
 assert.strictEqual(login.user.role, 'admin');
-
+const signedIn = db.listRoleDirectory().find(row => row.email === 'admin@example.com');
+assert.ok(signedIn.lastLoginAt);
+assert.ok(Date.parse(signedIn.lastLoginAt) >= beforeLogin);
+assert.strictEqual(
+  db.listRoleDirectory().find(row => row.email === 'viewer@example.com').lastLoginAt,
+  null
+);
 assert.throws(
   () => db.login({ email: 'admin@example.com', password: 'wrong-password' }),
   /Invalid email or password/
+);
+assert.strictEqual(
+  db.listRoleDirectory().find(row => row.email === 'admin@example.com').lastLoginAt,
+  signedIn.lastLoginAt
+);
+
+const fallbackFile = path.join(tmpDir, 'fallback-login.json');
+const fallback = store({ fileName: 'fallback-login.json' });
+fallback.createUser({ email: 'old@example.com', password: 'secret123' });
+fallback.login({ email: 'old@example.com', password: 'secret123' });
+const rawFallback = JSON.parse(fs.readFileSync(fallbackFile, 'utf8'));
+const sessionAt = rawFallback.sessions[0].createdAt;
+delete rawFallback.users[0].lastLoginAt;
+fs.writeFileSync(fallbackFile, JSON.stringify(rawFallback));
+const reopenedFallback = store({ fileName: 'fallback-login.json' });
+assert.strictEqual(
+  reopenedFallback.listRoleDirectory().find(row => row.email === 'old@example.com').lastLoginAt,
+  new Date(sessionAt).toISOString()
 );
 
 const session = db.getSession(login.token);
@@ -285,11 +310,11 @@ assert.deepStrictEqual(JSON.parse(fs.readFileSync(signupFile, 'utf8')).users, [
   { email: 'first@example.com', role: 'admin' },
   { email: 'second@example.com', role: 'user' },
 ]);
-assert.strictEqual(signup.assignDirectoryRole('admin', 'second@example.com', 'admin').role, 'admin');
-assert.throws(() => signup.assignDirectoryRole('admin', 'new@example.com', 'superadmin'), /admin can assign/);
+assert.throws(() => signup.assignDirectoryRole('admin', 'second@example.com', 'admin'), /Only a superadmin can change accounts/);
+assert.throws(() => signup.assignDirectoryRole('admin', 'new@example.com', 'superadmin'), /Only a superadmin can change accounts/);
 assert.strictEqual(signup.assignDirectoryRole('superadmin', 'lead@example.com', 'superadmin', 'other@example.com').role, 'superadmin');
 assert.throws(() => signup.assignDirectoryRole('superadmin', 'lead@example.com', 'admin', 'lead@example.com'), /own role/);
-assert.throws(() => signup.assignDirectoryRole('admin', 'lead@example.com', 'admin'), /cannot change a superadmin/);
+assert.throws(() => signup.assignDirectoryRole('admin', 'lead@example.com', 'admin'), /Only a superadmin can change accounts/);
 assert.strictEqual(signup.assignDirectoryRole('superadmin', 'invite@example.com', 'user').registered, false);
 assert.deepStrictEqual(
   signup.listRoleDirectory().map(row => row.email),
@@ -345,7 +370,14 @@ assert.ok(proxySource.includes("app.put('/api/users/:id/role'"));
 assert.ok(proxySource.includes("app.delete('/api/users'"));
 assert.ok(proxySource.includes('userPreferences.forget(removed.userId)'));
 assert.ok(dashboardSource.includes('function deleteDirectoryUser(email)'));
-assert.ok(dashboardSource.includes('A superadmin can also assign Superadmin and delete a user.'));
+assert.ok(dashboardSource.includes('function formatLastLogin(iso)'));
+assert.ok(dashboardSource.includes('Last signed in'));
+assert.ok(dashboardSource.includes('user.lastLoginAt'));
+assert.ok(dashboardSource.includes('class="users-login"'));
+assert.ok(dashboardSource.includes('Only a superadmin can add, change, or delete a user.'));
+const usersPost = proxySource.slice(proxySource.indexOf("app.post('/api/users'"), proxySource.indexOf("app.delete('/api/users'"));
+assert.ok(usersPost.includes('requireSuperAdmin'));
+assert.ok(!usersPost.includes('requireAdmin'));
 assert.ok(proxySource.includes("user.role !== 'admin' && user.role !== 'superadmin'"));
 assert.ok(dashboardSource.includes('function isSuperAdmin()'));
 assert.ok(dashboardSource.includes('id="page-users-config"'));

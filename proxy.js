@@ -38,6 +38,7 @@ const { createConnectorLastRun } = require('./lib/connector-last-run');
 const { ensureStatusPipelineFile, loadStatusPipeline } = require('./lib/status-pipeline');
 const { createJiraWriteApi } = require('./lib/jira-write');
 const { masterSyncTarget } = require('./lib/jira-sync');
+const { createConnectorSchedule } = require('./lib/connector-schedule');
 if (!fs.existsSync(CONFIG_DIR)) {
   fs.mkdirSync(CONFIG_DIR, { recursive: true });
 }
@@ -298,6 +299,12 @@ app.get('/lib/jira-search.js', (req, res) => {
   res.sendFile(path.join(ROOT, 'lib', 'jira-search.js'));
 });
 
+app.get('/lib/default-projects.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('application/javascript');
+  res.sendFile(path.join(ROOT, 'lib', 'default-projects.js'));
+});
+
 // ── Health check endpoint ─────────────────────────────────────────────────────
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Proxy is running' });
@@ -378,7 +385,7 @@ app.get('/api/workspace-users', (req, res) => {
 });
 
 app.post('/api/users', (req, res) => {
-  const user = requireAdmin(req, res);
+  const user = requireSuperAdmin(req, res);
   if (!user) return;
   try {
     res.json({ user: store.assignDirectoryRole(user.role, req.body?.email, req.body?.role, user.email) });
@@ -812,6 +819,20 @@ async function jiraFetchForUser(creds, method, apiPath, body) {
   return { ok: upstream.ok, status: upstream.status, json, text };
 }
 
+let connectorSchedule = createConnectorSchedule({
+  loadState: loadDashboardState,
+  saveState: state => persistDashboardState(state, { pages: false }),
+  jira: (method, apiPath, body) => {
+    const master = store.getMasterCredentials({ decrypt: true });
+    if (!master || !master.token || !master.jiraEmail) {
+      const err = new Error('A superadmin must save the master Jira token before syncing.');
+      err.status = 400;
+      throw err;
+    }
+    return jiraFetchForUser(master, method, apiPath, body);
+  },
+});
+
 function configuredCreateFields() {
   const empty = { scopeFieldId: '', peopleFieldIds: { product: '', development: '', partner: '' } };
   try {
@@ -1019,6 +1040,37 @@ app.post('/api/jira/master/test', async (req, res) => {
   }
 });
 
+app.get('/api/connector/schedule', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user || !connectorSchedule) return;
+  res.json(connectorSchedule.status());
+});
+
+app.get('/api/connector/schedule/cache', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user || !connectorSchedule) return;
+  const status = connectorSchedule.status();
+  res.json({ generation: status.generation, releaseCache: connectorSchedule.cache() });
+});
+
+app.post('/api/connector/schedule/hold', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user || !connectorSchedule) return;
+  res.json(connectorSchedule.hold());
+});
+
+app.delete('/api/connector/schedule/hold', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user || !connectorSchedule) return;
+  res.json(connectorSchedule.release());
+});
+
+app.post('/api/connector/schedule/cancel', (req, res) => {
+  const user = requireUser(req, res);
+  if (!user || !connectorSchedule) return;
+  res.json(connectorSchedule.cancel());
+});
+
 app.post('/api/jira/sync', async (req, res) => {
   const user = requireUser(req, res);
   if (!user) return;
@@ -1029,13 +1081,13 @@ app.post('/api/jira/sync', async (req, res) => {
     sendStoreError(res, err);
     return;
   }
-  const master = store.getMasterCredentials({ decrypt: true });
-  if (!master || !master.token || !master.jiraEmail) {
-    res.status(400).json({ error: 'A superadmin must save the master Jira token before syncing.' });
+  const credentials = store.getCredentials(user.id, { decrypt: true });
+  if (!credentials || !credentials.token || !credentials.jiraEmail) {
+    res.status(400).json({ error: 'Save your Jira API token before syncing.' });
     return;
   }
   try {
-    const upstream = await jiraFetchForUser(master, target.method, target.path, target.body);
+    const upstream = await jiraFetchForUser(credentials, target.method, target.path, target.body);
     const payload = upstream.json != null ? JSON.stringify(upstream.json) : (upstream.text || '');
     res.status(upstream.status).type('application/json').send(payload);
   } catch (err) {
@@ -1339,6 +1391,7 @@ app.use((err, req, res, next) => {
 // ── Start ────────────────────────────────────────────────────────────────────
 const server = http.createServer(app);
 server.listen(PORT, () => {
+  if (connectorSchedule) connectorSchedule.start();
   console.log('');
   console.log('  ✓  Jira Dashboard proxy running');
   console.log('  →  Open http://localhost:' + PORT + ' in your browser');

@@ -20,6 +20,7 @@
 <script src="/lib/ticket-search.js"></script>
 <script src="/lib/workspace-query.js"></script>
 <script src="/lib/jira-search.js"></script>
+<script src="/lib/default-projects.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -245,6 +246,7 @@ html.sidebar-collapsed .sidebar-toggle svg { transform: scaleX(-1); }
 .sec-label { padding: 14px 14px 4px; font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.07em; text-transform: uppercase; }
 .category-label { padding: 10px 14px 4px; font-size: 9px; font-weight: 600; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
 .nav-item { display: flex; align-items: center; gap: 9px; padding: 7px 12px; margin: 1px 6px; border-radius: var(--radius); cursor: pointer; font-size: 13px; color: var(--text2); background: none; border: none; width: calc(100% - 12px); text-align: left; font-family: inherit; transition: background .12s, color .12s; position: relative; }
+.nav-item[hidden] { display: none; }
 .nav-item:hover { background: var(--bg3); color: var(--text); }
 .nav-item.active { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 0 0 0.5px var(--border); }
 .nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -444,6 +446,21 @@ html.sidebar-collapsed #log-badge { position: absolute; top: 3px; right: 3px; ma
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg); cursor: pointer; font-size: 13px; color: var(--text); font-family: inherit; transition: background .12s; white-space: nowrap; }
 .btn:hover { background: var(--bg2); }
 .btn:active { transform: scale(0.98); }
+.btn:disabled,
+.btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.btn:disabled:hover,
+.btn[aria-disabled="true"]:hover { background: var(--bg); }
+.btn.primary:disabled,
+.btn.primary:disabled:hover,
+.btn.primary[aria-disabled="true"],
+.btn.primary[aria-disabled="true"]:hover { background: var(--text); opacity: .45; }
+.btn:disabled:active,
+.btn[aria-disabled="true"]:active { transform: none; }
+input:disabled,
+select:disabled,
+textarea:disabled { opacity: .55; cursor: default; }
+label:has(input:disabled),
+label:has(select:disabled) { cursor: default; }
 .deck-mode { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); cursor: pointer; font-size: 13px; }
 .deck-mode small { display: block; margin-top: 3px; color: var(--text2); font-size: 12px; line-height: 1.4; }
 .deck-mode.selected { border-color: var(--blue); background: var(--blue-bg); }
@@ -452,6 +469,7 @@ html.sidebar-collapsed #log-badge { position: absolute; top: 3px; right: 3px; ma
 .deck-count { color: var(--text3); font-size: 12px; }
 .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
 .btn.primary:hover { opacity: .85; }
+
 .btn svg { width: 14px; height: 14px; }
 .btn-sm { padding: 5px 10px; font-size: 12px; }
 
@@ -536,11 +554,17 @@ html.sidebar-collapsed #log-badge { position: absolute; top: 3px; right: 3px; ma
 .field-row input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
 .setup-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
 .users-add { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.users-add[hidden] { display: none; }
 .users-add .field-row { margin: 0; flex: 1 1 220px; }
 .users-add .field-row.users-role { flex: 0 0 180px; }
-.users-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
-.users-row.has-delete { grid-template-columns: minmax(0, 1fr) 180px auto; }
+.users-head,
+.users-row { display: grid; grid-template-columns: minmax(0, 1fr) 190px 160px; gap: 12px; align-items: center; }
+.users-head.has-delete,
+.users-row.has-delete { grid-template-columns: minmax(0, 1fr) 190px 160px auto; }
+.users-head { padding: 8px 0 4px; font-size: 11px; font-weight: 500; color: var(--text3); }
+.users-row { padding: 10px 0; border-bottom: 0.5px solid var(--border); }
 .users-row .users-email { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.users-login { font-size: 13px; color: var(--text2); white-space: nowrap; }
 .msg { margin-top: 12px; font-size: 13px; padding: 9px 13px; border-radius: var(--radius); display: none; }
 .msg.ok { background: var(--green-bg); color: var(--green); display: block; }
 .msg.err { background: var(--red-bg); color: var(--red); display: block; }
@@ -1205,6 +1229,8 @@ table.issues tr.is-bulk-selected.is-closed:hover td.notes-cell,
 .fields-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin-bottom: 20px; }
 .fcheck { display: flex; align-items: center; gap: 9px; padding: 8px 12px; border: 0.5px solid var(--border); border-radius: var(--radius); cursor: pointer; background: var(--bg); transition: border-color .12s; user-select: none; }
 .fcheck:hover { border-color: var(--border2); }
+.fcheck.is-locked { cursor: default; opacity: .55; }
+.fcheck.is-locked:hover { border-color: var(--border); }
 .fcheck.on { border-color: var(--blue); background: var(--blue-bg); }
 
 .fcheck-box { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--border2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
@@ -2004,7 +2030,7 @@ body.theme-dark .plan-start, body.theme-dark .plan-end-date { color-scheme: dark
 .res-detail-main strong { font-size: 13px; color: var(--text); }
 .res-detail-main span, .res-detail .res-note { font-size: 13px; color: var(--text); }
 .res-type select { box-shadow: inset 4px 0 0 var(--border2); }
-.is-holiday { --off: #C2410C; --off-ink: #fff; --off-bg: #C2410C; }
+.is-holiday { --off: #CA8A04; --off-ink: #1C1917; --off-bg: #F5C400; }
 .is-vacation { --off: #1D4ED8; --off-ink: #fff; --off-bg: #1D4ED8; }
 .is-sick { --off: #DC2626; --off-ink: #fff; --off-bg: #DC2626; }
 .is-personal { --off: #7C3AED; --off-ink: #fff; --off-bg: #7C3AED; }
@@ -2713,10 +2739,10 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             </div>
           </div>
 
-          <!-- Your Jira token. Write-back uses this. Sync uses the master token. -->
+          <!-- Your Jira token. Write-back and manual sync use this. Scheduled sync uses the master token. -->
           <div class="card">
             <h2>Your Jira token</h2>
-            <p class="desc">This token is yours. Edits, new tickets, and comments are written to Jira with it. Sync does not use it.</p>
+            <p class="desc">This token is yours. Edits, new tickets, comments, and a manual sync use it. Scheduled sync uses the master token.</p>
             <p class="desc">Jira base URL is managed by the proxy configuration. Enter the Jira email and API token for your account.</p>
             <div class="field-row">
               <label>Email</label>
@@ -2746,10 +2772,10 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <div class="page" id="page-connector">
         <div id="connector-page">
           <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Jira Connector</h2>
-          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:18px">Sync selected market releases and projects from Jira. A project is queried only when that market release is enabled on it, using its include mode (market, patches, or both). Scheduled sync runs while this dashboard is open. Selections are saved to <strong>config/connector.json</strong>.</p>
+          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:18px">Sync selected market releases and projects from Jira. A project is queried only when that market release is enabled on it, using its include mode (market, patches, or both). Scheduled sync runs once on this server. Open dashboards show that same run. Selections are saved to <strong>config/connector.json</strong>.</p>
           <div class="connector-card master-jira-card" id="master-jira-card" hidden>
             <h3>Master Jira token</h3>
-            <p class="desc">Sync reads Jira with this token. Ticket edits use each person's own token.</p>
+            <p class="desc">Scheduled sync reads Jira with this token. A manual sync uses the API token of the person who starts it. Ticket edits use each person's own token.</p>
             <p class="master-jira-status" id="master-jira-status">No master token saved.</p>
             <div class="master-jira-fields">
               <div class="field-row">
@@ -2770,7 +2796,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
           <div class="connector-grid">
             <div class="connector-card" data-config-lock="true">
               <h3>Manual sync</h3>
-              <p class="desc">Choose market releases and projects. Combinations that are not enabled on the project are skipped.</p>
+              <p class="desc">Choose market releases and projects. Combinations that are not enabled on the project are skipped. Jira is read with your API token.</p>
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12px">Market releases</strong><button class="btn btn-sm" type="button" onclick="toggleConnectorGroup('release')">Select all</button></div>
               <div class="connector-options" id="connector-manual-releases"></div>
               <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px"><strong style="font-size:12px">Projects</strong><button class="btn btn-sm" type="button" onclick="toggleConnectorGroup('project')">Select all enabled</button></div>
@@ -2782,7 +2808,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             </div>
             <div class="connector-card" data-config-lock="true">
               <h3>Scheduled sync</h3>
-              <p class="desc">Enable a schedule per market release. Each run uses the selected projects that have that market release enabled, with that project’s include mode.</p>
+              <p class="desc">Enable a schedule per market release. Each run uses the selected projects that have that market release enabled, with that project’s include mode. The server runs this with the master Jira token.</p>
               <label class="connector-option" style="margin-bottom:12px"><input type="checkbox" id="connector-schedule-enabled" onchange="updateConnectorScheduleEnabled(this.checked)"> Enable scheduled sync</label>
               <div id="connector-schedule-rows"></div>
               <div class="connector-status" id="connector-schedule-status"></div>
@@ -2879,10 +2905,10 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <div class="page" id="page-resource-time"></div>
 
       <div class="page" id="page-users-config">
-        <div style="max-width:760px">
+        <div style="max-width:980px">
           <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">User Management</h2>
-          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">Add an email and a role. Saved to <strong>config/users.json</strong>. An admin can assign User or Admin. A superadmin can also assign Superadmin and delete a user.</p>
-          <div class="users-add">
+          <p id="users-blurb" style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">Saved in <strong>config/users.json</strong>. Only a superadmin can add, change, or delete a user.</p>
+          <div class="users-add" id="users-add" hidden>
             <div class="field-row">
               <label for="users-email">Email</label>
               <input type="email" id="users-email" placeholder="person@company.com" autocomplete="off" />
@@ -4519,6 +4545,7 @@ function lockConfigControls(root) {
   root.querySelectorAll('input, select, textarea, button').forEach(el => {
     if (el.getAttribute('data-keep-enabled') === 'true') return;
     el.disabled = true;
+    if (!el.title) el.title = 'Only a superadmin can change this.';
   });
 }
 
@@ -4580,6 +4607,8 @@ function updateAuthIndicator() {
 function applyConfigSection() {
   const section = document.getElementById('menu-config');
   if (section) section.hidden = !isAdmin();
+  const usersNav = document.getElementById('nav-users-config');
+  if (usersNav) usersNav.hidden = !isAdmin();
 }
 
 function configPageForRole(id) {
@@ -4600,8 +4629,30 @@ function fillUsersRoleSelect() {
   select.innerHTML = usersRoleOptions(current, false);
 }
 
+function formatLastLogin(iso) {
+  if (!iso) return 'Never';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Never';
+  return date.toLocaleString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
 async function renderUsersPage(status) {
-  fillUsersRoleSelect();
+  const canChange = isSuperAdmin();
+  const add = document.getElementById('users-add');
+  if (add) add.hidden = !canChange;
+  const blurb = document.getElementById('users-blurb');
+  if (blurb) {
+    blurb.innerHTML = canChange
+      ? 'Add an email and a role. Saved to <strong>config/users.json</strong>.'
+      : 'Saved in <strong>config/users.json</strong>. Only a superadmin can add, change, or delete a user.';
+  }
+  if (canChange) fillUsersRoleSelect();
   const list = document.getElementById('users-list');
   const msg = document.getElementById('users-msg');
   if (msg) {
@@ -4622,17 +4673,21 @@ async function renderUsersPage(status) {
     list.innerHTML = '<p style="font-size:13px;color:var(--text3);margin-top:16px">No other users yet.</p>';
     return;
   }
-  const canDelete = isSuperAdmin();
-  list.innerHTML = users.map(user => {
-    const locked = user.role === 'superadmin' && !canDelete;
-    const remove = canDelete
+  const head = `<div class="users-head${canChange ? ' has-delete' : ''}"><div>Email</div><div>Last signed in</div><div>Role</div>${canChange ? '<div></div>' : ''}</div>`;
+  list.innerHTML = head + users.map(user => {
+    const when = formatLastLogin(user.lastLoginAt);
+    const roleCell = canChange
+      ? `<select data-email="${esc(user.email)}" onchange="saveDirectoryRole(this)">${usersRoleOptions(user.role, false)}</select>`
+      : `<div class="users-login">${esc(roleChoiceLabel(user.role))}</div>`;
+    const remove = canChange
       ? `<button type="button" class="btn btn-sm" data-email="${esc(user.email)}" onclick="deleteDirectoryUser(this.dataset.email)">Delete</button>`
       : '';
-    return `<div class="users-row${canDelete ? ' has-delete' : ''}"><div class="users-email" title="${esc(user.email)}">${esc(user.email)}</div><select data-email="${esc(user.email)}"${locked ? ' disabled' : ''} onchange="saveDirectoryRole(this)">${usersRoleOptions(user.role, locked)}</select>${remove}</div>`;
+    return `<div class="users-row${canChange ? ' has-delete' : ''}"><div class="users-email" title="${esc(user.email)}">${esc(user.email)}</div><div class="users-login" title="${esc(when)}">${esc(when)}</div>${roleCell}${remove}</div>`;
   }).join('');
 }
 
 async function addDirectoryUser() {
+  if (!isSuperAdmin()) return;
   const emailInput = document.getElementById('users-email');
   const roleSelect = document.getElementById('users-role');
   const email = emailInput ? emailInput.value.trim() : '';
@@ -4661,6 +4716,7 @@ async function addDirectoryUser() {
 }
 
 async function saveDirectoryRole(select) {
+  if (!isSuperAdmin()) return;
   const email = select && select.dataset ? select.dataset.email : '';
   if (!email) return;
   select.disabled = true;
@@ -5903,7 +5959,7 @@ function paintSyncPopup() {
     }
   }
   const gap = manualSyncGapRemain();
-  const busy = !!_connectorSyncing;
+  const busy = !!_connectorSyncing || !!_serverSyncRunning;
   const ready = !!(S.creds && S.creds.url && releases.length && projects.length);
   if (btn) btn.disabled = busy || gap > 0 || !ready;
   if (note) {
@@ -5957,7 +6013,7 @@ function closeSyncPopup() {
 }
 
 async function syncNowFromPopup() {
-  if (_connectorSyncing || manualSyncGapRemain() > 0) {
+  if (_connectorSyncing || _serverSyncRunning || manualSyncGapRemain() > 0) {
     paintSyncPopup();
     return;
   }
@@ -6028,7 +6084,7 @@ function updateSyncDockPreview() {
 }
 
 async function runConnectorSyncOnDock(releases, projectKeys, mode) {
-  if (_connectorSyncing) return { synced: 0, skipped: 0, failed: 0, issues: 0 };
+  if (_connectorSyncing || _serverSyncRunning) return { synced: 0, skipped: 0, failed: 0, issues: 0, busy: true };
   closeSyncPopup();
   clearTimeout(_syncDockHideTimer);
   setSyncDock('run', { done: 0, total: 1, title: 'Syncing 0%' });
@@ -6133,7 +6189,7 @@ function refreshSkipDetail(reason) {
 async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', options) {
   const background = !!(options && options.background);
   const onProgress = options && typeof options.onProgress === 'function' ? options.onProgress : null;
-  if (_connectorSyncing) return { synced: 0, skipped: 0, failed: 0, issues: 0 };
+  if (_connectorSyncing || _serverSyncRunning) return { synced: 0, skipped: 0, failed: 0, issues: 0, busy: true };
   const projects = getConnectorProjects().filter(project => projectKeys.includes(project.key));
   const jobs = buildConnectorSyncJobs(releases, projects);
   if (!jobs.length) return { synced: 0, skipped: 0, failed: 0, issues: 0 };
@@ -6168,6 +6224,7 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
   }
   _connectorSyncing = true;
   window._refreshCancelled = false;
+  holdServerSchedule().catch(() => {});
   if (titleEl) titleEl.textContent = mode === 'schedule' ? 'Scheduled sync in progress…' : 'Connector sync in progress…';
   let lastRelease = null;
   if (rowsEl) {
@@ -6269,6 +6326,7 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
     const cancelled = !!window._refreshCancelled;
     window._refreshCancelled = false;
     _connectorSyncing = false;
+    releaseServerSchedule().catch(() => {});
     tally.cancelled = cancelled;
     if (background && isWorkspacePageId(S.page)) renderWorkspacePage();
   }
@@ -6324,8 +6382,8 @@ function showProjectSyncNotice(title, detail) {
 async function syncProjectPage(projectKey) {
   const proj = getAllProjects().find(project => project.key === projectKey);
   if (!proj) return;
-  if (_connectorSyncing) {
-    setProjectSyncStatus(projectKey, 'A sync is already running.');
+  if (_connectorSyncing || _serverSyncRunning) {
+    setProjectSyncStatus(projectKey, 'A sync is already running on the server.');
     return;
   }
   if (!S.creds.url) {
@@ -6381,6 +6439,7 @@ async function runConnectorManualSync() {
   if (!state.releases.length || !state.projects.length) { status.textContent = 'Select at least one release and project.'; return; }
   status.textContent = 'Syncing…';
   const result = await runConnectorSyncOnDock(state.releases, state.projects, 'manual');
+  if (result && result.busy) { status.textContent = 'A sync is already running on the server.'; return; }
   const synced = result.synced || 0;
   const skipped = result.skipped || 0;
   const failed = result.failed || 0;
@@ -6393,28 +6452,88 @@ async function runConnectorManualSync() {
   else if (isWorkspacePageId(S.page)) renderWorkspacePage();
 }
 
-async function runDueConnectorSchedules() {
+let _serverSyncRunning = false;
+let _scheduleGenerationApplied = 0;
+let _scheduleWatchReady = false;
+
+async function holdServerSchedule() {
+  await authFetch('/api/connector/schedule/hold', { method: 'POST', body: '{}' });
+}
+
+async function releaseServerSchedule() {
+  await authFetch('/api/connector/schedule/hold', { method: 'DELETE' });
+}
+
+async function applyScheduleCache() {
+  const response = await authFetch('/api/connector/schedule/cache');
+  if (!response.ok) return;
+  const data = await response.json().catch(() => ({}));
+  const buckets = data.releaseCache || {};
+  Object.keys(buckets).forEach(release => {
+    const bucket = ensureReleaseCacheBucket(release);
+    Object.keys(buckets[release] || {}).forEach(key => {
+      bucket[key] = buckets[release][key];
+    });
+  });
+  bindCacheToActiveRelease();
+  const current = getAllProjects().find(project => project.id === S.page);
+  if (current) renderProject(current);
+  else if (isWorkspacePageId(S.page)) renderWorkspacePage();
+}
+
+async function pullConnectorSchedule() {
+  const response = await authFetch('/api/connector/schedule');
+  if (!response.ok) return null;
+  const status = await response.json().catch(() => null);
+  if (!status) return null;
   const state = getConnectorState();
-  if (!state.scheduleEnabled || !S.creds.url || !state.projects.length) return;
-  const now = Date.now();
-  const dueReleases = [];
-  for (const release of state.scheduleReleases) {
-    const intervalMs = (state.intervals[release] || 60) * 60 * 1000;
-    if (now - (state.lastRun[release] || 0) < intervalMs) continue;
-    state.lastRun[release] = now;
-    dueReleases.push(release);
+  if (status.lastRun) state.lastRun = status.lastRun;
+  if (status.summary) state.lastSync = status.summary;
+  const wasRunning = _serverSyncRunning;
+  _serverSyncRunning = !!status.running;
+  if (status.running && !_connectorSyncing) {
+    const progress = status.progress || {};
+    setSyncDock('run', {
+      done: progress.done || 0,
+      total: progress.total || 1,
+      title: progress.label ? 'Syncing ' + progress.label : 'Scheduled sync',
+    });
+  } else if (wasRunning && !status.running) {
+    const failed = status.summary && status.summary.failed;
+    const cancelled = status.summary && status.summary.cancelled;
+    finishSyncDock({
+      failed,
+      cancelled,
+      title: cancelled ? 'Sync cancelled' : (failed ? 'Sync finished with errors' : 'Sync complete'),
+    });
+    if (status.generation > _scheduleGenerationApplied) {
+      _scheduleGenerationApplied = status.generation;
+      await applyScheduleCache();
+    }
+  } else if (!_scheduleWatchReady) {
+    _scheduleGenerationApplied = status.generation || 0;
   }
-  if (dueReleases.length) {
-    state.lastManualAt = now;
-    await runConnectorSyncOnDock(dueReleases, state.projects, 'schedule');
+  _scheduleWatchReady = true;
+  if (!_serverSyncRunning && !_connectorSyncing && _syncDockMode !== 'done' && _syncDockMode !== 'fail') {
+    updateSyncDockPreview();
   }
-  persist();
+  const scheduleStatus = document.getElementById('connector-schedule-status');
+  if (scheduleStatus) {
+    if (status.running) {
+      const progress = status.progress || {};
+      scheduleStatus.textContent = progress.total
+        ? 'Scheduled sync is running on the server (' + (progress.done || 0) + ' of ' + progress.total + ').'
+        : 'Scheduled sync is running on the server.';
+    }
+  }
+  if (_syncPopupOpen) paintSyncPopup();
+  return status;
 }
 
 function startConnectorScheduler() {
-  if (_connectorScheduleTimer) clearInterval(_connectorScheduleTimer);
-  _connectorScheduleTimer = setInterval(runDueConnectorSchedules, 30000);
-  runDueConnectorSchedules();
+  if (_connectorScheduleTimer) return;
+  _connectorScheduleTimer = setInterval(() => { pullConnectorSchedule().catch(() => {}); }, 5000);
+  pullConnectorSchedule().catch(() => {});
 }
 
 function formatSyncCountdown(milliseconds) {
@@ -7543,6 +7662,10 @@ function startAutoSyncCountdown(seconds = 5) {
 
 async function refreshAll() {
   cancelAutoSyncCountdown();
+  if (_serverSyncRunning) {
+    alert('A sync is already running on the server.');
+    return;
+  }
   if (!S.creds.url) { nav('setup'); return; }
 
   const overlay = document.getElementById('refresh-overlay');
@@ -7743,6 +7866,7 @@ async function refreshAll() {
 
 function cancelRefresh() {
   window._refreshCancelled = true;
+  authFetch('/api/connector/schedule/cancel', { method: 'POST', body: '{}' }).catch(() => {});
   const cancelBtn = document.getElementById('refresh-cancel-btn');
   if (cancelBtn) {
     cancelBtn.disabled = true;
@@ -7751,7 +7875,7 @@ function cancelRefresh() {
 }
 
 // ── Credentials ──────────────────────────────────────────────────────────────
-// Personal token is used for write-back. The master token is used for sync.
+// Personal token is used for write-back and manual sync. Scheduled sync uses the master token.
 let _masterJira = { configured: false, jiraEmail: '', updatedAt: null, token: '' };
 
 function paintMasterJiraCard() {
@@ -13756,9 +13880,13 @@ function renderCell(f, issue) {
 
 // ── Field config ─────────────────────────────────────────────────────────────
 function renderFields() {
+  const locked = !isSuperAdmin();
   document.getElementById('fields-grid').innerHTML = ALL_FIELDS.map(f => {
     const on = S.enabled.includes(f.id);
-    return `<div class="fcheck ${on?'on':''}" id="fc-${f.id}" role="checkbox" aria-checked="${on?'true':'false'}" tabindex="0" onclick="toggleField('${f.id}')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleField('${f.id}')}">
+    const act = locked
+      ? ''
+      : ` tabindex="0" onclick="toggleField('${f.id}')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();toggleField('${f.id}')}"`;
+    return `<div class="fcheck ${on?'on':''}${locked?' is-locked':''}" id="fc-${f.id}" role="checkbox" aria-checked="${on?'true':'false'}" aria-disabled="${locked?'true':'false'}"${locked?' title="Only a superadmin can change fields."':''}${act}>
       <span class="fcheck-box"><svg class="fcheck-tick" width="9" height="9" viewBox="0 0 10 8" fill="none"><polyline points="1,4 4,7 9,1" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <span>${esc(f.label)}</span>
     </div>`;
@@ -21316,9 +21444,15 @@ function resourceActor() {
 
 function resourceAccess(data) {
   const resources = data || (window.Resources ? Resources.normalizeResources(S.resources) : { teams: [] });
-  if (isSuperAdmin()) return { allTeams: true, ledTeamIds: [], holidays: true, time: true };
+  if (isSuperAdmin()) return { allTeams: true, ledTeamIds: [], holidays: true, time: true, editPeople: true };
   const ledTeamIds = (resources.teams || []).filter(team => Resources.teamLedBy(team, resourceActor())).map(team => team.id);
-  return { allTeams: false, ledTeamIds, holidays: false, time: isAdmin() };
+  return { allTeams: false, ledTeamIds, holidays: false, time: isAdmin(), editPeople: false };
+}
+
+function resourceMayEditTeamStructure(teamId) {
+  const access = resourceAccess();
+  if (access.allTeams) return true;
+  return !!(teamId && teamId !== 'new' && access.ledTeamIds.indexOf(teamId) !== -1);
 }
 
 function resourceCommit(next, rerender) {
@@ -21343,11 +21477,25 @@ function resourceSetTab(tab) {
 function resourceOpenEditor(kind, a, b, c) {
   const access = resourceAccess();
   if (kind === 'holiday' && !access.holidays) return;
-  if ((kind === 'timeoff') && !access.time) return;
+  if (kind === 'timeoff' && !access.time) return;
+  if (kind === 'timeoff' && !access.allTeams) {
+    const resources = window.Resources ? Resources.normalizeResources(S.resources) : { teams: [], timeOff: [] };
+    const led = (resources.teams || []).filter(team => access.ledTeamIds.indexOf(team.id) !== -1);
+    if (!led.length) return;
+    if (a && a !== 'new') {
+      const entry = (resources.timeOff || []).find(item => item.id === a);
+      if (entry && !resourceMayLogPerson(entry.person)) return;
+    }
+  }
   if (kind === 'team' || kind === 'member') {
-    const teamId = kind === 'team' ? a : a;
-    if (teamId && teamId !== 'new' && !access.allTeams && access.ledTeamIds.indexOf(teamId) === -1) return;
-    if ((!teamId || teamId === 'new') && kind === 'team' && !access.allTeams) return;
+    const teamId = a;
+    const leads = !!(access.allTeams || (teamId && teamId !== 'new' && access.ledTeamIds.indexOf(teamId) !== -1));
+    if (kind === 'team' && (!teamId || teamId === 'new') && !access.allTeams) return;
+    if (kind === 'team' && teamId && teamId !== 'new' && !leads && !access.editPeople) return;
+    if (kind === 'member') {
+      const peopleRole = b === 'developer' || b === 'qa';
+      if (!teamId || teamId === 'new' || (!leads && !(access.editPeople && peopleRole))) return;
+    }
   }
   if (kind === 'team') S._resourceEditor = { kind, id: a || 'new' };
   else if (kind === 'member') S._resourceEditor = { kind, teamId: a, role: b, index: c === 'new' || c == null ? (b === 'devManager' || b === 'prodManager' ? 0 : 'new') : Number(c) };
@@ -21488,7 +21636,10 @@ function resourceDeleteEditor() {
   const editor = S._resourceEditor;
   if (!editor) return;
   S._resourceEditor = null;
-  if (editor.kind === 'team') resourceRemoveTeam(editor.id);
+  if (editor.kind === 'team') {
+    if (!resourceAccess().allTeams) return;
+    resourceRemoveTeam(editor.id);
+  }
   else if (editor.kind === 'member' && editor.role === 'developer') resourceRemoveDeveloper(editor.teamId, editor.index);
   else if (editor.kind === 'member' && editor.role === 'qa') resourceRemoveQa(editor.teamId, editor.index);
   else if (editor.kind === 'holiday') resourceRemoveHoliday(editor.id);
@@ -21496,12 +21647,28 @@ function resourceDeleteEditor() {
   else renderResourcesConfig();
 }
 
+function resourceMayLogPerson(name) {
+  if (!window.Resources || isSuperAdmin()) return true;
+  if (!isAdmin()) return false;
+  const data = Resources.normalizeResources(S.resources);
+  const key = String(name || '').trim().toLowerCase();
+  if (!key) return false;
+  return data.teams.some(team => {
+    if (!Resources.teamLedBy(team, resourceActor())) return false;
+    const names = [team.devManager, team.prodManager]
+      .concat((team.developers || []).map(dev => dev && dev.name), team.qas || []);
+    return names.some(item => String(item || '').trim().toLowerCase() === key);
+  });
+}
+
 function resourceSaveEditor() {
   const editor = S._resourceEditor;
   if (!editor || !window.Resources) return;
+  editor.error = '';
   const draft = resourceEditorDraft();
   let data = Resources.normalizeResources(S.resources);
   if (editor.kind === 'team') {
+    if (!resourceMayEditTeamStructure(editor.id)) return;
     if (!draft.projects.length) {
       editor.error = 'Pick at least one project for this team.';
       resourceTeamRefresh();
@@ -21531,7 +21698,7 @@ function resourceSaveEditor() {
     data = Resources.syncPersonLocations(data, rows.developers.concat([rows.manager]));
   } else if (editor.kind === 'member') {
     const team = data.teams.find(item => item.id === editor.teamId);
-    if (!team) return;
+    if (!team || !resourceMayEditTeamStructure(editor.teamId)) return;
     if ((editor.role === 'developer' || editor.role === 'qa') && editor.index === 'new' && !String(draft.person || '').trim()) return;
     if (editor.role === 'devManager') {
       const prev = team.devManager;
@@ -21576,7 +21743,12 @@ function resourceSaveEditor() {
     holiday.provinces = Resources.isCanada(holiday.country) ? draft.provinces : [];
   } else if (editor.kind === 'timeoff') {
     const person = resourceResolvePerson(draft.person);
-    if (!person) return;
+    if (!person || !resourceMayLogPerson(person)) {
+      editor.error = isSuperAdmin() ? 'Choose a person from the list.' : 'Choose a person on a team you lead.';
+      editor.draft = draft;
+      renderResourcesConfig();
+      return;
+    }
     draft.person = person;
     if (editor.id === 'new') data = Resources.addTimeOff(data, draft.person);
     const item = editor.id === 'new' ? data.timeOff[data.timeOff.length - 1] : data.timeOff.find(entry => entry.id === editor.id);
@@ -21627,6 +21799,7 @@ function resourceTimeSearch(value) {
 function resourceTimeRefresh() {
   const editor = S._resourceEditor;
   if (!editor || editor.kind !== 'timeoff') return;
+  editor.error = '';
   const prev = editor.draft || {};
   const draft = resourceEditorDraft();
   if (!document.getElementById('res-edit-end')) draft.end = prev.end || '';
@@ -21647,13 +21820,15 @@ function resourceKnownPeople() {
     if (!cleaned || names.some(item => item.toLowerCase() === cleaned.toLowerCase())) return;
     names.push(cleaned);
   }
+  const ledOnly = S._resourceEditor && S._resourceEditor.kind === 'timeoff' && !isSuperAdmin();
   data.teams.forEach(team => {
+    if (ledOnly && !Resources.teamLedBy(team, resourceActor())) return;
     add(team.devManager);
     add(team.prodManager);
     team.developers.forEach(dev => add(dev.name));
     team.qas.forEach(add);
   });
-  data.timeOff.forEach(item => add(item.person));
+  if (!ledOnly) data.timeOff.forEach(item => add(item.person));
   return names;
 }
 
@@ -21722,10 +21897,12 @@ function resourcePaintType(select) {
 }
 
 function resourceAddTeam() {
+  if (!resourceAccess().allTeams) return;
   resourceCommit(Resources.addTeam(S.resources), true);
 }
 
 function resourceRemoveTeam(id) {
+  if (!resourceAccess().allTeams) return;
   const team = Resources.normalizeResources(S.resources).teams.find(item => item.id === id);
   const name = team && team.name ? team.name : 'this team';
   if (!confirm('Remove ' + name + '? Days off already recorded for its people stay on the release plan.')) return;
@@ -21815,13 +21992,17 @@ function resourceAddTimeOff(person) {
 }
 
 function resourceRemoveTimeOff(id) {
+  const current = Resources.normalizeResources(S.resources);
+  const item = current.timeOff.find(entry => entry.id === id);
+  if (item && !resourceMayLogPerson(item.person)) return;
   resourceCommit(Resources.removeTimeOff(S.resources, id), true);
 }
 
 function resourceSetTimeOff(id, field, value) {
   const data = Resources.normalizeResources(S.resources);
   const item = data.timeOff.find(entry => entry.id === id);
-  if (!item || (field !== 'type' && field !== 'start' && field !== 'end' && field !== 'note' && field !== 'person' && field !== 'hours')) return;
+  if (!item || !resourceMayLogPerson(item.person)) return;
+  if (field !== 'type' && field !== 'start' && field !== 'end' && field !== 'note' && field !== 'person' && field !== 'hours') return;
   item[field] = value;
   resourceCommit(data, field !== 'note');
 }
@@ -28089,17 +28270,7 @@ function closeProjectReleaseMs() {
   document.removeEventListener('click', closeProjectReleaseMsOnOutside);
 }
 
-const DEFAULT_PROJECTS = [
-  { id:'p0', name:'Lease Accounting 6.x', key:'NFS', color:'#185FA5', category:'Core Modules', jql:'project in (NFS) AND issuetype in (Enhancement, Epic) ORDER BY "Scope Commitment At SC", status DESC, Priority DESC' },
-  { id:'p1', name:'FOS, Sync Bot & User Aux', key:'FCO', color:'#3B6D11', category:'Infrastructure', jql:'project in (FCO) AND issuetype in (Enhancement, Epic) ORDER BY "Scope Commitment At SC", status DESC, Priority DESC' },
-  { id:'p2', name:'SAP Posting Bot', key:'INC', color:'#c47a0f', category:'Infrastructure', jql:'project in (INC) AND issuetype in (Enhancement, Epic) ORDER BY "Scope Commitment At SC", status DESC, Priority DESC' },
-  { id:'p3', name:'General Ledger', key:'GL', color:'#533AB7', category:'Core Modules', jql:'project in (GL) AND issuetype in (Enhancement, Epic) ORDER BY "Scope Commitment At SC", status desc, Priority DESC' },
-  { id:'p4', name:'Fixed Asset Accounting', key:'FAA', color:'#993556', category:'Core Modules', jql:'project in (FAA) AND issuetype in (Enhancement, Epic) ORDER BY "Scope Commitment At SC" asc, status desc, Priority DESC' },
-  { id:'p5', name:'Procure To Pay', key:'P2P', color:'#0F6E56', category:'Core Modules', jql:'project in (P2P) AND issuetype in (Enhancement) ORDER BY "Scope Commitment At SC", status desc, Priority DESC' },
-  { id:'p6', name:'Open Bugs (All Projects)', key:'BUGS', color:'#D32F2F', category:'Quality', jql:'project in (NFS, GL, FCO, FAA, INC, P2P) AND issuetype = Bug ORDER BY priority DESC, created DESC', excludeRelease:true },
-  { id:'p7', name:'Pre-Go Live Bugs', key:'PEGL', color:'#a51818', category:'Quality', jql:'project in (NFS, GL, FCO, FAA, INC, P2P) AND issuetype = "R&D Pre-GoLive Bug" ORDER BY priority DESC, created DESC', excludeRelease:true },
-  { id:'p8', name:'Post Go Live Bug', key:'POGL', color:'#6e111f', category:'Quality', jql:'project in (NFS, GL, FCO, FAA, INC, P2P) AND issuetype = "R&D Post-GoLive Bug" ORDER BY priority DESC, created DESC', excludeRelease:true }
-];
+const DEFAULT_PROJECTS = (window.DefaultProjects || []).map(proj => Object.assign({}, proj));
 
 // If a built-in key was previously added as a custom project, drop the custom
 // copy and keep its release settings so the project is not listed twice.

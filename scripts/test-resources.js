@@ -536,6 +536,102 @@ assert.match(adminView, /Core/);
 assert.doesNotMatch(adminView, /Add team/);
 const userTime = resources.renderPage(leaderStore, { section: 'time', access: { allTeams: false, ledTeamIds: [], holidays: false, time: false } });
 assert.doesNotMatch(userTime, /Add days off/);
+const booked = resources.normalizeResources({
+  teams: leaderStore.teams,
+  timeOff: [
+    { id: 'o_ada', person: 'Ada Lowe', type: 'vacation', start: '2026-12-02', end: '2026-12-02' },
+    { id: 'o_sam', person: 'Sam Lee', type: 'sick', start: '2026-12-03', end: '2026-12-03' },
+  ],
+});
+const changedOff = JSON.parse(JSON.stringify(booked));
+changedOff.timeOff = [
+  { id: 'o_ada', person: 'Ada Lowe', type: 'personal', start: '2026-12-04', end: '2026-12-04' },
+  { id: 'o_sam', person: 'Sam Lee', type: 'vacation', start: '2026-12-09', end: '2026-12-09' },
+];
+const mixedOff = resources.retainResourcesForActor(booked, changedOff, { role: 'admin', email: 'ada.lowe@example.com' });
+assert.strictEqual(mixedOff.timeOff.find(item => item.person === 'Ada Lowe').type, 'personal');
+assert.strictEqual(mixedOff.timeOff.find(item => item.person === 'Sam Lee').type, 'sick');
+const wipedOff = JSON.parse(JSON.stringify(booked));
+wipedOff.timeOff = [];
+const keptOtherOff = resources.retainResourcesForActor(booked, wipedOff, { role: 'admin', email: 'ada.lowe@example.com' });
+assert.deepStrictEqual(keptOtherOff.timeOff.map(item => item.person), ['Sam Lee']);
+const leadAccess = { allTeams: false, ledTeamIds: ['tm_core'], holidays: false, time: true };
+const leadTime = resources.renderPage(leaderStore, { section: 'time', today: '2026-12-02', access: leadAccess });
+assert.match(leadTime, /Ada Lowe/);
+assert.match(leadTime, /Uma Shah/);
+assert.match(leadTime, /Sam Lee/);
+assert.match(leadTime, /value="tm_other"/);
+assert.match(leadTime, /teams you lead/);
+const leadAdd = resources.renderPage(leaderStore, { section: 'time', access: leadAccess, editor: { kind: 'timeoff', id: 'new' } });
+const leadAddPopup = leadAdd.slice(leadAdd.indexOf('id="res-edit-team"'));
+assert.match(leadAddPopup, /data-name="Ada Lowe"/);
+assert.match(leadAddPopup, /data-name="Uma Shah"/);
+assert.doesNotMatch(leadAddPopup, /Sam Lee/);
+assert.doesNotMatch(leadAddPopup, /value="tm_other"/);
+const noTeamTime = resources.renderPage(leaderStore, { section: 'time', access: { allTeams: false, ledTeamIds: [], holidays: false, time: true } });
+assert.match(noTeamTime, /Sam Lee/);
+assert.match(noTeamTime, /Ada Lowe/);
+assert.match(noTeamTime, /teams you lead/);
+assert.doesNotMatch(noTeamTime, /Add days off/);
+const otherMonth = resources.renderPage(booked, {
+  section: 'time',
+  access: leadAccess,
+  editor: { kind: 'month', person: 'Sam Lee', month: '2026-12' },
+});
+assert.match(otherMonth, /Sam Lee/);
+assert.doesNotMatch(otherMonth, /resourceOpenEditor\('timeoff','o_sam'\)/);
+const ownMonth = resources.renderPage(booked, {
+  section: 'time',
+  access: leadAccess,
+  editor: { kind: 'month', person: 'Ada Lowe', month: '2026-12' },
+});
+assert.match(ownMonth, /resourceOpenEditor\('timeoff','o_ada'\)/);
+const droppedTeam = JSON.parse(JSON.stringify(leaderStore));
+droppedTeam.teams = droppedTeam.teams.filter(team => team.id !== 'tm_core');
+droppedTeam.teams[0].name = 'Other renamed';
+droppedTeam.teams[0].developers = [{ name: 'Kai Moss' }];
+const keptTeam = resources.retainResourcesForActor(leaderStore, droppedTeam, { role: 'admin', email: 'ada.lowe@example.com' });
+assert.ok(keptTeam.teams.some(team => team.id === 'tm_core' && team.name === 'Core'));
+assert.strictEqual(keptTeam.teams.find(team => team.id === 'tm_other').name, 'Other');
+assert.deepStrictEqual(keptTeam.teams.find(team => team.id === 'tm_other').developers, []);
+const contentEdit = JSON.parse(JSON.stringify(leaderStore));
+contentEdit.teams[0].name = 'Core plus';
+contentEdit.teams[0].developers = [{ name: 'Nia Cole' }];
+contentEdit.teams[0].qas = ['Quinn Adey'];
+contentEdit.teams.push({ id: 'tm_new', name: 'Extra', devManager: 'Ada Lowe', prodManager: '', developers: [], qas: [], projects: [] });
+contentEdit.people = [{ name: 'Nia Cole', country: 'Canada', province: 'QC' }, { name: 'Sam Lee', country: 'Canada', province: 'BC' }];
+const contentKept = resources.retainResourcesForActor(leaderStore, contentEdit, { role: 'admin', email: 'ada.lowe@example.com' });
+assert.strictEqual(contentKept.teams.find(team => team.id === 'tm_core').name, 'Core plus');
+assert.deepStrictEqual(contentKept.teams.find(team => team.id === 'tm_core').developers, [{ name: 'Nia Cole' }]);
+assert.deepStrictEqual(contentKept.teams.find(team => team.id === 'tm_core').qas, ['Quinn Adey']);
+assert.ok(!contentKept.teams.some(team => team.id === 'tm_new'));
+assert.strictEqual(contentKept.people.find(person => person.name === 'Nia Cole').province, 'QC');
+assert.ok(!contentKept.people.some(person => person.name === 'Sam Lee'));
+const leadEditor = resources.renderPage(leaderStore, {
+  access: { allTeams: false, ledTeamIds: ['tm_core'], holidays: false, time: true },
+  editor: { kind: 'team', id: 'tm_core' },
+  projects: [{ key: 'CORE', name: 'Core' }],
+});
+assert.match(leadEditor, /<h3>Edit team<\/h3>/);
+assert.match(leadEditor, /Add developer/);
+assert.match(leadEditor, /Add product QA/);
+assert.doesNotMatch(leadEditor, /Remove team/);
+assert.doesNotMatch(leadEditor, /id="res-edit-name"[^>]*disabled/);
+assert.match(leadEditor, /Only a superadmin can add or remove a team/);
+const otherEditor = resources.renderPage(leaderStore, {
+  access: { allTeams: false, ledTeamIds: ['tm_core'], holidays: false, time: true },
+  editor: { kind: 'team', id: 'tm_other' },
+});
+assert.doesNotMatch(otherEditor, /<h3>Edit team<\/h3>/);
+const superEditor = resources.renderPage(leaderStore, { editor: { kind: 'team', id: 'tm_core' } });
+assert.match(superEditor, /Remove team/);
+assert.match(superEditor, /Add team/);
+assert.match(dashboard, /if \(!resourceAccess\(\)\.allTeams\) return/);
+assert.match(dashboard, /section\.hidden = !isAdmin\(\)/);
+assert.match(dashboard, /function resourceMayLogPerson/);
+assert.match(dashboard, /\.btn:disabled/);
+assert.match(dashboard, /is-locked/);
+assert.match(dashboard, /Only a superadmin can add, change, or delete a user/);
 const planningBody = dashboard.slice(dashboard.indexOf('data-section="planning"'), dashboard.indexOf('id="main"'));
 assert.match(planningBody, /id="nav-resource-holidays"[\s\S]*id="nav-resource-time"/);
 

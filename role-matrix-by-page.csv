@@ -113,10 +113,11 @@ Team Management,Edit a team,No,Yes,Yes,An admin can edit only a team they lead
 Holiday Management,Open the page,No,Yes,Yes,
 Holiday Management,Add holidays and choose provinces,No,No,Yes,
 Time Management,Open the page,No,Yes,Yes,
-Time Management,Record time off,No,Yes,Yes,
+Time Management,See days off,No,Yes,Yes,An admin sees every person
+Time Management,Record time off,No,Yes,Yes,An admin records time only for teams they lead
 Users,Open the page,No,Yes,Yes,
 Users,See other accounts,No,Yes,Yes,Your own row stays hidden
-Users,Add a person or set User or Admin,No,Yes,Yes,
+Users,Add a person or change a role,No,No,Yes,An admin can view the list
 Users,Set Superadmin,No,No,Yes,
 Users,Change someone who is already Superadmin,No,No,Yes,
 Users,Change your own role,No,No,No,

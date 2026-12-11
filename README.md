@@ -84,13 +84,13 @@ FIRST TIME USE
   than one env value keeps the higher role: superadmin, then admin, then user.
   Other accounts are users (stored as `viewer`). Administrators and superadmins
   can change configuration. Users can read the shared dashboard but cannot
-  change it. Config includes a Users page. An admin can add an email as User
-  or Admin. A superadmin can also assign Superadmin, and can delete another
-  user. Delete removes that account, its sessions, its Jira token, and its row
-  in `config/users.json`. Notes and workspaces stay. A superadmin cannot
-  delete their own account, the last superadmin, or an email still listed in
-  `config/.env`. That page writes `config/users.json`. An admin cannot change
-  a superadmin or delete a user. The last superadmin cannot be demoted.
+  change it. Config includes a Users page. A user does not see it. An admin
+  can open it and read the list. Only a superadmin can add a user, change a
+  role, or delete another user. Delete removes that account, its sessions, its
+  Jira token, and its row in `config/users.json`. Notes and workspaces stay. A
+  superadmin cannot delete their own account, the last superadmin, or an email
+  still listed in `config/.env`. That page writes `config/users.json`. The last
+  superadmin cannot be demoted.
 
   Local persistence
   -----------------
