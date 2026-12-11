@@ -295,6 +295,44 @@ assert.deepStrictEqual(
   signup.listRoleDirectory().map(row => row.email),
   ['first@example.com', 'invite@example.com', 'lead@example.com', 'second@example.com']
 );
+assert.throws(() => signup.deleteDirectoryUser('first@example.com', 'first@example.com'), /own account/);
+assert.throws(() => signup.deleteDirectoryUser('first@example.com', 'missing@example.com'), /not found/);
+assert.throws(() => signup.deleteDirectoryUser('first@example.com', 'lead@example.com'), /at least one superadmin/);
+assert.deepStrictEqual(signup.deleteDirectoryUser('first@example.com', 'invite@example.com'), {
+  email: 'invite@example.com',
+  userId: null,
+});
+signup.assignDirectoryRole('superadmin', 'other-lead@example.com', 'superadmin', 'first@example.com');
+assert.strictEqual(signup.deleteDirectoryUser('first@example.com', 'lead@example.com').email, 'lead@example.com');
+signup.upsertCredentials(second.id, {
+  jiraUrl: 'https://example.atlassian.net',
+  jiraEmail: second.email,
+  token: 'jira-token',
+});
+const secondSession = signup.login({ email: 'second@example.com', password: 'secret123' });
+const removedSecond = signup.deleteDirectoryUser('first@example.com', 'second@example.com');
+assert.strictEqual(removedSecond.userId, second.id);
+assert.strictEqual(signup.findUserByEmail('second@example.com'), null);
+assert.strictEqual(signup.getSession(secondSession.token), null);
+assert.strictEqual(signup.getCredentials(second.id), null);
+assert.ok(!signup.listRoleDirectory().some(row => row.email === 'second@example.com'));
+assert.throws(
+  () => signup.login({ email: 'second@example.com', password: 'secret123' }),
+  /Invalid email or password/
+);
+const pinFile = path.join(tmpDir, 'pin-users.json');
+fs.writeFileSync(pinFile, JSON.stringify({ users: [{ email: 'kept@example.com', role: 'user' }] }));
+const envPinned = store({
+  fileName: 'pinned-store.json',
+  adminEmail: 'kept@example.com',
+  superadminEmail: '',
+  usersFile: pinFile,
+});
+envPinned.createUser({ email: 'keeper@example.com', password: 'secret123' });
+assert.throws(
+  () => envPinned.deleteDirectoryUser('keeper@example.com', 'kept@example.com'),
+  /config\/\.env/
+);
 
 const proxySource = fs.readFileSync(path.join(__dirname, '..', 'proxy.js'), 'utf8');
 const dashboardSource = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 'utf8');
@@ -304,6 +342,10 @@ assert.ok(proxySource.includes("usersFile: path.join(CONFIG_DIR, 'users.json')")
 assert.ok(proxySource.includes("app.get('/api/users'"));
 assert.ok(proxySource.includes("app.post('/api/users'"));
 assert.ok(proxySource.includes("app.put('/api/users/:id/role'"));
+assert.ok(proxySource.includes("app.delete('/api/users'"));
+assert.ok(proxySource.includes('userPreferences.forget(removed.userId)'));
+assert.ok(dashboardSource.includes('function deleteDirectoryUser(email)'));
+assert.ok(dashboardSource.includes('A superadmin can also assign Superadmin and delete a user.'));
 assert.ok(proxySource.includes("user.role !== 'admin' && user.role !== 'superadmin'"));
 assert.ok(dashboardSource.includes('function isSuperAdmin()'));
 assert.ok(dashboardSource.includes('id="page-users-config"'));

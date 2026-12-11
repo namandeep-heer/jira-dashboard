@@ -387,6 +387,18 @@ app.post('/api/users', (req, res) => {
   }
 });
 
+app.delete('/api/users', (req, res) => {
+  const user = requireSuperAdmin(req, res);
+  if (!user) return;
+  try {
+    const removed = store.deleteDirectoryUser(user.email, req.body && req.body.email);
+    if (removed.userId) userPreferences.forget(removed.userId);
+    res.json({ ok: true, email: removed.email });
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
 app.put('/api/users/:id/role', (req, res) => {
   const user = requireSuperAdmin(req, res);
   if (!user) return;

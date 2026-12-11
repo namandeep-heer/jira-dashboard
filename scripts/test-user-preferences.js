@@ -360,4 +360,10 @@ assert.strictEqual(prefs.setMenu('user-menu', null).menu, null);
 assert.strictEqual(prefs.get('user-menu').menu, null);
 assert.throws(() => prefs.setMenu('user-menu', { label: 'Nope' }), /list/);
 
+prefs.setTicketViewer('gone-user', false);
+assert.strictEqual(prefs.forget('gone-user'), true);
+assert.strictEqual(prefs.get('gone-user').ticketViewer, true);
+assert.strictEqual(prefs.forget('gone-user'), false);
+assert.strictEqual(createUserPreferences({ filePath }).get('gone-user').ticketViewer, true);
+
 console.log('user preferences ok');

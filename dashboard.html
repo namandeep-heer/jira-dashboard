@@ -539,6 +539,7 @@ html.sidebar-collapsed #log-badge { position: absolute; top: 3px; right: 3px; ma
 .users-add .field-row { margin: 0; flex: 1 1 220px; }
 .users-add .field-row.users-role { flex: 0 0 180px; }
 .users-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+.users-row.has-delete { grid-template-columns: minmax(0, 1fr) 180px auto; }
 .users-row .users-email { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msg { margin-top: 12px; font-size: 13px; padding: 9px 13px; border-radius: var(--radius); display: none; }
 .msg.ok { background: var(--green-bg); color: var(--green); display: block; }
@@ -2880,7 +2881,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <div class="page" id="page-users-config">
         <div style="max-width:760px">
           <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">User Management</h2>
-          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">Add an email and a role. Saved to <strong>config/users.json</strong>. An admin can assign User or Admin. A superadmin can also assign Superadmin.</p>
+          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">Add an email and a role. Saved to <strong>config/users.json</strong>. An admin can assign User or Admin. A superadmin can also assign Superadmin and delete a user.</p>
           <div class="users-add">
             <div class="field-row">
               <label for="users-email">Email</label>
@@ -4621,9 +4622,13 @@ async function renderUsersPage(status) {
     list.innerHTML = '<p style="font-size:13px;color:var(--text3);margin-top:16px">No other users yet.</p>';
     return;
   }
+  const canDelete = isSuperAdmin();
   list.innerHTML = users.map(user => {
-    const locked = user.role === 'superadmin' && !isSuperAdmin();
-    return `<div class="users-row"><div class="users-email" title="${esc(user.email)}">${esc(user.email)}</div><select data-email="${esc(user.email)}"${locked ? ' disabled' : ''} onchange="saveDirectoryRole(this)">${usersRoleOptions(user.role, locked)}</select></div>`;
+    const locked = user.role === 'superadmin' && !canDelete;
+    const remove = canDelete
+      ? `<button type="button" class="btn btn-sm" data-email="${esc(user.email)}" onclick="deleteDirectoryUser(this.dataset.email)">Delete</button>`
+      : '';
+    return `<div class="users-row${canDelete ? ' has-delete' : ''}"><div class="users-email" title="${esc(user.email)}">${esc(user.email)}</div><select data-email="${esc(user.email)}"${locked ? ' disabled' : ''} onchange="saveDirectoryRole(this)">${usersRoleOptions(user.role, locked)}</select>${remove}</div>`;
   }).join('');
 }
 
@@ -4678,6 +4683,28 @@ async function saveDirectoryRole(select) {
     }
   }
   await renderUsersPage({ className: 'msg ok', text: 'Role saved.' });
+}
+
+async function deleteDirectoryUser(email) {
+  const address = String(email || '').trim();
+  if (!address || !isSuperAdmin()) return;
+  const mine = String(_dashboardUser && _dashboardUser.email || '').trim().toLowerCase();
+  if (address.toLowerCase() === mine) return;
+  const ok = window.confirm(
+    'Delete ' + address + '?\n\nThey are signed out and removed from User Management. Notes and workspaces they created stay.'
+  );
+  if (!ok) return;
+  const msg = document.getElementById('users-msg');
+  const response = await authFetch('/api/users', {
+    method: 'DELETE',
+    body: JSON.stringify({ email: address }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (msg) { msg.className = 'msg err'; msg.textContent = data.error || 'Could not delete that user.'; }
+    return;
+  }
+  await renderUsersPage({ className: 'msg ok', text: 'User deleted.' });
 }
 
 function showAuthError(message) {
@@ -24898,10 +24925,8 @@ function phaseTrendTooltipOptions() {
         const val = context.parsed.y;
         if (val == null) return ` ${context.dataset.label}: —`;
         const meta = phaseSeriesMeta()[context.dataset.seriesKey];
-        const kind = meta ? (meta.isTransition ? 'Moved' : 'Open') : null;
-        return kind
-          ? ` ${kind} · ${context.dataset.label}: ${val}`
-          : ` ${context.dataset.label}: ${val}`;
+        if (meta && meta.isTransition) return ` Moved · ${context.dataset.label}: ${val}`;
+        return ` ${context.dataset.label}: ${val}`;
       },
       labelColor: (context) => {
         const color = context.dataset.borderColor;
