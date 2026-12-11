@@ -28,7 +28,7 @@ const state = {
   milestones: [{ id: 'sc', label: 'Scope Complete' }],
   enabled: ['key', 'summary'],
   customIds: { cf_devest: 'customfield_10204' },
-  connector: { releases: ['N2026.R1'], scheduleEnabled: true, intervals: { 'N2026.R1': 60 }, lastRun: { 'N2026.R1': 123 }, lastSync: { at: 123, pairs: ['N2026.R1 · NFS'] } },
+  connector: { releases: ['N2026.R1'], scheduleEnabled: true, intervals: { 'N2026.R1': 60 }, lastRun: { 'N2026.R1': 123 }, lastSync: { at: 123, pairs: ['N2026.R1 · NFS'] }, lastManualAt: 456 },
   menuGroups: [
     { id: 'delivery', label: 'Products', categories: [], catchAll: true, pages: ['velocity', 'analytics'] },
     { id: 'quality', label: 'Quality', categories: ['Quality'], catchAll: false, pages: ['quality-insights'] },
@@ -59,6 +59,7 @@ assert.strictEqual(connector.scheduleEnabled, true);
 assert.deepStrictEqual(connector.releases, ['N2026.R1']);
 assert.ok(!('lastRun' in connector));
 assert.ok(!('lastSync' in connector));
+assert.ok(!('lastManualAt' in connector));
 assert.ok(!('connector' in connector));
 
 const stripped = pageConfig.stripFromState(state);
@@ -80,6 +81,7 @@ assert.strictEqual(merged.releases[0].name, 'N2026.R1');
 assert.strictEqual(merged.connector.scheduleEnabled, true);
 assert.ok(!merged.connector.lastRun);
 assert.ok(!merged.connector.lastSync);
+assert.ok(!merged.connector.lastManualAt);
 assert.strictEqual(merged.menuGroups[0].label, 'Products');
 assert.deepStrictEqual(merged.menuGroups[1].pages, ['quality-insights']);
 assert.strictEqual(merged.creds.email, 'admin@example.com');

@@ -1,6 +1,6 @@
 {
   "users": [
-    { "email": "namandeep.heer@nakisa.com", "role": "admin" },
+    { "email": "namandeep.heer@nakisa.com", "role": "superadmin" },
     { "email": "kaveh.vakili@nakisa.com", "role": "admin" }
   ]
 }

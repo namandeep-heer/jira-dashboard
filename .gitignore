@@ -3,6 +3,7 @@ package-lock.json
 .vscode/settings.json
 dist/
 config/.env
+config/users.json
 data/user-preferences.json
 data/release-plan.json
 data/workspaces.json

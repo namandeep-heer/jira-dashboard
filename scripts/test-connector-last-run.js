@@ -78,6 +78,25 @@ assert.strictEqual(kept.loadSummary().at, 1700000000000);
 const stored = JSON.parse(fs.readFileSync(kept.filePath, 'utf8'));
 assert.deepStrictEqual(stored.lastRun, { 'N2026.R2': 80 });
 assert.strictEqual(stored.summary.projects[0], 'NFS');
+assert.ok(!('lastManualAt' in stored));
+
+fs.writeFileSync(connectorPath, JSON.stringify({
+  releases: ['N2026.R2'],
+  lastManualAt: 1796960916595,
+  scheduleEnabled: true,
+}, null, 2) + '\n', 'utf8');
+assert.deepStrictEqual(kept.migrateFromConnectorFile(connectorPath), { 'N2026.R2': 80 });
+const movedManual = JSON.parse(fs.readFileSync(connectorPath, 'utf8'));
+assert.ok(!('lastManualAt' in movedManual));
+assert.strictEqual(movedManual.scheduleEnabled, true);
+const manualFile = JSON.parse(fs.readFileSync(kept.filePath, 'utf8'));
+assert.strictEqual(manualFile.lastManualAt, 1796960916595);
+assert.deepStrictEqual(manualFile.lastRun, { 'N2026.R2': 80 });
+const withManual = kept.attach({ connector: { releases: ['N2026.R2'], lastManualAt: 1 } });
+assert.strictEqual(withManual.connector.lastManualAt, 1796960916595);
+kept.rememberFromState({ connector: { lastManualAt: 1796960916596 } });
+assert.strictEqual(JSON.parse(fs.readFileSync(kept.filePath, 'utf8')).lastManualAt, 1796960916596);
+assert.strictEqual(kept.loadSummary().at, 1700000000000);
 
 fs.rmSync(tmpDir, { recursive: true, force: true });
 console.log('connector-last-run: ok');
