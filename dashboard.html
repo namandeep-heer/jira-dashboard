@@ -7117,7 +7117,6 @@ function applyPendingRouteState(page) {
     }
     const expand = params.get('expand');
     if (expand) S._expandedPeriods = new Set(expand.split(',').map(s => decodeURIComponent(s.trim())).filter(Boolean));
-    if (params.get('fullscreen') === '1') S.phaseChartFullscreen = true;
     const hidden = params.get('hiddenSeries');
     if (hidden) {
       if (page === 'quality-phase') {
@@ -7396,7 +7395,6 @@ function collectRouteParams() {
     const milestoneCsv = csvParam(S.phaseSelectedMilestones);
     if (milestoneCsv) params.set('milestones', milestoneCsv);
     if (S._expandedPeriods?.size) params.set('expand', [...S._expandedPeriods].join(','));
-    if (S.phaseChartFullscreen) params.set('fullscreen', '1');
     const trendVis = page === 'quality-phase' ? S.qiPhaseTrendVisible : S.phaseTrendVisible;
     if (trendVis) {
       const hidden = Object.entries(trendVis).filter(([, v]) => !v).map(([k]) => k);
@@ -7540,6 +7538,11 @@ function nav(id, opts = {}) {
   if (id === 'resources-config') id = 'resource-teams';
   id = configPageForRole(id);
   if (id !== 'release-plan') document.body.classList.remove('plan-fs');
+  // Full screen is a temporary chart view. Opening Delivery Tracker or Quality Tracker shows the page.
+  if (S.page !== id || (id !== 'phase-timeline' && id !== 'quality-phase')) {
+    S.phaseChartFullscreen = false;
+    document.body.classList.remove('phase-chart-fs-active');
+  }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   const page = document.getElementById('page-' + id);
