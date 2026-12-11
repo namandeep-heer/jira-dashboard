@@ -343,6 +343,7 @@ assert.ok(dashboard.includes('id="menu-settings-section"'));
 assert.ok(dashboard.includes('>Config</h3>'));
 assert.ok(dashboard.includes('>Menu Settings</h3>'));
 assert.ok(dashboard.includes('configSection.hidden = !isAdmin()'));
+assert.ok(dashboard.includes('function userMayOpenConfigPage(id)'));
 assert.ok(dashboard.includes('It stays enabled, and other people still see it.'));
 assert.ok(!dashboard.includes('id="project-visibility-toggle"'));
 assert.ok(dashboard.includes('Saved to config/menu.json'));

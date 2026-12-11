@@ -247,6 +247,7 @@ html.sidebar-collapsed .sidebar-toggle svg { transform: scaleX(-1); }
 .category-label { padding: 10px 14px 4px; font-size: 9px; font-weight: 600; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
 .nav-item { display: flex; align-items: center; gap: 9px; padding: 7px 12px; margin: 1px 6px; border-radius: var(--radius); cursor: pointer; font-size: 13px; color: var(--text2); background: none; border: none; width: calc(100% - 12px); text-align: left; font-family: inherit; transition: background .12s, color .12s; position: relative; }
 .nav-item[hidden] { display: none; }
+.nav-section[hidden] { display: none; }
 .nav-item:hover { background: var(--bg3); color: var(--text); }
 .nav-item.active { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 0 0 0.5px var(--border); }
 .nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4604,15 +4605,25 @@ function updateAuthIndicator() {
   paintMasterJiraCard();
 }
 
+function userMayOpenConfigPage(id) {
+  if (isAdmin()) return true;
+  return !!_dashboardUser && id === 'menu';
+}
+
 function applyConfigSection() {
   const section = document.getElementById('menu-config');
-  if (section) section.hidden = !isAdmin();
-  const usersNav = document.getElementById('nav-users-config');
-  if (usersNav) usersNav.hidden = !isAdmin();
+  if (section) section.hidden = !_dashboardUser;
+  if (!section) return;
+  section.querySelectorAll('.nav-item[data-page]').forEach(el => {
+    el.hidden = !userMayOpenConfigPage(el.getAttribute('data-page'));
+  });
+  section.querySelectorAll('.nav-section').forEach(block => {
+    block.hidden = ![...block.querySelectorAll('.nav-item')].some(el => !el.hidden);
+  });
 }
 
 function configPageForRole(id) {
-  if (!CONFIG_PAGES.has(id) || isAdmin()) return id;
+  if (!CONFIG_PAGES.has(id) || userMayOpenConfigPage(id)) return id;
   const project = getViewProjects()[0];
   return project ? project.id : 'analytics';
 }
@@ -4733,7 +4744,7 @@ async function saveDirectoryRole(select) {
     _dashboardRole = normalizeDashboardRole(data.user && data.user.role);
     _dashboardUser.role = _dashboardRole;
     updateAuthIndicator();
-    if (!isAdmin() && CONFIG_PAGES.has(S.page)) {
+    if (!isAdmin() && CONFIG_PAGES.has(S.page) && S.page !== 'menu') {
       nav(S.page);
       return;
     }

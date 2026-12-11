@@ -93,7 +93,7 @@ Projects,Add edit or remove a project,No,No,Yes,
 Projects,Enable or disable a project,No,No,Yes,
 Projects,Edit JQL and category,No,No,Yes,
 Projects,Choose which releases a project uses,No,No,Yes,
-Menu,Open the page,No,Yes,Yes,
+Menu,Open the page,Yes,Yes,Yes,A user sees Menu only. Other Config pages stay hidden
 Menu,Hide or show projects for yourself,No,Yes,Yes,Saved for that person. The project stays enabled
 Menu,Reorder groups and choose their pages,No,Yes,Yes,
 Menu,Save or reset the shared menu,No,Yes,Yes,

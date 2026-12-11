@@ -384,7 +384,8 @@ assert.ok(dashboardSource.includes('id="page-users-config"'));
 assert.ok(dashboardSource.includes('id="nav-users-config"'));
 assert.ok(dashboardSource.includes('function normalizeDashboardRole(role)'));
 assert.ok(dashboardSource.includes('id="menu-config" hidden'));
-assert.ok(dashboardSource.includes('section.hidden = !isAdmin()'));
+assert.ok(dashboardSource.includes('section.hidden = !_dashboardUser'));
+assert.ok(dashboardSource.includes("id === 'menu'"));
 assert.ok(dashboardSource.includes('id = configPageForRole(id)'));
 
 fs.rmSync(tmpDir, { recursive: true, force: true });
