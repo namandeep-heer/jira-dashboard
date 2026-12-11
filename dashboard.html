@@ -559,9 +559,9 @@ label:has(select:disabled) { cursor: default; }
 .users-add .field-row { margin: 0; flex: 1 1 220px; }
 .users-add .field-row.users-role { flex: 0 0 180px; }
 .users-head,
-.users-row { display: grid; grid-template-columns: minmax(0, 1fr) 190px 160px; gap: 12px; align-items: center; }
+.users-row { display: grid; grid-template-columns: minmax(0, 1fr) 190px 190px 160px; gap: 12px; align-items: center; }
 .users-head.has-delete,
-.users-row.has-delete { grid-template-columns: minmax(0, 1fr) 190px 160px auto; }
+.users-row.has-delete { grid-template-columns: minmax(0, 1fr) 190px 190px 160px auto; }
 .users-head { padding: 8px 0 4px; font-size: 11px; font-weight: 500; color: var(--text3); }
 .users-row { padding: 10px 0; border-bottom: 0.5px solid var(--border); }
 .users-row .users-email { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2906,7 +2906,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       <div class="page" id="page-resource-time"></div>
 
       <div class="page" id="page-users-config">
-        <div style="max-width:980px">
+        <div style="max-width:1120px">
           <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">User Management</h2>
           <p id="users-blurb" style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">Saved in <strong>config/users.json</strong>. Only a superadmin can add, change, or delete a user.</p>
           <div class="users-add" id="users-add" hidden>
@@ -4684,16 +4684,17 @@ async function renderUsersPage(status) {
     list.innerHTML = '<p style="font-size:13px;color:var(--text3);margin-top:16px">No other users yet.</p>';
     return;
   }
-  const head = `<div class="users-head${canChange ? ' has-delete' : ''}"><div>Email</div><div>Last signed in</div><div>Role</div>${canChange ? '<div></div>' : ''}</div>`;
+  const head = `<div class="users-head${canChange ? ' has-delete' : ''}"><div>Email</div><div>Last signed in</div><div>Last used</div><div>Role</div>${canChange ? '<div></div>' : ''}</div>`;
   list.innerHTML = head + users.map(user => {
-    const when = formatLastLogin(user.lastLoginAt);
+    const signedIn = formatLastLogin(user.lastLoginAt);
+    const lastUsed = formatLastLogin(user.lastSeenAt);
     const roleCell = canChange
       ? `<select data-email="${esc(user.email)}" onchange="saveDirectoryRole(this)">${usersRoleOptions(user.role, false)}</select>`
       : `<div class="users-login">${esc(roleChoiceLabel(user.role))}</div>`;
     const remove = canChange
       ? `<button type="button" class="btn btn-sm" data-email="${esc(user.email)}" onclick="deleteDirectoryUser(this.dataset.email)">Delete</button>`
       : '';
-    return `<div class="users-row${canChange ? ' has-delete' : ''}"><div class="users-email" title="${esc(user.email)}">${esc(user.email)}</div><div class="users-login" title="${esc(when)}">${esc(when)}</div>${roleCell}${remove}</div>`;
+    return `<div class="users-row${canChange ? ' has-delete' : ''}"><div class="users-email" title="${esc(user.email)}">${esc(user.email)}</div><div class="users-login" title="${esc(signedIn)}">${esc(signedIn)}</div><div class="users-login" title="${esc(lastUsed)}">${esc(lastUsed)}</div>${roleCell}${remove}</div>`;
   }).join('');
 }
 

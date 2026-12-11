@@ -61,6 +61,11 @@ assert.strictEqual(
   db.listRoleDirectory().find(row => row.email === 'viewer@example.com').lastLoginAt,
   null
 );
+assert.strictEqual(
+  db.listRoleDirectory().find(row => row.email === 'viewer@example.com').lastSeenAt,
+  null
+);
+assert.ok(Date.parse(signedIn.lastSeenAt) >= Date.parse(signedIn.lastLoginAt));
 assert.throws(
   () => db.login({ email: 'admin@example.com', password: 'wrong-password' }),
   /Invalid email or password/
@@ -83,6 +88,20 @@ assert.strictEqual(
   reopenedFallback.listRoleDirectory().find(row => row.email === 'old@example.com').lastLoginAt,
   new Date(sessionAt).toISOString()
 );
+
+const seenFile = path.join(tmpDir, 'seen.json');
+const seenStore = store({ fileName: 'seen.json' });
+seenStore.createUser({ email: 'active@example.com', password: 'secret123' });
+const seenLogin = seenStore.login({ email: 'active@example.com', password: 'secret123' });
+const rawSeen = JSON.parse(fs.readFileSync(seenFile, 'utf8'));
+rawSeen.users[0].lastSeenAt = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+fs.writeFileSync(seenFile, JSON.stringify(rawSeen));
+const reopenedSeen = store({ fileName: 'seen.json' });
+const beforeSeen = Date.now();
+assert.ok(reopenedSeen.getSession(seenLogin.token));
+const active = reopenedSeen.listRoleDirectory().find(row => row.email === 'active@example.com');
+assert.ok(Date.parse(active.lastSeenAt) >= beforeSeen);
+assert.ok(Date.parse(active.lastSeenAt) > Date.parse(active.lastLoginAt));
 
 const session = db.getSession(login.token);
 assert.strictEqual(session.user.email, 'admin@example.com');
@@ -372,7 +391,9 @@ assert.ok(proxySource.includes('userPreferences.forget(removed.userId)'));
 assert.ok(dashboardSource.includes('function deleteDirectoryUser(email)'));
 assert.ok(dashboardSource.includes('function formatLastLogin(iso)'));
 assert.ok(dashboardSource.includes('Last signed in'));
+assert.ok(dashboardSource.includes('Last used'));
 assert.ok(dashboardSource.includes('user.lastLoginAt'));
+assert.ok(dashboardSource.includes('user.lastSeenAt'));
 assert.ok(dashboardSource.includes('class="users-login"'));
 assert.ok(dashboardSource.includes('Only a superadmin can add, change, or delete a user.'));
 const usersPost = proxySource.slice(proxySource.indexOf("app.post('/api/users'"), proxySource.indexOf("app.delete('/api/users'"));
