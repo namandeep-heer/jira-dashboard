@@ -1836,6 +1836,10 @@ body.plan-fs #main { width: 100%; }
 .plan-pick:hover,
 #plan-fs:hover { background: var(--bg2); color: var(--text); }
 #plan-fs[aria-pressed="true"] { background: var(--blue-bg); color: var(--blue); box-shadow: 0 0 0 0.5px var(--blue); }
+#plan-watch-behind[aria-pressed="true"] { background: var(--red-bg); color: var(--red); box-shadow: 0 0 0 0.5px var(--red); }
+#plan-watch-over[aria-pressed="true"] { background: var(--amber-bg); color: var(--amber); box-shadow: 0 0 0 0.5px var(--amber); }
+#plan-watch-behind[aria-pressed="true"] .ms-badge { background: var(--red); }
+#plan-watch-over[aria-pressed="true"] .ms-badge { background: var(--amber); }
 #plan-fs { width: 28px; padding: 0; }
 .plan-fs-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
 .plan-seg button:focus-visible, .plan-menu-btn:focus-visible, .plan-text-btn:focus-visible, .plan-pick:focus-visible, .plan-choice:focus-visible, .plan-search-wrap:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; }
@@ -3516,6 +3520,8 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 <button type="button" class="plan-menu-btn" id="plan-ignored-btn" data-plan-pop="plan-ignored" aria-haspopup="true" aria-expanded="false" title="Tickets hidden from this plan. Restore a folder epic here." onclick="planTogglePop('plan-ignored')"><span id="plan-ignored-label">Ignored</span><span class="ms-badge" id="plan-ignored-count" style="display:none">0</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
                 <div class="plan-pop" id="plan-ignored"></div>
               </div>
+              <button type="button" class="plan-text-btn" id="plan-watch-behind" aria-pressed="false" title="Not in Dev-CR / Merge yet, and the dev estimate already ended. Uses when dev started, or a pinned start. Hidden phases stay in this list." onclick="planSetWatch('behind')">Behind<span class="ms-badge" id="plan-watch-behind-count" style="display:none">0</span></button>
+              <button type="button" class="plan-text-btn" id="plan-watch-over" aria-pressed="false" title="In Dev-CR / Merge or later, and dev actual is higher than the estimate. Hidden phases stay in this list." onclick="planSetWatch('over')">Over estimate<span class="ms-badge" id="plan-watch-over-count" style="display:none">0</span></button>
               </div>
               <div class="plan-phase-cards" id="plan-phase-cards" role="group" aria-label="QA, rejected, and closed"></div>
               <span id="plan-count" class="plan-count"></span>
@@ -6993,6 +6999,10 @@ function applyPendingRouteState(page) {
         try { return decodeURIComponent(item.trim()); } catch (e) { return item.trim(); }
       }).filter(Boolean);
     }
+    const watch = String(params.get('watch') || '');
+    const watchParts = watch.split(',').map(item => item.trim());
+    state.watchBehind = watchParts.indexOf('behind') !== -1;
+    state.watchOver = watchParts.indexOf('over') !== -1;
   }
 
   if (page === 'velocity') {
@@ -7375,6 +7385,8 @@ function collectRouteParams() {
     if (Array.isArray(state.scopes) && state.scopes.length) {
       params.set('scope', state.scopes.map(item => encodeURIComponent(item)).join(','));
     }
+    const watch = [state.watchBehind ? 'behind' : '', state.watchOver ? 'over' : ''].filter(Boolean).join(',');
+    if (watch) params.set('watch', watch);
   } else if (page === 'phase-timeline' || page === 'quality-phase') {
     const projects = csvParam(getSelectedPhaseProjects());
     const developers = csvParam(getSelectedPhaseDevelopers());
@@ -19892,12 +19904,16 @@ function planState() {
       scopes: [],
       header: {},
       ignoredOnly: false,
+      watchBehind: false,
+      watchOver: false,
     };
   }
   if (!Array.isArray(S._plan.projects)) S._plan.projects = [];
   if (!Array.isArray(S._plan.scopes)) S._plan.scopes = [];
   if (!S._plan.header || typeof S._plan.header !== 'object' || Array.isArray(S._plan.header)) S._plan.header = {};
   S._plan.ignoredOnly = !!S._plan.ignoredOnly;
+  S._plan.watchBehind = !!S._plan.watchBehind;
+  S._plan.watchOver = !!S._plan.watchOver;
   const colDefaults = { prd: false, dev: false, qa: false, scope: true, start: true, est: true, actual: true, end: true, developer: true, status: true };
   const prevCols = S._plan.cols || {};
   const cols = {};
@@ -20799,6 +20815,38 @@ function planSyncControls(state) {
     freezeBtn.title = freezeLevel ? freezeLevel.label : 'Freeze columns';
   }
   planSyncFullscreenButton();
+  planSyncWatch(state);
+}
+
+function planSyncWatch(state, counts) {
+  const behindBtn = document.getElementById('plan-watch-behind');
+  const overBtn = document.getElementById('plan-watch-over');
+  if (behindBtn) behindBtn.setAttribute('aria-pressed', state.watchBehind ? 'true' : 'false');
+  if (overBtn) overBtn.setAttribute('aria-pressed', state.watchOver ? 'true' : 'false');
+  if (!counts) return;
+  [['plan-watch-behind-count', counts.behind], ['plan-watch-over-count', counts.over]].forEach(([id, count]) => {
+    const badge = document.getElementById(id);
+    if (!badge) return;
+    const n = Number(count) || 0;
+    badge.textContent = String(n);
+    badge.style.display = n > 0 ? '' : 'none';
+  });
+}
+
+function planSetWatch(kind) {
+  const state = planState();
+  if (kind === 'behind') state.watchBehind = !state.watchBehind;
+  else if (kind === 'over') state.watchOver = !state.watchOver;
+  else return;
+  renderReleasePlan({ keepScroll: true });
+  if (!_routeNavigating) syncRoute();
+}
+
+function planWatchEmptyText(state) {
+  if (state.watchBehind && state.watchOver) return 'No tickets are behind schedule or over their estimate.';
+  if (state.watchBehind) return 'No tickets are behind schedule.';
+  if (state.watchOver) return 'No completed tickets are over their estimate.';
+  return '';
 }
 
 function planPruneProjects(tickets) {
@@ -22207,6 +22255,7 @@ function renderReleasePlan(opts) {
     scopes: state.scopes.length ? state.scopes : null,
     headerFilters,
     query: document.getElementById('plan-search')?.value || '',
+    watch: { behind: !!state.watchBehind, over: !!state.watchOver },
     overrides: planOverrides(),
     order: planOrders(),
     tickets,
@@ -22221,7 +22270,9 @@ function renderReleasePlan(opts) {
     ticketActions: function (ticket) { return ticketRowTools(ticket.key, ticket.summary); },
     headerFilters,
     ignoredOnly: !!state.ignoredOnly,
-    emptyText: state.ignoredOnly && !tickets.length ? 'None of the ignored tickets are on this release.' : '',
+    emptyText: state.ignoredOnly && !tickets.length
+      ? 'None of the ignored tickets are on this release.'
+      : planWatchEmptyText(state),
   });
   const releaseEl = document.getElementById('plan-title-release');
   if (releaseEl) releaseEl.textContent = horizon.releaseName || 'No market release selected';
@@ -22236,6 +22287,7 @@ function renderReleasePlan(opts) {
     countEl.title = model.shown + ' of ' + model.total + ' tickets';
   }
   planSyncControls(state);
+  planSyncWatch(state, { behind: model.behindCount, over: model.overCount });
   planRenderMenus(state, model, tickets);
   if (keepLeft != null && scroll) {
     scroll.scrollLeft = keepLeft;

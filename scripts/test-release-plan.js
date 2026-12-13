@@ -57,6 +57,20 @@ assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'Dev-Developing', estima
 assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'PQA-Pending', estimate: 8, actual: 2, hasActual: true })), { days: 2, source: 'actual' });
 assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'PQA-Pending', estimate: 8, actual: null })), { days: 8, source: 'estimate' });
 assert.deepStrictEqual(plan.timelineOf(ticket({ status: 'Closed', estimate: 8, actual: 0, hasActual: true })), { days: 0, source: 'actual' });
+assert.strictEqual(plan.isBehindSchedule(ticket({ status: 'Dev-Developing', estimate: 2, devStarted: '2026-10-01' }), today), true);
+assert.strictEqual(plan.isBehindSchedule(ticket({ status: 'Dev-Developing', estimate: 5, devStarted: today }), today), false);
+assert.strictEqual(plan.isBehindSchedule(ticket({ status: 'Dev-CR / Merge', estimate: 1, devStarted: '2026-10-01' }), today), false);
+assert.strictEqual(plan.isBehindSchedule(ticket({ status: 'Dev-Pending', estimate: 1, devStarted: '' }), today), false);
+assert.strictEqual(plan.isBehindSchedule(ticket({ status: 'Dev-Pending', estimate: 1, devStarted: '' }), today, null, '2026-10-01'), true);
+assert.strictEqual(plan.isBehindSchedule(ticket({ status: 'Dev-Pending', estimate: 5, devStarted: '' }), today, null, today), false);
+assert.strictEqual(plan.isBehindSchedule(ticket({ status: 'Dev-Developing', estimate: null, devStarted: '2026-10-01' }), today), false);
+assert.strictEqual(plan.isBehindSchedule(ticket({ status: 'On Hold', estimate: 1, devStarted: '2026-10-27' }), today), true);
+assert.strictEqual(plan.isOverEstimate(ticket({ status: 'Dev-CR / Merge', estimate: 5, actual: 9, hasActual: true })), true);
+assert.strictEqual(plan.isOverEstimate(ticket({ status: 'Dev-Merged To Target Branch', estimate: 4, actual: 4, hasActual: true })), false);
+assert.strictEqual(plan.isOverEstimate(ticket({ status: 'Closed', estimate: 2, actual: 6, hasActual: true })), true);
+assert.strictEqual(plan.isOverEstimate(ticket({ status: 'Dev-Developing', estimate: 2, actual: 9, hasActual: true })), false);
+assert.strictEqual(plan.isOverEstimate(ticket({ status: 'QA-Pending', estimate: 3, actual: null })), false);
+assert.strictEqual(plan.isOverEstimate(ticket({ status: 'PQA-Pending', actual: 4, hasActual: true, estimate: null })), false);
 assert.strictEqual(plan.workingStart('2026-10-31'), '2026-11-02');
 assert.strictEqual(plan.workingEnd('2026-11-01'), '2026-10-30');
 assert.strictEqual(plan.startForEnd('2026-11-03', 2), '2026-11-02');
@@ -143,6 +157,46 @@ assert.strictEqual(bar('NFS-D').bar.start, '2026-10-16');
 assert.strictEqual(bar('NFS-D').bar.end, '2026-10-29');
 assert.strictEqual(bar('NFS-D').forward, false);
 assert.strictEqual(bar('NFS-A').timelineSource, 'estimate');
+const watchTickets = [
+  ticket({ key: 'GL-1', status: 'Dev-Developing', phase: 'Developing', estimate: 2, devStarted: '2026-10-01', developer: 'Ada Lowe' }),
+  ticket({ key: 'GL-2', status: 'Dev-Developing', phase: 'Developing', estimate: 5, devStarted: today, developer: 'Ada Lowe' }),
+  ticket({ key: 'GL-3', status: 'Dev-CR / Merge', phase: 'Developing', estimate: 3, actual: 8, hasActual: true, developer: 'Ada Lowe' }),
+  ticket({ key: 'GL-4', status: 'Closed', phase: 'Closed', estimate: 2, actual: 2, hasActual: true, developer: 'Ada Lowe' }),
+  ticket({ key: 'GL-5', status: 'Closed', phase: 'Closed', estimate: 2, actual: 6, hasActual: true, developer: 'Ada Lowe' }),
+  ticket({ key: 'GL-6', status: 'Dev-Pending', phase: 'Developer Pending', estimate: 1, developer: 'Ada Lowe' }),
+];
+const behindPlan = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  phases: ['Developing', 'Developer Pending'],
+  watch: { behind: true },
+  overrides: { 'GL-6': '2026-10-01' },
+  tickets: watchTickets,
+});
+assert.deepStrictEqual(behindPlan.people[0].tickets.map(item => item.key).sort(), ['GL-1', 'GL-6']);
+assert.strictEqual(behindPlan.behindCount, 2);
+assert.strictEqual(behindPlan.overCount, 2);
+const overPlan = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  phases: ['Developing'],
+  watch: { over: true },
+  tickets: watchTickets,
+});
+assert.deepStrictEqual(overPlan.people[0].tickets.map(item => item.key).sort(), ['GL-3', 'GL-5']);
+const bothPlan = plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  watch: { behind: true, over: true },
+  tickets: watchTickets,
+});
+assert.deepStrictEqual(bothPlan.people[0].tickets.map(item => item.key).sort(), ['GL-1', 'GL-3', 'GL-5']);
+assert.strictEqual(plan.buildReleasePlan({
+  today,
+  capacityThrough: horizon,
+  phases: ['Developing'],
+  tickets: watchTickets,
+}).shown, 3);
 assert.ok(ada.load >= 27);
 assert.ok(ada.unscheduledDays === 0 || ada.unscheduledDays === 20);
 assert.deepStrictEqual(ada.tickets.map(item => item.key).filter(key => key === 'NFS-B' || key === 'NFS-C'), ['NFS-B', 'NFS-C']);
@@ -702,6 +756,12 @@ assert.strictEqual(phaseCounts.QA, 1);
 assert.strictEqual(phaseCounts.Closed, 0);
 assert.strictEqual(phaseCounts['Rejected / Replied'], 0);
 assert.match(dashboard, /id="plan-phase-cards"/);
+assert.match(dashboard, /id="plan-watch-behind"/);
+assert.match(dashboard, /id="plan-watch-over"/);
+assert.match(dashboard, /function planSetWatch/);
+assert.match(dashboard, /watch: \{ behind: !!state\.watchBehind, over: !!state\.watchOver \}/);
+assert.match(planSrc, /function isBehindSchedule/);
+assert.match(planSrc, /function isOverEstimate/);
 assert.match(dashboard, /stat-card is-mini/);
 assert.match(dashboard, /planTogglePhase\(this\.value, this\.checked, true\)/);
 assert.match(dashboard, /data-col="scope"/);
