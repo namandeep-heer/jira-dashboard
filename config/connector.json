@@ -24,12 +24,13 @@
     "Blank": 1440,
     "UnPlanned": 1440,
     "N2027.R2": 1440,
-    "PatchRequested": 60
+    "PatchRequested": 1440
   },
   "scheduleEnabled": true,
   "scheduleReleases": [
     "Blank",
     "UnPlanned",
+    "PatchRequested",
     "N2027.R2",
     "N2027.R1",
     "N2026.R2"

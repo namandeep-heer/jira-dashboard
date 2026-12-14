@@ -39,6 +39,24 @@ const { ensureStatusPipelineFile, loadStatusPipeline } = require('./lib/status-p
 const { createJiraWriteApi } = require('./lib/jira-write');
 const { masterSyncTarget } = require('./lib/jira-sync');
 const { createConnectorSchedule } = require('./lib/connector-schedule');
+const { createScopeLockStore } = require('./lib/scope-lock-store');
+const { createSyncLogStore } = require('./lib/sync-log-store');
+const { appendRun, updateItem, fixVersionAddedAt } = require('./lib/sync-log');
+const defaultProjects = require('./lib/default-projects');
+const {
+  describe: describeScopeLock,
+  stampLockedAsOf,
+  setSettings: setScopeLockSettings,
+  unlockRelease,
+  lockRelease,
+  allowTicket,
+  takePending,
+  dismissPending,
+  pushLog: pushScopeLog,
+  messageFor: scopeLockMessage,
+  cleanKey: cleanScopeKey,
+} = require('./lib/scope-lock');
+const { enforceScopeLock, removeLockedIssue } = require('./lib/scope-lock-run');
 if (!fs.existsSync(CONFIG_DIR)) {
   fs.mkdirSync(CONFIG_DIR, { recursive: true });
 }
@@ -819,9 +837,195 @@ async function jiraFetchForUser(creds, method, apiPath, body) {
   return { ok: upstream.ok, status: upstream.status, json, text };
 }
 
+const scopeLockStore = createScopeLockStore({
+  file: path.join(CONFIG_DIR, 'scope-lock.json'),
+  secretFile: path.join(ROOT, 'data', 'scope-lock-mail.json'),
+});
+const syncLogStore = createSyncLogStore({
+  file: path.join(ROOT, 'data', 'sync-log.json'),
+});
+
+function recordSyncRun(run) {
+  return syncLogStore.save(appendRun(syncLogStore.load(), run));
+}
+
+function jobsFromSyncPairs(pairs) {
+  return (Array.isArray(pairs) ? pairs : []).map(line => {
+    const parts = String(line || '').split(' · ');
+    const release = (parts[0] || '').trim();
+    const projectName = (parts[1] || '').trim();
+    const issues = parseInt(parts[2], 10) || 0;
+    const project = defaultProjects.find(item => item.name === projectName);
+    if (!release || !projectName) return null;
+    return {
+      release,
+      project: project ? project.key : '',
+      projectName,
+      status: 'ok',
+      issues,
+      addedKnown: false,
+      added: [],
+    };
+  }).filter(Boolean);
+}
+
+// The log started after syncs were already running. Keep the latest saved sync
+// when the log file was never written, including tickets still waiting.
+// A saved run with no jobs gets the project list from that same sync.
+function backfillSyncLog() {
+  let stored = null;
+  try {
+    stored = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'connector-last-run.json'), 'utf8'));
+  } catch (err) {
+    return;
+  }
+  const summary = stored && stored.summary;
+  if (!summary || !(Number(summary.at) > 0)) return;
+  const current = syncLogStore.load();
+  const jobs = jobsFromSyncPairs(summary.pairs);
+  const existing = current.runs[0];
+  if (existing && Number(existing.at) === Number(summary.at)) {
+    if (existing.jobs && existing.jobs.length) return;
+    existing.jobs = jobs;
+    syncLogStore.save(current);
+    return;
+  }
+  if (current.runs.length) return;
+  const config = scopeLockStore.load();
+  const mode = summary.mode === 'schedule' ? 'schedule' : 'manual';
+  syncLogStore.save(appendRun({ runs: [] }, {
+    at: summary.at,
+    mode,
+    actor: mode === 'schedule' ? 'System' : 'Someone',
+    releases: summary.releases,
+    projects: summary.projects,
+    synced: summary.synced,
+    skipped: summary.skipped,
+    failed: summary.failed,
+    issues: summary.issues,
+    cancelled: !!summary.cancelled,
+    scopeMode: config.mode,
+    items: (config.pending || []).map(item => Object.assign({ status: 'pending' }, item)),
+    jobs,
+  }));
+}
+
+function fillSyncLogAddedAt() {
+  const data = syncLogStore.load();
+  const missing = data.runs.some(run => (run.items || []).some(item => !item.addedAt) || (run.jobs || []).some(job => (job.added || []).some(ticket => !ticket.addedAt)));
+  if (!missing) return;
+  const state = loadDashboardState();
+  const cache = state && state.releaseCache;
+  if (!cache || typeof cache !== 'object') return;
+  const byKey = new Map();
+  Object.keys(cache).forEach(release => {
+    const bucket = cache[release];
+    Object.keys(bucket || {}).forEach(projectKey => {
+      const project = bucket[projectKey];
+      (project && project.issues || []).forEach(issue => {
+        const key = String(issue && issue.key || '').toUpperCase();
+        if (key) byKey.set(release + '\n' + key, issue);
+      });
+    });
+  });
+  let changed = false;
+  data.runs.forEach(run => {
+    (run.items || []).forEach(item => {
+      if (item.addedAt) return;
+      const at = fixVersionAddedAt(byKey.get(item.release + '\n' + item.key), item.release);
+      if (!at) return;
+      item.addedAt = at;
+      changed = true;
+    });
+    (run.jobs || []).forEach(job => {
+      (job.added || []).forEach(ticket => {
+        if (ticket.addedAt) return;
+        const at = fixVersionAddedAt(byKey.get(job.release + '\n' + ticket.key), job.release);
+        if (!at) return;
+        ticket.addedAt = at;
+        changed = true;
+      });
+    });
+  });
+  if (changed) syncLogStore.save(data);
+}
+
+try {
+  backfillSyncLog();
+  fillSyncLogAddedAt();
+} catch (err) {
+  console.warn('[sync-log]', err.message || err);
+}
+
+function scopeLockJira(method, apiPath, body) {
+  const master = store.getMasterCredentials({ decrypt: true });
+  if (!master || !master.token || !master.jiraEmail) {
+    const err = new Error('A superadmin must save the master Jira token before scope lock can update Jira.');
+    err.status = 400;
+    throw err;
+  }
+  return jiraFetchForUser(master, method, apiPath, body);
+}
+
+function writeReleaseLockDates(state) {
+  const filePath = path.join(CONFIG_DIR, 'releases.json');
+  let current;
+  try {
+    current = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch (err) {
+    console.warn('[scope-lock] Could not store locked as of dates:', err.message || err);
+    return;
+  }
+  if (!current || typeof current !== 'object' || !Array.isArray(state && state.releases)) return;
+  current.releases = state.releases;
+  const next = JSON.stringify(current, null, 2) + '\n';
+  const tmp = filePath + '.' + process.pid + '.tmp';
+  fs.writeFileSync(tmp, next);
+  try {
+    fs.renameSync(tmp, filePath);
+  } catch (err) {
+    fs.copyFileSync(tmp, filePath);
+    try { fs.unlinkSync(tmp); } catch (_) { /* ignore */ }
+  }
+}
+
+function rememberLockedAsOf(state) {
+  if (!stampLockedAsOf(state && state.releases, new Date())) return state;
+  try { writeReleaseLockDates(state); } catch (err) {
+    console.warn('[scope-lock] Could not store locked as of dates:', err.message || err);
+  }
+  return state;
+}
+
+function scopeLockOptions() {
+  return {
+    loadConfig: () => scopeLockStore.load(),
+    saveConfig: config => scopeLockStore.save(config),
+    loadPass: () => scopeLockStore.loadPass(),
+    loadState: loadDashboardState,
+    saveState: state => persistDashboardState(state, { pages: false }),
+    saveReleases: writeReleaseLockDates,
+    jira: scopeLockJira,
+  };
+}
+
+function allowLockedNames(issueKey, names) {
+  const key = cleanScopeKey(issueKey);
+  if (!key) return;
+  const view = describeScopeLock(loadDashboardState() || {}, scopeLockStore.load(), new Date());
+  const locked = new Set((view.releases || []).filter(row => row.status === 'locked').map(row => row.name));
+  (names || []).forEach(name => {
+    const release = String(name || '').trim();
+    if (!release || !locked.has(release)) return;
+    scopeLockStore.save(allowTicket(scopeLockStore.load(), release, key));
+  });
+}
+
 let connectorSchedule = createConnectorSchedule({
   loadState: loadDashboardState,
   saveState: state => persistDashboardState(state, { pages: false }),
+  enforceScopeLock: state => enforceScopeLock(Object.assign({ state, now: new Date() }, scopeLockOptions())),
+  recordSync: recordSyncRun,
   jira: (method, apiPath, body) => {
     const master = store.getMasterCredentials({ decrypt: true });
     if (!master || !master.token || !master.jiraEmail) {
@@ -924,11 +1128,25 @@ app.get('/api/jira/create-meta', (req, res) => {
 });
 
 app.post('/api/jira/issues', (req, res) => {
-  handleJiraWrite(req, res, creds => jiraWrite.createIssue(creds, req.body));
+  handleJiraWrite(req, res, async creds => {
+    const result = await jiraWrite.createIssue(creds, req.body);
+    const session = store.getSession(accessTokenFrom(req));
+    if (session && session.user && session.user.role === 'superadmin' && result && result.issue) {
+      allowLockedNames(result.issue.key, (req.body && req.body.places || []).map(place => place && place.release));
+    }
+    return result;
+  });
 });
 
 app.post('/api/jira/issue/:key', (req, res) => {
-  handleJiraWrite(req, res, creds => jiraWrite.applyChange(creds, req.params.key, req.body));
+  handleJiraWrite(req, res, async creds => {
+    const result = await jiraWrite.applyChange(creds, req.params.key, req.body);
+    const session = store.getSession(accessTokenFrom(req));
+    if (session && session.user && session.user.role === 'superadmin' && req.body && req.body.type === 'versions') {
+      allowLockedNames(req.params.key, (req.body.versions || []).map(version => version && version.name));
+    }
+    return result;
+  });
 });
 
 app.post('/api/jira/issue/:key/comment', (req, res) => {
@@ -1069,6 +1287,130 @@ app.post('/api/connector/schedule/cancel', (req, res) => {
   const user = requireUser(req, res);
   if (!user || !connectorSchedule) return;
   res.json(connectorSchedule.cancel());
+});
+
+function scopeLockResponse() {
+  const state = rememberLockedAsOf(loadDashboardState() || {});
+  const view = describeScopeLock(state, scopeLockStore.load(), new Date());
+  view.mail.passSet = !!scopeLockStore.loadPass();
+  return view;
+}
+
+app.get('/api/scope-lock', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  res.json(scopeLockResponse());
+});
+
+app.put('/api/scope-lock', (req, res) => {
+  if (!requireSuperAdmin(req, res)) return;
+  try {
+    scopeLockStore.save(setScopeLockSettings(scopeLockStore.load(), req.body || {}));
+    const pass = req.body && req.body.mail && req.body.mail.pass;
+    if (pass) scopeLockStore.savePass(String(pass));
+    res.json(scopeLockResponse());
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.post('/api/scope-lock/unlock', (req, res) => {
+  if (!requireSuperAdmin(req, res)) return;
+  try {
+    scopeLockStore.save(unlockRelease(scopeLockStore.load(), req.body && req.body.release));
+    res.json(scopeLockResponse());
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.post('/api/scope-lock/lock', (req, res) => {
+  if (!requireSuperAdmin(req, res)) return;
+  try {
+    scopeLockStore.save(lockRelease(scopeLockStore.load(), req.body && req.body.release));
+    res.json(scopeLockResponse());
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.post('/api/scope-lock/allow', (req, res) => {
+  if (!requireSuperAdmin(req, res)) return;
+  try {
+    scopeLockStore.save(allowTicket(scopeLockStore.load(), req.body && req.body.release, req.body && req.body.key));
+    res.json(scopeLockResponse());
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.post('/api/scope-lock/dismiss', (req, res) => {
+  if (!requireSuperAdmin(req, res)) return;
+  try {
+    const id = req.body && req.body.id;
+    scopeLockStore.save(dismissPending(scopeLockStore.load(), id));
+    syncLogStore.save(updateItem(syncLogStore.load(), id, { status: 'kept', detail: 'Left on the release.' }));
+    res.json(scopeLockResponse());
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.post('/api/scope-lock/approve', async (req, res) => {
+  if (!requireSuperAdmin(req, res)) return;
+  try {
+    const taken = takePending(scopeLockStore.load(), req.body && req.body.id);
+    scopeLockStore.save(taken.config);
+    try {
+      const detail = await removeLockedIssue(scopeLockOptions(), taken.item);
+      scopeLockStore.save(pushScopeLog(scopeLockStore.load(), taken.item, 'removed', detail));
+      syncLogStore.save(updateItem(syncLogStore.load(), taken.item.id, { status: 'removed', detail }));
+    } catch (err) {
+      const restored = scopeLockStore.load();
+      restored.pending = restored.pending.concat(taken.item);
+      const detail = err.message || 'Jira update failed.';
+      scopeLockStore.save(pushScopeLog(restored, taken.item, 'failed', detail));
+      syncLogStore.save(updateItem(syncLogStore.load(), taken.item.id, { status: 'failed', detail }));
+      throw err;
+    }
+    res.json(scopeLockResponse());
+  } catch (err) {
+    sendStoreError(res, err);
+  }
+});
+
+app.get('/api/sync-log', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  res.json(syncLogStore.load());
+});
+
+app.post('/api/sync-log', async (req, res) => {
+  const user = requireUser(req, res);
+  if (!user) return;
+  const body = req.body || {};
+  let scope = { mode: 'manual', items: [] };
+  let scopeError = '';
+  try {
+    scope = await enforceScopeLock(Object.assign({ state: loadDashboardState() || {}, now: new Date() }, scopeLockOptions())) || scope;
+  } catch (err) {
+    scopeError = err.message || 'Scope check failed.';
+  }
+  const saved = recordSyncRun({
+    at: body.at,
+    mode: 'manual',
+    actor: user.email || 'Someone',
+    releases: body.releases,
+    projects: body.projects,
+    synced: body.synced,
+    skipped: body.skipped,
+    failed: body.failed,
+    issues: body.issues,
+    cancelled: body.cancelled,
+    scopeMode: scope.mode,
+    scopeError,
+    items: scope.items || [],
+    jobs: body.jobs,
+  });
+  res.json({ run: saved.runs[0] || null, scopeError });
 });
 
 app.post('/api/jira/sync', async (req, res) => {

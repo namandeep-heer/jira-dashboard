@@ -109,3 +109,20 @@ assert.ok(dashboard.includes('function pullConnectorSchedule'));
 assert.ok(dashboard.includes('Scheduled sync runs once on this server.'));
 assert.ok(!dashboard.includes('function runDueConnectorSchedules'));
 assert.ok(!dashboard.includes('setInterval(runDueConnectorSchedules'));
+assert.ok(proxy.includes('function backfillSyncLog'));
+const storeSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'sync-log-store.js'), 'utf8');
+assert.match(storeSrc, /const path = require\('path'\)/);
+const { createSyncLogStore } = require('../lib/sync-log-store');
+const { appendRun } = require('../lib/sync-log');
+const logFile = path.join(require('os').tmpdir(), 'sync-log-test.json');
+const logStore = createSyncLogStore({ file: logFile });
+logStore.save(appendRun({ runs: [] }, {
+  at: 1700000000000,
+  mode: 'schedule',
+  actor: 'System',
+  releases: ['N2027.R1'],
+  synced: 2,
+  issues: 5,
+}));
+assert.strictEqual(logStore.load().runs[0].issues, 5);
+fs.unlinkSync(logFile);

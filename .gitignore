@@ -9,3 +9,5 @@ data/release-plan.json
 data/workspaces.json
 data/store.json
 data/connector-last-run.json
+data/scope-lock-mail.json
+data/sync-log.json

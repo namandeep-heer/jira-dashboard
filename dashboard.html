@@ -1699,9 +1699,72 @@ body.scope-chart-fs-active { overflow: hidden; }
 .ms-draft { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px; margin-bottom:10px; border:0.5px solid var(--border); border-radius:var(--radius); background:var(--bg); }
 .ms-draft .ms-draft-err { flex-basis:100%; font-size:12px; color:var(--red); min-height:0; }
 .release-setup { max-width: 1240px; }
-.release-group + .release-group { margin-top: 22px; }
-.release-group-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
-.release-group-note { margin: 0 0 12px; font-size: 12px; color: var(--text2); line-height: 1.45; }
+#content:has(#page-releases-config.active) { padding: 12px 16px 20px; }
+#page-releases-config .release-setup,
+#page-scope-lock .release-setup { max-width: none; width: 100%; margin: 0; }
+#page-releases-config .card,
+#page-scope-lock .card { padding: 16px 18px 18px; }
+#content:has(#page-connector.active),
+#content:has(#page-sync-log.active),
+#content:has(#page-setup.active) { padding: 12px 16px 20px; }
+#page-sync-log .release-setup { max-width: none; width: 100%; margin: 0; }
+#page-sync-log .card { padding: 16px 18px 18px; }
+#page-setup .setup-wrap {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+#page-setup .card { padding: 16px 18px 18px; }
+#page-setup #scope-comment-card { grid-column: 1 / -1; }
+@media (max-width: 900px) {
+  #page-setup .setup-wrap { grid-template-columns: minmax(0, 1fr); }
+}
+.sync-log-tools { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.sync-log-bulk { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
+.sync-log-bulk[hidden] { display: none !important; }
+.sync-log-bulk-count { font-size: 12px; color: var(--text2); margin-right: auto; }
+.sync-log-bulk.is-busy .sync-log-bulk-count { color: var(--text); font-weight: 600; }
+.sync-log-bulk-track { width: 160px; height: 8px; border-radius: 99px; background: var(--bg3); overflow: hidden; }
+.sync-log-bulk-track[hidden] { display: none !important; }
+.sync-log-bulk-bar { display: block; height: 100%; width: 0; background: var(--blue); }
+#sync-log-dialog-grid tr.is-bulk-current td { background: var(--blue-bg); }
+.sync-log-pick-cell { width: 36px; text-align: center; }
+.sync-log-tools .proj-search { width: min(360px, 100%); }
+.sync-log-count { font-size: 12px; color: var(--text3); }
+#page-sync-log.page.active { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+#page-sync-log .sync-log-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#page-sync-log .sync-log-screen > .card { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+#page-sync-log .sync-log-screen .release-grid-wrap { flex: 1; min-height: 0; overflow: auto; }
+.sync-log-screen-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.sync-log-screen-head h2 { margin: 0; font-size: 18px; }
+.sync-log-screen-meta { margin: 4px 0 0; font-size: 12px; color: var(--text3); }
+#sync-log-screen button.key-link { border: 0; background: none; padding: 0; cursor: pointer; }
+#sync-log-screen .release-grid th .th-inner { display: flex; align-items: center; gap: 4px; }
+#sync-log-screen .release-grid th .th-label { border: 0; background: none; padding: 0; font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: inherit; cursor: pointer; }
+#sync-log-screen .release-grid th.sorted { color: var(--text); }
+#sync-log-screen .release-grid th .sort-icon { opacity: .4; margin-left: 3px; font-size: 10px; }
+#sync-log-screen .release-grid th.sorted .sort-icon { opacity: 1; color: var(--blue); }
+.sync-log-screen-note { margin: 0 0 10px; font-size: 12px; color: var(--text3); }
+.sync-log-filter-pop { position: fixed; z-index: 1700; width: 240px; max-height: 280px; overflow: auto; padding: 8px; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--bg); box-shadow: 0 12px 32px rgba(0,0,0,.16); }
+.sync-log-filter-pop[hidden] { display: none !important; }
+.sync-log-filter-pop label { display: flex; align-items: flex-start; gap: 8px; padding: 4px 2px; font-size: 12px; color: var(--text); cursor: pointer; }
+.sync-log-filter-pop .btn { margin-top: 6px; }
+.release-page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.release-page-head h2 { margin: 0; }
+.release-page-head .btn { margin-left: auto; }
+#releases-save-msg { font-size: 12px; color: var(--text3); }
+.release-group + .release-group { margin-top: 18px; }
+.release-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.release-group-title { margin: 0; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.release-group-note { margin: 0; font-size: 12px; color: var(--text2); line-height: 1.45; text-align: right; }
+@media (max-width: 900px) {
+  .release-group-head { flex-direction: column; align-items: flex-start; }
+  .release-group-note { text-align: left; }
+}
 .release-card-note { margin: 0; font-size: 12px; color: var(--text2); line-height: 1.5; }
 .release-grid-wrap { overflow-x: auto; border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); }
 .release-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -1716,12 +1779,16 @@ body.scope-chart-fs-active { overflow: hidden; }
 .release-grid td.release-grid-actions { text-align: right; }
 .release-grid-actions .btn { margin-left: 6px; }
 .release-grid-name,
-.release-grid-sent { width: 100%; min-width: 0; padding: 5px 8px; border: 0.5px solid transparent; border-radius: var(--radius); background: transparent; color: var(--text); font: inherit; font-size: 13px; }
+.release-grid-sent,
+.release-grid-asof { width: 100%; min-width: 0; padding: 5px 8px; border: 0.5px solid transparent; border-radius: var(--radius); background: transparent; color: var(--text); font: inherit; font-size: 13px; }
+.release-grid-asof { width: 148px; }
 .release-grid-name { font-weight: 650; }
 .release-grid-name:hover,
 .release-grid-sent:hover,
+.release-grid-asof:hover,
 .release-grid-name:focus,
-.release-grid-sent:focus { border-color: var(--border2); background: var(--bg); }
+.release-grid-sent:focus,
+.release-grid-asof:focus { border-color: var(--border2); background: var(--bg); }
 .release-grid-name:focus-visible,
 .release-grid-sent:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .release-grid-name[readonly] { cursor: default; font-weight: 650; }
@@ -1747,6 +1814,22 @@ body.scope-chart-fs-active { overflow: hidden; }
 .release-editor-panel .milestone-row .ms-label-input { flex: none; width: 100%; min-width: 0; }
 .release-editor-panel .ms-origin { display: inline-flex; align-items: center; gap: 8px; }
 .release-editor-done:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.scope-lock-chip { display: inline-flex; align-items: center; font-size: 11px; font-weight: 650; padding: 1px 7px; border-radius: 999px; vertical-align: middle; }
+.scope-lock-chip.is-open { color: var(--green); background: var(--green-bg); }
+.scope-lock-chip.is-locked { color: var(--red); background: var(--red-bg); }
+.scope-lock-chip.is-unlocked { color: var(--amber); background: var(--amber-bg); }
+.release-grid-scope { white-space: nowrap; }
+.release-grid-scope .scope-lock-chip { margin-right: 8px; }
+.release-grid-scope .btn { vertical-align: middle; }
+.scope-lock-template { width: 100%; min-height: 140px; padding: 8px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; line-height: 1.45; resize: vertical; }
+.scope-lock-template:focus-visible, .scope-lock-field:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.scope-lock-field { width: 100%; padding: 7px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+.scope-lock-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.scope-lock-modes { display: flex; gap: 8px; flex-wrap: wrap; }
+.scope-lock-modes label { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 0.5px solid var(--border); border-radius: var(--radius); background: var(--bg); cursor: pointer; }
+.scope-lock-modes label:has(input:checked) { border-color: var(--blue); background: var(--blue-bg); }
+.scope-lock-modes input { margin-top: 2px; accent-color: var(--blue); }
+@media (max-width: 800px) { .scope-lock-grid { grid-template-columns: 1fr; } }
 .release-add-kind { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .release-add-kind label, .release-add-dates { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
 .release-add-copy { display: flex; flex-direction: column; gap: 8px; }
@@ -2266,6 +2349,10 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
               <button type="button" class="nav-item" id="nav-connector" data-page="connector" title="Jira Connector">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/><path d="M7 3l-4 4M17 3l4 4M7 21l-4-4M17 21l4-4"/></svg>
                 <span class="nav-label">Jira Connector</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-sync-log" data-page="sync-log" title="Jira Sync log">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                <span class="nav-label">Jira Sync log</span>
               </button>
             </div>
           </div>
@@ -2800,14 +2887,39 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             <div class="msg" id="setup-msg"></div>
           </div>
 
+          <div class="card" id="scope-comment-card" hidden>
+            <h2>Locked scope comment</h2>
+            <p class="desc">After Scope Close, an Epic or Enhancement added to a locked market release is out of scope. Manual mode lists those tickets on Jira Sync log so a superadmin can remove or keep them. Auto mode removes them during sync and adds this comment on the ticket, mentioning the person who added the fix version.</p>
+            <div class="scope-lock-modes">
+              <label><input type="radio" name="scope-lock-mode" value="manual" checked>
+                <span><strong>Manual</strong><br><span class="connector-option-meta">Each sync files the tickets on the sync log.</span></span>
+              </label>
+              <label><input type="radio" name="scope-lock-mode" value="auto">
+                <span><strong>Auto</strong><br><span class="connector-option-meta">Sync removes the ticket and comments on it.</span></span>
+              </label>
+            </div>
+            <div class="field-row" style="margin-top:12px;">
+              <label for="scope-lock-body">Comment template</label>
+              <textarea id="scope-lock-body" class="scope-lock-template" maxlength="4000"></textarea>
+              <p class="release-card-note">{{addedBy}} is the person who added the fix version. {{commentBy}} is the person who posts this comment. Both become an @mention when Jira knows that person. Also {{key}} {{summary}} {{release}} {{scopeClose}} {{type}}</p>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button class="btn btn-sm primary" type="button" onclick="saveScopeLockSettings()">Save</button>
+              <span id="scope-lock-msg" style="font-size:12px;color:var(--text3);"></span>
+            </div>
+          </div>
+
         </div>
       </div>
 
       <!-- Jira Connector -->
       <div class="page" id="page-connector">
         <div id="connector-page">
-          <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Jira Connector</h2>
-          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:18px">Sync selected market releases and projects from Jira. A project is queried only when that market release is enabled on it, using its include mode (market, patches, or both). Scheduled sync runs once on this server. Open dashboards show that same run. Selections are saved to <strong>config/connector.json</strong>.</p>
+
+          <div class="release-page-head">
+            <h2 style="font-size:18px;font-weight:600;margin:0">Jira Connector</h2>
+          </div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin:8px 0 18px">Sync selected market releases and projects from Jira. A project is queried only when that market release is enabled on it, using its include mode (market, patches, or both). Scheduled sync runs once on this server. Open dashboards show that same run. Selections are saved to <strong>config/connector.json</strong>.</p>
           <div class="connector-card master-jira-card" id="master-jira-card" hidden>
             <h3>Master Jira token</h3>
             <p class="desc">Scheduled sync reads Jira with this token. A manual sync uses the API token of the person who starts it. Ticket edits use each person's own token.</p>
@@ -2931,6 +3043,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
 
       <!-- Releases Config -->
       <div class="page" id="page-releases-config"></div>
+      <div class="page" id="page-sync-log"></div>
 
       <!-- Milestone Config -->
       <div class="page" id="page-milestones-config"></div>
@@ -5738,6 +5851,69 @@ function formatSyncStamp(ms) {
   });
 }
 
+function ticketAddedAt(issue, release) {
+  const want = String(release || '').trim().toLowerCase();
+  if (!want || !issue) return '';
+  let best = '';
+  const histories = (issue.changelog && issue.changelog.histories) || [];
+  histories.forEach(history => {
+    (history.items || []).forEach(item => {
+      const field = String(item.fieldId || item.field || '');
+      if (field !== 'fixVersions' && !/fix\s*version/i.test(field)) return;
+      const from = String(item.fromString || '').toLowerCase().split(',').map(part => part.trim());
+      const to = String(item.toString || '').toLowerCase().split(',').map(part => part.trim());
+      if (!to.includes(want) || from.includes(want)) return;
+      const created = String(history.created || '');
+      if (created >= best) best = created;
+    });
+  });
+  return best;
+}
+
+function newSyncedTickets(release, projectKey, issues) {
+  const bucket = S.releaseCache && S.releaseCache[release] && S.releaseCache[release][projectKey];
+  const cached = bucket && Array.isArray(bucket.issues)
+    ? bucket.issues
+    : ((S.activeRelease || '') === (release || '') && S.cache && S.cache[projectKey] && Array.isArray(S.cache[projectKey].issues)
+      ? S.cache[projectKey].issues
+      : []);
+  const seen = new Set(cached.map(issue => String(issue && issue.key || '').toUpperCase()).filter(Boolean));
+  const added = [];
+  (issues || []).forEach(issue => {
+    const key = String(issue && issue.key || '').toUpperCase();
+    if (!key || seen.has(key) || added.length >= 150) return;
+    seen.add(key);
+    const type = issue.fields && issue.fields.issuetype;
+    added.push({
+      key,
+      type: typeof type === 'string' ? type : ((type && type.name) || ''),
+      summary: (issue.fields && issue.fields.summary) || '',
+      addedAt: ticketAddedAt(issue, release),
+    });
+  });
+  return added;
+}
+
+async function recordManualSync(summary, jobs) {
+  if (!summary) return;
+  try {
+    await authFetch('/api/sync-log', {
+      method: 'POST',
+      body: JSON.stringify({
+        at: summary.at,
+        releases: summary.releases,
+        projects: summary.projects,
+        synced: summary.synced,
+        skipped: summary.skipped,
+        failed: summary.failed,
+        issues: summary.issues,
+        cancelled: summary.cancelled,
+        jobs: jobs || [],
+      }),
+    });
+  } catch (err) { /* the sync itself already finished */ }
+}
+
 function latestConnectorSync() {
   const state = getConnectorState();
   const saved = state.lastSync;
@@ -6250,7 +6426,7 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
   const titleEl = document.getElementById('refresh-title');
   const originalRelease = S.activeRelease;
   let synced = 0;
-  const tally = { total: jobs.length, synced: [], skipped: [], failed: [] };
+  const tally = { total: jobs.length, synced: [], skipped: [], failed: [], jobs: [] };
   jobs.forEach(job => {
     if (!job.skipReason) return;
     clearReleaseProjectCache(job.release, job.project.key);
@@ -6313,12 +6489,22 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
       if (rowEl && rowEl.scrollIntoView && overlay && !overlay.classList.contains('hidden')) rowEl.scrollIntoView({ block: 'nearest' });
       const data = await fetchIssues(job.project, true, job.release);
       if (data && !data.err) {
+        const added = newSyncedTickets(job.release, job.project.key, data.issues);
         writeReleaseProjectCache(job.release, job.project.key, data);
         if (!S.lastSyncAt) S.lastSyncAt = {};
         S.lastSyncAt[job.release] = Date.now();
         synced++;
         const issueCount = (data.issues || []).length;
         tally.synced.push({ label, detail: `${issueCount} issue${issueCount === 1 ? '' : 's'}`, issues: issueCount });
+        tally.jobs.push({
+          release: job.release,
+          project: job.project.key,
+          projectName: job.project.name,
+          status: 'ok',
+          issues: issueCount,
+          addedKnown: true,
+          added,
+        });
         if (statusEl) {
           statusEl.className = 'refresh-status ok';
           statusEl.textContent = `✓ ${issueCount} issues`;
@@ -6326,6 +6512,16 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
       } else {
         const err = (data && data.err) || 'Failed';
         tally.failed.push({ label, detail: err });
+        tally.jobs.push({
+          release: job.release,
+          project: job.project.key,
+          projectName: job.project.name,
+          status: 'failed',
+          detail: err,
+          issues: 0,
+          addedKnown: true,
+          added: [],
+        });
         if (statusEl) {
           statusEl.className = 'refresh-status err';
           statusEl.textContent = '✗ ' + err.slice(0, 40);
@@ -6355,6 +6551,8 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
         issues: tally.synced.reduce((sum, row) => sum + (row.issues || 0), 0),
         cancelled: !!window._refreshCancelled,
       };
+      await persistNow();
+      await recordManualSync(state.lastSync, tally.jobs);
     }
     persist();
     updateSyncStatus();
@@ -6646,6 +6844,14 @@ function slimIssueForCache(issue) {
         : String((history.author && (history.author.displayName || history.author.name)) || '').trim());
     const row = { created: history.created, items };
     if (author) row.author = author;
+    const email = window.ScopeChange && typeof ScopeChange.changelogAuthorEmail === 'function'
+      ? ScopeChange.changelogAuthorEmail(history)
+      : '';
+    const accountId = window.ScopeChange && typeof ScopeChange.changelogAuthorAccountId === 'function'
+      ? ScopeChange.changelogAuthorAccountId(history)
+      : '';
+    if (email) row.authorEmail = email;
+    if (accountId) row.authorAccountId = accountId;
     return row;
   }).filter(Boolean);
   const out = { key: issue.key, fields };
@@ -6911,7 +7117,7 @@ async function checkProxy() {
 // ── Deep linking (History API) ───────────────────────────────────────────────
 const STATIC_PAGES = new Set([
   'setup', 'ticket', 'velocity', 'data-gaps', 'analytics', 'release-report', 'quality-insights', 'quality-phase', 'quality-progress', 'team', 'release-plan', 'phase-timeline', 'log', 'scope-change',
-  'connector', 'projects-config', 'menu', 'releases-config', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'resource-time', 'fields', 'users-config'
+  'connector', 'projects-config', 'menu', 'releases-config', 'sync-log', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'resource-time', 'fields', 'users-config'
 ]);
 
 let _routeNavigating = false;
@@ -7651,6 +7857,9 @@ function nav(id, opts = {}) {
   } else if (id === 'releases-config') {
     document.getElementById('topbar-title').textContent = 'Release Management';
     renderReleasesConfig();
+  } else if (id === 'sync-log') {
+    document.getElementById('topbar-title').textContent = 'Jira Sync log';
+    renderSyncLogPage();
   } else if (id === 'milestones-config') {
     document.getElementById('topbar-title').textContent = 'Milestone Management';
     renderMilestonesConfig();
@@ -7674,6 +7883,13 @@ function nav(id, opts = {}) {
     document.getElementById('inp-email').value = S.creds.email || '';
     document.getElementById('inp-token').value = S.creds.token || '';
     paintMasterJiraCard();
+    paintScopeCommentCard(null);
+    if (isSuperAdmin()) {
+      loadScopeLockView().then(view => {
+        _scopeLockView = view;
+        paintScopeCommentCard(view);
+      });
+    }
     checkProxy();
   } else if (isWorkspacePageId(id)) {
     const ws = workspaceByPage(id);
@@ -27598,7 +27814,7 @@ function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'
 
 // ── Dynamic project UI ────────────────────────────────────────────────────────
 const MENU_OPEN_KEY = 'jira-dashboard-menu-open';
-const CONFIG_PAGES = new Set(['setup', 'resource-time', 'menu', 'connector', 'projects-config', 'releases-config', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'fields', 'users-config']);
+const CONFIG_PAGES = new Set(['setup', 'resource-time', 'menu', 'connector', 'projects-config', 'releases-config', 'sync-log', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'fields', 'users-config']);
 const MENU_PAGE_ICONS = {
   velocity: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
   'data-gaps': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
@@ -27658,7 +27874,7 @@ function menuGroupsNow() {
 
 function configSectionForPage(pageId) {
   if (pageId === 'menu' || pageId === 'setup' || pageId === 'users-config') return 'general';
-  if (pageId === 'fields' || pageId === 'projects-config' || pageId === 'milestones-config' || pageId === 'releases-config' || pageId === 'connector') return 'app';
+  if (pageId === 'fields' || pageId === 'projects-config' || pageId === 'milestones-config' || pageId === 'releases-config' || pageId === 'sync-log' || pageId === 'connector') return 'app';
   if (pageId === 'resource-teams' || pageId === 'resource-holidays' || pageId === 'resource-time') return 'planning';
   return '';
 }
@@ -29080,6 +29296,765 @@ function milestoneIdTaken(id, except) {
   return '';
 }
 
+let _scopeLockView = null;
+
+function scopeLockToday() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return now.getFullYear() + '-' + month + '-' + day;
+}
+
+function scopeLockStatusFor(release) {
+  if (!release || isMilestoneFreeRelease(release)) return 'na';
+  const name = String(release.name || '').trim();
+  const row = (_scopeLockView && !_scopeLockView.error && _scopeLockView.releases || []).find(item => item.name === name);
+  if (row && row.status) return row.status;
+  const scopeClose = String((release.milestones && release.milestones.SC) || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(scopeClose) || scopeLockToday() < scopeClose) return 'open';
+  return 'locked';
+}
+
+function scopeLockGridCell(release) {
+  const status = scopeLockStatusFor(release);
+  if (status === 'na') return '<td class="release-grid-scope"></td>';
+  let button = '';
+  if (status === 'locked' || status === 'unlocked') {
+    const action = status === 'locked' ? 'unlock' : 'lock';
+    const text = status === 'locked' ? 'Unlock' : 'Lock';
+    button = `<button class="btn btn-sm" type="button" data-release="${esc(release.name)}" data-scope-action="${action}" onclick="scopeLockGridAction(this)">${text}</button>`;
+  }
+  return `<td class="release-grid-scope"><span class="scope-lock-chip is-${esc(status)}">${scopeLockStatusLabel(status)}</span>${button}</td>`;
+}
+
+function scopeLockAsOfValue(release) {
+  const stored = String(release && release.lockedAsOf || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(stored)) return stored;
+  const name = String(release && release.name || '').trim();
+  const row = (_scopeLockView && !_scopeLockView.error && _scopeLockView.releases || []).find(item => item.name === name);
+  const fromView = String(row && row.lockedAsOf || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fromView)) return fromView;
+  return String((release.milestones && release.milestones.SC) || '').slice(0, 10);
+}
+
+function scopeLockAsOfCell(release) {
+  const status = scopeLockStatusFor(release);
+  if (status === 'na') return '<td></td>';
+  if (status === 'open') return '<td class="release-grid-muted">—</td>';
+  const value = scopeLockAsOfValue(release);
+  return `<td><input class="release-grid-asof" type="date" aria-label="Locked as of for ${esc(release.name || 'release')}" data-release="${esc(release.name || '')}" value="${esc(value)}" onchange="scopeLockAsOfChange(this)"></td>`;
+}
+
+async function scopeLockAsOfChange(input) {
+  if (!isSuperAdmin()) return;
+  const name = input && input.getAttribute('data-release') || '';
+  const release = (S.releases || []).find(item => item && item.name === name);
+  if (!release) return;
+  const next = String(input.value || '').slice(0, 10);
+  const previous = String(release.lockedAsOf || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(next)) {
+    input.value = scopeLockAsOfValue(release);
+    return;
+  }
+  release.lockedAsOf = next;
+  const saved = await saveReleasesConfig();
+  if (saved) return;
+  release.lockedAsOf = previous;
+  input.value = scopeLockAsOfValue(release);
+  alert('Could not save the locked as of date.');
+}
+
+async function loadScopeLockView() {
+  try {
+    const response = await authFetch('/api/scope-lock');
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const err = new Error(data.error || ('Scope lock could not be loaded (' + response.status + ').'));
+      throw err;
+    }
+    (data.releases || []).forEach(row => {
+      if (!row || !row.lockedAsOf) return;
+      const release = (S.releases || []).find(item => item && item.name === row.name);
+      if (release && !release.lockedAsOf) release.lockedAsOf = row.lockedAsOf;
+    });
+    return data;
+  } catch (err) {
+    return { error: err.message || 'Scope lock could not be loaded.' };
+  }
+}
+
+function scopeLockStatusLabel(status) {
+  if (status === 'locked') return 'Locked';
+  if (status === 'unlocked') return 'Unlocked';
+  return 'Scope open';
+}
+
+const SYNC_DIALOG_COLS = [
+  { key: 'key', label: 'Ticket' },
+  { key: 'job', label: 'Job', filter: true },
+  { key: 'list', label: 'List', filter: true },
+  { key: 'type', label: 'Type', filter: true },
+  { key: 'summary', label: 'Summary' },
+  { key: 'addedBy', label: 'Added by', filter: true },
+  { key: 'added', label: 'Added to release' },
+  { key: 'result', label: 'Result', filter: true },
+];
+let _syncLogRuns = [];
+let _syncLogDialog = '';
+let _syncDialogQuery = '';
+let _syncDialogSort = { key: 'added', dir: 'desc' };
+let _syncDialogFilters = {};
+let _syncDialogPicked = new Set();
+let _syncBulkBusy = false;
+
+async function renderSyncLogPage() {
+  const container = document.getElementById('page-sync-log');
+  if (!container) return;
+  if (!_syncLogDialog) {
+    container.innerHTML = `<div class="state-box"><div class="spinner"></div><div>Loading sync log…</div></div>`;
+  }
+  let payload = null;
+  let error = '';
+  try {
+    const response = await authFetch('/api/sync-log');
+    payload = await response.json().catch(() => ({}));
+    if (!response.ok) error = payload.error || ('Could not load the sync log (' + response.status + ').');
+  } catch (err) {
+    error = err.message || 'Could not load the sync log.';
+  }
+  if (error) {
+    container.innerHTML = `<div class="setup-wrap release-setup"><div class="card"><h2>Jira Sync log</h2><p class="desc">${esc(error)}</p></div></div>`;
+    return;
+  }
+  _syncLogRuns = Array.isArray(payload.runs) ? payload.runs : [];
+  paintSyncLog();
+}
+
+function syncLogJobs(run) {
+  return Array.isArray(run.jobs) && run.jobs.length
+    ? run.jobs
+    : [{ release: (run.releases || []).join(', '), projectName: 'Sync', project: '', status: 'ok', issues: run.issues || 0, addedKnown: false, added: [] }];
+}
+
+function syncLogRunSummary(run) {
+  const releases = (run.releases || []).filter(Boolean).join(', ');
+  const bits = [];
+  if (releases) bits.push(releases);
+  bits.push(syncLogJobs(run).length + ' jobs');
+  bits.push((run.issues || 0) + ' issues');
+  if (run.failed) bits.push(run.failed + ' failed');
+  if (run.cancelled) bits.push('Cancelled');
+  return bits.join(' · ');
+}
+
+function paintSyncLog() {
+  const container = document.getElementById('page-sync-log');
+  if (!container) return;
+  if (_syncLogDialog) {
+    paintSyncLogDialog();
+    return;
+  }
+  const runs = _syncLogRuns.slice().sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
+  const body = runs.length
+    ? runs.map(syncLogRunRow).join('')
+    : '<tr><td colspan="6" class="release-grid-muted">No syncs yet.</td></tr>';
+  container.innerHTML = `
+    <div class="setup-wrap release-setup">
+      <div class="card">
+        <div class="release-page-head">
+          <h2>Jira Sync log</h2>
+        </div>
+        <p class="desc">Each row is one sync. Show replaces this list with the tickets from that sync. Scheduled runs are System. A manual sync names the person who started it.</p>
+        <div class="release-grid-wrap">
+          <table class="release-grid" id="sync-log-grid">
+            <thead><tr><th>When</th><th>Mode</th><th>Who</th><th>Sync</th><th>After scope close</th><th class="release-grid-actions"></th></tr></thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  lockConfigControls(container);
+}
+
+function syncLogRunRow(run) {
+  const mode = run.mode === 'schedule' ? 'Scheduled' : 'Manual';
+  const who = run.mode === 'schedule' ? 'System' : (run.actor || 'Someone');
+  return `<tr>
+    <td>${esc(formatSyncStamp(run.at) || '')}</td>
+    <td>${esc(mode)}</td>
+    <td>${esc(who)}</td>
+    <td>${esc(syncLogRunSummary(run))}${run.scopeError ? '<div class="connector-option-meta">' + esc(run.scopeError) + '</div>' : ''}</td>
+    <td>${esc(syncLogScopeLabel(syncLogLateItems(run)))}</td>
+    <td class="release-grid-actions"><button class="btn btn-sm" type="button" data-keep-enabled="true" onclick="openSyncLogDialog('${esc(run.id)}')">Show</button></td>
+  </tr>`;
+}
+
+function syncLogJobName(job) {
+  return (job.projectName || job.project || 'Project') + (job.release ? ' · ' + job.release : '');
+}
+
+function syncLogTicketResult(item) {
+  if (!item) return '';
+  if (item.status === 'pending') return 'Waiting';
+  if (item.status === 'removed') return 'Removed';
+  if (item.status === 'kept') return 'Kept';
+  return 'Failed';
+}
+
+function syncLogLockDate(releaseName) {
+  const release = (S.releases || []).find(item => item && item.name === releaseName);
+  const stored = String(release && release.lockedAsOf || '').slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(stored)) return stored;
+  const scopeClose = String(release && release.milestones && release.milestones.SC || '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(scopeClose) ? scopeClose : '';
+}
+
+function syncLogIsAfterClose(releaseName, addedAt) {
+  const lockDate = syncLogLockDate(releaseName);
+  const day = String(addedAt || '').slice(0, 10);
+  if (!lockDate || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return true;
+  return day >= lockDate;
+}
+
+function syncLogLateItems(run) {
+  return (Array.isArray(run && run.items) ? run.items : []).filter(item => syncLogIsAfterClose(item.release, item.addedAt));
+}
+
+function syncLogTicketRow(item, jobName, late) {
+  return {
+    key: item.key,
+    job: jobName || item.release || '',
+    list: late ? 'After scope close' : 'New',
+    type: item.type || '',
+    summary: item.summary || '',
+    addedBy: item.addedBy || '',
+    added: item.addedAt || '',
+    result: late ? syncLogTicketResult(item) : '',
+    status: late ? item.status : '',
+    id: late ? item.id : '',
+    detail: late ? (item.detail || '') : '',
+  };
+}
+
+function syncLogTickets(run) {
+  const rows = [];
+  const seen = new Set();
+  const lateItems = syncLogLateItems(run);
+  syncLogJobs(run).forEach(job => {
+    const jobName = syncLogJobName(job);
+    if (job.addedKnown) {
+      (job.added || []).forEach(ticket => {
+        const key = ticket.key || '';
+        if (lateItems.some(item => item.key === key && item.release === job.release)) return;
+        seen.add((job.release || '') + '\n' + key);
+        rows.push({
+          key,
+          job: jobName,
+          list: 'New',
+          type: ticket.type || '',
+          summary: ticket.summary || '',
+          addedBy: '',
+          added: ticket.addedAt || '',
+          result: '',
+          status: '',
+          id: '',
+          detail: '',
+        });
+      });
+    }
+    if (!job.project) return;
+    syncLogScopeForJob(run, job).forEach(item => {
+      const id = (item.release || '') + '\n' + item.key;
+      if (seen.has(id)) return;
+      seen.add(id);
+      rows.push(syncLogTicketRow(item, jobName, syncLogIsAfterClose(item.release, item.addedAt)));
+    });
+  });
+  (run.items || []).forEach(item => {
+    const id = (item.release || '') + '\n' + item.key;
+    if (seen.has(id)) return;
+    seen.add(id);
+    rows.push(syncLogTicketRow(item, item.release || '', syncLogIsAfterClose(item.release, item.addedAt)));
+  });
+  rows.forEach(row => {
+    row.text = [row.key, row.job, row.list, row.type, row.summary, row.addedBy, row.result, formatAddedAt(row.added)].join(' ').toLowerCase();
+  });
+  return rows;
+}
+
+function syncLogDialogVisible(rows) {
+  const terms = _syncDialogQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visible = rows.filter(row => {
+    if (terms.some(term => !row.text.includes(term))) return false;
+    return SYNC_DIALOG_COLS.every(col => {
+      const picked = _syncDialogFilters[col.key];
+      if (!picked) return true;
+      return picked.has(String(row[col.key] || ''));
+    });
+  });
+  const dir = _syncDialogSort.dir === 'asc' ? 1 : -1;
+  const key = _syncDialogSort.key;
+  visible.sort((a, b) => {
+    const cmp = String(a[key] || '').localeCompare(String(b[key] || ''), undefined, { numeric: true, sensitivity: 'base' });
+    return cmp ? cmp * dir : String(a.key).localeCompare(String(b.key));
+  });
+  return visible;
+}
+
+function openSyncLogDialog(id) {
+  _syncLogDialog = id;
+  _syncDialogQuery = '';
+  _syncDialogFilters = {};
+  _syncDialogSort = { key: 'added', dir: 'desc' };
+  _syncDialogPicked = new Set();
+  paintSyncLogDialog();
+}
+
+function syncLogActionable(row) {
+  return !!(row && row.id && (row.status === 'pending' || row.status === 'failed'));
+}
+
+function closeSyncLogDialog() {
+  _syncLogDialog = '';
+  _syncDialogPicked = new Set();
+  paintSyncLog();
+}
+
+function paintSyncLogDialog() {
+  const root = document.getElementById('page-sync-log');
+  const run = _syncLogRuns.find(item => item.id === _syncLogDialog);
+  if (!root || !run) {
+    closeSyncLogDialog();
+    return;
+  }
+  const queryFocus = document.activeElement && document.activeElement.id === 'sync-log-query';
+  const caret = queryFocus ? document.activeElement.selectionStart : null;
+  const all = syncLogTickets(run);
+  const rows = syncLogDialogVisible(all);
+  const known = syncLogJobs(run).some(job => job.addedKnown);
+  const note = known ? '' : '<p class="sync-log-screen-note">New tickets were not kept for this sync.</p>';
+  const mode = run.mode === 'schedule' ? 'Scheduled' : 'Manual';
+  const who = run.mode === 'schedule' ? 'System' : (run.actor || 'Someone');
+  const info = [mode, who, syncLogRunSummary(run), syncLogScopeLabel(syncLogLateItems(run))].join(' · ');
+  const picked = _syncDialogPicked.size;
+  const cols = SYNC_DIALOG_COLS.length + 1 + (isSuperAdmin() ? 1 : 0);
+  root.innerHTML = `
+    <div id="sync-log-screen" class="sync-log-screen">
+      <div class="card">
+        <div class="sync-log-screen-head">
+          <button type="button" class="btn btn-sm" data-keep-enabled="true" onclick="closeSyncLogDialog()">Back</button>
+          <div>
+            <h2>${esc(formatSyncStamp(run.at) || 'Sync')}</h2>
+            <p class="sync-log-screen-meta">${esc(info)}${run.scopeError ? ' · ' + esc(run.scopeError) : ''}</p>
+          </div>
+        </div>
+        ${note}
+        <div class="sync-log-tools">
+          <input id="sync-log-query" class="proj-search" data-keep-enabled="true" type="search" placeholder="Search tickets" value="${esc(_syncDialogQuery)}" oninput="filterSyncLogDialog(this.value)">
+          <span class="sync-log-count">${rows.length} of ${all.length}</span>
+        </div>
+        ${isSuperAdmin() ? `<div id="sync-log-bulk" class="sync-log-bulk" ${picked ? '' : 'hidden'}>
+          <span id="sync-log-bulk-count">${picked} selected</span>
+          <span id="sync-log-bulk-track" class="sync-log-bulk-track" hidden><span id="sync-log-bulk-bar" class="sync-log-bulk-bar"></span></span>
+          <button type="button" class="btn btn-sm" onclick="scopeLockBulkAction('approve')">Remove selected</button>
+          <button type="button" class="btn btn-sm" onclick="scopeLockBulkAction('dismiss')">Keep selected</button>
+        </div>` : ''}
+        <div class="release-grid-wrap">
+          <table class="release-grid" id="sync-log-dialog-grid">
+            <thead>${syncLogDialogHead()}</thead>
+            <tbody>${rows.length ? rows.map(syncLogDialogRow).join('') : `<tr><td colspan="${cols}" class="release-grid-muted">No tickets match.</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div id="sync-log-filter" class="sync-log-filter-pop" hidden></div>`;
+  if (queryFocus) {
+    const input = document.getElementById('sync-log-query');
+    if (input) {
+      input.focus();
+      if (caret != null) input.setSelectionRange(caret, caret);
+    }
+  }
+  lockConfigControls(root);
+  syncDialogBulkBar();
+}
+
+function syncLogDialogHead() {
+  const funnel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="4 5 20 5 14 13 14 19 10 21 10 13 4 5"/></svg>';
+  const pick = isSuperAdmin()
+    ? '<th class="sync-log-pick-cell"><input id="sync-log-pick-all" class="bulk-check" type="checkbox" data-keep-enabled="true" aria-label="Select all" onchange="toggleSyncDialogPickAll(this)"></th>'
+    : '';
+  return '<tr>' + pick + SYNC_DIALOG_COLS.map(col => {
+    const active = _syncDialogSort.key === col.key;
+    const icon = active ? (_syncDialogSort.dir === 'asc' ? '▲' : '▼') : '▲';
+    const picked = _syncDialogFilters[col.key];
+    const hasFilter = !!(picked && picked.size);
+    const filter = col.filter
+      ? `<button type="button" class="th-filter ${hasFilter ? 'has-filter' : ''}" data-keep-enabled="true" title="Filter ${esc(col.label)}" aria-label="Filter ${esc(col.label)}" onclick="toggleSyncLogFilter(event, '${col.key}')">${funnel}</button>`
+      : '';
+    return `<th class="${active ? 'sorted' : ''} ${hasFilter ? 'filtered' : ''}"><div class="th-inner"><button type="button" class="th-label" data-keep-enabled="true" onclick="sortSyncLog('${col.key}')">${esc(col.label)} <span class="sort-icon">${icon}</span></button>${filter}</div></th>`;
+  }).join('') + '<th class="release-grid-actions"></th></tr>';
+}
+
+function syncLogTicketLink(key) {
+  const base = String(S.creds && S.creds.url || '').replace(/\/+$/, '');
+  if (!base || !key) return '';
+  return base + '/browse/' + key;
+}
+
+function syncLogDialogRow(row) {
+  const actionable = syncLogActionable(row);
+  const actions = actionable
+    ? `<button class="btn btn-sm" type="button" data-id="${esc(encodeURIComponent(row.id))}" data-scope-action="approve" onclick="event.stopPropagation();scopeLockPendingAction(this)">Remove</button>
+       <button class="btn btn-sm" type="button" data-id="${esc(encodeURIComponent(row.id))}" data-scope-action="dismiss" onclick="event.stopPropagation();scopeLockPendingAction(this)">Keep</button>`
+    : '';
+  const pick = isSuperAdmin()
+    ? `<td class="sync-log-pick-cell">${actionable ? `<input class="sync-log-pick bulk-check" type="checkbox" data-keep-enabled="true" data-id="${esc(encodeURIComponent(row.id))}" aria-label="Select ${esc(row.key)}" ${ _syncDialogPicked.has(row.id) ? 'checked' : '' } onclick="event.stopPropagation()" onchange="toggleSyncDialogPick(this)">` : ''}</td>`
+    : '';
+  const link = syncLogTicketLink(row.key);
+  const keyCell = link
+    ? `<a class="key-link" href="${esc(link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(row.key)}</a>`
+    : `<button type="button" class="key-link" data-keep-enabled="true" onclick="event.stopPropagation();openTicketViewer('${esc(row.key)}')">${esc(row.key)}</button>`;
+  const open = link
+    ? ` data-issue-key="${esc(row.key)}" onclick="window.open('${esc(link)}','_blank')" style="cursor:pointer"`
+    : ` data-issue-key="${esc(row.key)}" onclick="openTicketViewer('${esc(row.key)}')" style="cursor:pointer"`;
+  return `<tr${open}>
+    ${pick}
+    <td class="ticket-key-cell">${keyCell}</td>
+    <td>${esc(row.job)}</td>
+    <td>${esc(row.list)}</td>
+    <td>${esc(row.type)}</td>
+    <td>${esc(row.summary)}</td>
+    <td>${esc(row.addedBy || (row.list === 'New' ? '' : 'Unknown'))}</td>
+    <td>${esc(formatAddedAt(row.added))}</td>
+    <td>${esc(row.result)}${row.detail ? '<div class="connector-option-meta">' + esc(row.detail) + '</div>' : ''}</td>
+    <td class="release-grid-actions">${actions}</td>
+  </tr>`;
+}
+
+function syncDialogScrollTop() {
+  const wrap = document.querySelector('#sync-log-screen .release-grid-wrap');
+  return wrap ? wrap.scrollTop : 0;
+}
+
+function restoreSyncDialogScroll(top) {
+  const wrap = document.querySelector('#sync-log-screen .release-grid-wrap');
+  if (wrap) wrap.scrollTop = top;
+}
+
+function filterSyncLogDialog(value) {
+  const top = syncDialogScrollTop();
+  _syncDialogQuery = String(value || '');
+  paintSyncLogDialog();
+  restoreSyncDialogScroll(top);
+}
+
+function sortSyncLog(key) {
+  const top = syncDialogScrollTop();
+  if (_syncDialogSort.key === key) _syncDialogSort.dir = _syncDialogSort.dir === 'asc' ? 'desc' : 'asc';
+  else _syncDialogSort = { key, dir: key === 'added' ? 'desc' : 'asc' };
+  paintSyncLogDialog();
+  restoreSyncDialogScroll(top);
+}
+
+function toggleSyncLogFilter(event, key) {
+  if (event && event.stopPropagation) event.stopPropagation();
+  const pop = document.getElementById('sync-log-filter');
+  const run = _syncLogRuns.find(item => item.id === _syncLogDialog);
+  if (!pop || !run) return;
+  if (!pop.hidden && pop.dataset.col === key) {
+    pop.hidden = true;
+    return;
+  }
+  const values = [...new Set(syncLogTickets(run).map(row => String(row[key] || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const picked = _syncDialogFilters[key];
+  pop.dataset.col = key;
+  pop.innerHTML = values.map(value => {
+    const on = !picked || picked.has(value);
+    return `<label onclick="event.stopPropagation()"><input type="checkbox" data-keep-enabled="true" value="${esc(value)}" ${on ? 'checked' : ''} onchange="setSyncLogFilter('${key}')"> <span>${esc(value)}</span></label>`;
+  }).join('') + '<button type="button" class="btn btn-sm" data-keep-enabled="true" onclick="event.stopPropagation(); clearSyncLogFilter(\'' + key + '\')">Clear</button>';
+  const rect = event.currentTarget.getBoundingClientRect();
+  pop.hidden = false;
+  pop.style.top = Math.min(rect.bottom + 4, window.innerHeight - 40) + 'px';
+  pop.style.left = Math.min(rect.left, window.innerWidth - 250) + 'px';
+}
+
+function setSyncLogFilter(key) {
+  const boxes = [...document.querySelectorAll('#sync-log-filter input')];
+  const next = new Set(boxes.filter(box => box.checked).map(box => box.value));
+  if (!boxes.length || next.size === boxes.length) delete _syncDialogFilters[key];
+  else _syncDialogFilters[key] = next;
+  const top = syncDialogScrollTop();
+  paintSyncLogDialog();
+  restoreSyncDialogScroll(top);
+  const button = document.querySelector(`#sync-log-dialog-grid .th-filter[onclick*="'${key}'"]`);
+  if (button) toggleSyncLogFilter({ stopPropagation() {}, currentTarget: button }, key);
+}
+
+function clearSyncLogFilter(key) {
+  delete _syncDialogFilters[key];
+  paintSyncLogDialog();
+}
+
+function syncDialogPickBoxes() {
+  return [...document.querySelectorAll('#sync-log-dialog-grid tbody .sync-log-pick')];
+}
+
+function syncDialogBulkBar() {
+  const boxes = syncDialogPickBoxes();
+  const visible = boxes.filter(box => box.checked).length;
+  const all = document.getElementById('sync-log-pick-all');
+  if (all) {
+    all.checked = boxes.length > 0 && visible === boxes.length;
+    all.indeterminate = visible > 0 && visible < boxes.length;
+    all.disabled = boxes.length === 0;
+  }
+  const bar = document.getElementById('sync-log-bulk');
+  if (!bar) return;
+  const count = _syncDialogPicked.size;
+  bar.hidden = count === 0;
+  const label = document.getElementById('sync-log-bulk-count');
+  if (label) label.textContent = count + ' selected';
+}
+
+function toggleSyncDialogPick(input) {
+  const id = decodeURIComponent((input && input.getAttribute('data-id')) || '');
+  if (!id) return;
+  if (input.checked) _syncDialogPicked.add(id);
+  else _syncDialogPicked.delete(id);
+  syncDialogBulkBar();
+}
+
+function toggleSyncDialogPickAll(input) {
+  const on = !!(input && input.checked);
+  syncDialogPickBoxes().forEach(box => {
+    const id = decodeURIComponent(box.getAttribute('data-id') || '');
+    box.checked = on;
+    if (!id) return;
+    if (on) _syncDialogPicked.add(id);
+    else _syncDialogPicked.delete(id);
+  });
+  syncDialogBulkBar();
+}
+
+function syncDialogPickedRows() {
+  const run = _syncLogRuns.find(item => item.id === _syncLogDialog);
+  if (!run) return [];
+  const byId = new Map(syncLogTickets(run).filter(syncLogActionable).map(row => [row.id, row]));
+  return [..._syncDialogPicked].map(id => byId.get(id)).filter(Boolean);
+}
+
+function paintSyncBulkProgress(done, total, text) {
+  const host = document.getElementById('sync-log-bulk');
+  if (host) {
+    host.hidden = false;
+    host.classList.add('is-busy');
+  }
+  const label = document.getElementById('sync-log-bulk-count');
+  if (label) label.textContent = text;
+  const track = document.getElementById('sync-log-bulk-track');
+  if (track) track.hidden = false;
+  const bar = document.getElementById('sync-log-bulk-bar');
+  if (bar) bar.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
+}
+
+function syncBulkRow(id) {
+  const encoded = encodeURIComponent(id);
+  const button = [...document.querySelectorAll('#sync-log-dialog-grid [data-id]')].find(el => el.getAttribute('data-id') === encoded);
+  return button ? button.closest('tr') : null;
+}
+
+function syncBulkYield() {
+  return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+}
+
+async function scopeLockBulkAction(action) {
+  if (!isSuperAdmin() || _syncBulkBusy) return;
+  const rows = syncDialogPickedRows();
+  if (!rows.length) return;
+  if (action === 'approve') {
+    const preview = rows.slice(0, 12).map(row => row.key + (row.summary ? ' — ' + row.summary : '')).join('\n');
+    const more = rows.length > 12 ? '\n…and ' + (rows.length - 12) + ' more.' : '';
+    const noun = rows.length === 1 ? 'this ticket' : rows.length + ' tickets';
+    if (!confirm('Remove ' + noun + ' from the release and comment on ' + (rows.length === 1 ? 'it' : 'them') + '?\n\n' + preview + more)) return;
+  }
+  _syncBulkBusy = true;
+  const failures = [];
+  const verb = action === 'approve' ? 'Removing' : 'Keeping';
+  const doneWord = action === 'approve' ? 'Removed' : 'Kept';
+  document.querySelectorAll('#sync-log-screen button, #sync-log-screen input').forEach(el => {
+    el.disabled = true;
+    el.setAttribute('data-bulk-lock', 'true');
+  });
+  try {
+    for (let i = 0; i < rows.length; i++) {
+      document.querySelectorAll('#sync-log-dialog-grid tr.is-bulk-current').forEach(el => el.classList.remove('is-bulk-current'));
+      const tr = syncBulkRow(rows[i].id);
+      if (tr) {
+        tr.classList.add('is-bulk-current');
+        tr.scrollIntoView({ block: 'nearest' });
+      }
+      paintSyncBulkProgress(i, rows.length, verb + ' ' + rows[i].key + ' · ' + (i + 1) + ' of ' + rows.length);
+      await syncBulkYield();
+      try {
+        await scopeLockPost('/api/scope-lock/' + action, { id: rows[i].id });
+        _syncDialogPicked.delete(rows[i].id);
+        if (tr && tr.cells.length > 1) tr.cells[tr.cells.length - 2].textContent = doneWord;
+      } catch (err) {
+        failures.push(rows[i].key + ': ' + (err.message || 'Could not update that ticket.'));
+        if (tr && tr.cells.length > 1) tr.cells[tr.cells.length - 2].textContent = 'Failed';
+      }
+      if (tr) tr.classList.remove('is-bulk-current');
+      paintSyncBulkProgress(i + 1, rows.length, verb + ' ' + (i + 1) + ' of ' + rows.length);
+    }
+    await renderSyncLogPage();
+  } finally {
+    _syncBulkBusy = false;
+    document.querySelectorAll('#sync-log-screen [data-bulk-lock]').forEach(el => {
+      el.disabled = false;
+      el.removeAttribute('data-bulk-lock');
+    });
+  }
+  if (failures.length) alert(failures.join('\n'));
+}
+
+document.addEventListener('click', event => {
+  const pop = document.getElementById('sync-log-filter');
+  if (!pop || pop.hidden) return;
+  if (pop.contains(event.target) || (event.target.closest && event.target.closest('.th-filter'))) return;
+  pop.hidden = true;
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !_syncLogDialog) return;
+  const pop = document.getElementById('sync-log-filter');
+  if (pop && !pop.hidden) {
+    pop.hidden = true;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+  closeSyncLogDialog();
+  event.preventDefault();
+  event.stopImmediatePropagation();
+});
+
+function syncLogScopeForJob(run, job) {
+  const project = String(job && job.project || '').toUpperCase();
+  return (Array.isArray(run.items) ? run.items : []).filter(item => {
+    if (!job || item.release !== job.release) return false;
+    if (!project) return true;
+    return String(item.key || '').toUpperCase().startsWith(project + '-');
+  });
+}
+
+function syncLogScopeLabel(items) {
+  const waiting = items.filter(item => item.status === 'pending').length;
+  const removed = items.filter(item => item.status === 'removed').length;
+  const kept = items.filter(item => item.status === 'kept').length;
+  const failed = items.filter(item => item.status === 'failed').length;
+  const bits = [];
+  if (waiting) bits.push(waiting + ' to review');
+  if (removed) bits.push(removed + ' removed');
+  if (kept) bits.push(kept + ' kept');
+  if (failed) bits.push(failed + ' failed');
+  return bits.length ? bits.join(' · ') : 'None';
+}
+
+function formatAddedAt(value) {
+  const stamp = formatSyncStamp(Date.parse(value));
+  if (stamp) return stamp;
+  const day = String(value || '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : 'Unknown';
+}
+
+function scopeLockMessage(ok, text) {
+  const el = document.getElementById('scope-lock-msg');
+  if (!el) return;
+  el.style.color = ok ? 'var(--green)' : 'var(--red)';
+  el.textContent = text;
+}
+
+async function scopeLockPost(path, body) {
+  const response = await authFetch(path, { method: path === '/api/scope-lock' ? 'PUT' : 'POST', body: JSON.stringify(body || {}) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function paintScopeCommentCard(view) {
+  const card = document.getElementById('scope-comment-card');
+  if (!card) return;
+  if (!isSuperAdmin()) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  if (!view || view.error) return;
+  const manual = document.querySelector('#scope-comment-card input[name="scope-lock-mode"][value="manual"]');
+  const auto = document.querySelector('#scope-comment-card input[name="scope-lock-mode"][value="auto"]');
+  if (manual) manual.checked = view.mode !== 'auto';
+  if (auto) auto.checked = view.mode === 'auto';
+  const body = document.getElementById('scope-lock-body');
+  if (body && document.activeElement !== body) body.value = (view.template && view.template.body) || '';
+}
+
+async function saveScopeLockSettings() {
+  if (!isSuperAdmin()) return;
+  const mode = document.querySelector('input[name="scope-lock-mode"]:checked');
+  const body = {
+    mode: mode ? mode.value : 'manual',
+    template: {
+      body: (document.getElementById('scope-lock-body') || {}).value || '',
+    },
+  };
+  try {
+    _scopeLockView = await scopeLockPost('/api/scope-lock', body);
+    scopeLockMessage(true, 'Saved.');
+  } catch (err) {
+    scopeLockMessage(false, err.message || 'Could not save.');
+  }
+}
+
+async function scopeLockReleaseAction(button) {
+  if (!isSuperAdmin()) return;
+  const release = button && button.getAttribute('data-release');
+  const action = button && button.getAttribute('data-scope-action');
+  try {
+    _scopeLockView = await scopeLockPost('/api/scope-lock/' + action, { release });
+    renderReleasesList();
+  } catch (err) {
+    scopeLockMessage(false, err.message || 'Could not update the release.');
+  }
+}
+
+async function scopeLockGridAction(button) {
+  if (!isSuperAdmin()) return;
+  const release = button && button.getAttribute('data-release');
+  const action = button && button.getAttribute('data-scope-action');
+  if (button) button.disabled = true;
+  try {
+    _scopeLockView = await scopeLockPost('/api/scope-lock/' + action, { release });
+    renderReleasesList();
+  } catch (err) {
+    if (button) button.disabled = false;
+    alert(err.message || 'Could not update scope lock.');
+  }
+}
+
+async function scopeLockPendingAction(button) {
+  if (!isSuperAdmin()) return;
+  const id = decodeURIComponent((button && button.getAttribute('data-id')) || '');
+  const action = button && button.getAttribute('data-scope-action');
+  if (action === 'approve' && !confirm('Remove this ticket from the release and comment on it?')) return;
+  try {
+    await scopeLockPost('/api/scope-lock/' + action, { id });
+    await renderSyncLogPage();
+  } catch (err) {
+    alert(err.message || 'Could not update that ticket.');
+  }
+}
+
 async function renderReleasesConfig() {
   const container = document.getElementById('page-releases-config');
   if (!container) return;
@@ -29089,26 +30064,14 @@ async function renderReleasesConfig() {
 
   // Load configuration from server
   await loadReleasesConfig();
+  _scopeLockView = await loadScopeLockView();
 
   container.innerHTML = `
     <div class="setup-wrap release-setup">
       <div class="card">
-        <h2>Release Management</h2>
-        <p class="desc">
-          A release can include milestones or have none. Without milestones, What is sent
-          is the fixVersion Jira is queried with. Leave it empty for tickets with no fixVersion.
-          A new release with milestones starts from the default list, or from a release you copy.
-          <br><strong>Saved to config/releases.json</strong>
-        </p>
-        <div style="margin:12px 0 4px;">
-          <button class="btn btn-sm" type="button" data-keep-enabled="true" onclick="nav('milestones-config')">Edit default milestones</button>
-        </div>
-        <span id="releases-save-msg" style="font-size: 12px; color: var(--text3);"></span>
-      </div>
-
-      <div class="card">
-        <h2>Releases</h2>
-        <div style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+        <div class="release-page-head">
+          <h2>Release Management</h2>
+          <span id="releases-save-msg"></span>
           <button class="btn primary" type="button" onclick="openAddRelease()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="12" y1="5" x2="12" y2="19"/>
@@ -29223,6 +30186,8 @@ function releaseGridRow(release, index) {
         <td class="release-grid-release">${releaseNameField(release, index)}</td>
         <td>${releaseMilestoneChips(release)}</td>
         <td class="release-grid-patches-col">${releasePatchCell(release)}</td>
+        ${scopeLockGridCell(release)}
+        ${scopeLockAsOfCell(release)}
         ${releaseRowActions(release, index)}
       </tr>`;
 }
@@ -29252,17 +30217,21 @@ function renderReleasesList() {
 
   container.innerHTML = `
     <section class="release-group">
-      <h3 class="release-group-title">With milestones</h3>
-      <p class="release-group-note">Dates stay on the grid. Edit opens milestones and patch names.</p>
+      <div class="release-group-head">
+        <h3 class="release-group-title">With milestones</h3>
+        <p class="release-group-note">Dates stay on the grid. Scope locks on the Scope Close date, and that day is saved as Locked as of. A superadmin can change that date or unlock the release. Edit opens milestones and patch names.</p>
+      </div>
       ${releaseGridTable(
-        '<th>Release</th><th>Milestones</th><th>Patches</th><th class="release-grid-actions">Actions</th>',
+        '<th>Release</th><th>Milestones</th><th>Patches</th><th>Scope</th><th>Locked as of</th><th class="release-grid-actions">Actions</th>',
         market,
         'No releases with milestones yet.'
       )}
     </section>
     <section class="release-group">
-      <h3 class="release-group-title">Without milestones</h3>
-      <p class="release-group-note">What is sent is the fixVersion Jira is queried with. Leave it empty for tickets with no fixVersion.</p>
+      <div class="release-group-head">
+        <h3 class="release-group-title">Without milestones</h3>
+        <p class="release-group-note">What is sent is the fixVersion Jira is queried with. Leave it empty for tickets with no fixVersion.</p>
+      </div>
       ${releaseGridTable(
         '<th>Release</th><th>What is sent</th><th class="release-grid-actions">Actions</th>',
         free,
