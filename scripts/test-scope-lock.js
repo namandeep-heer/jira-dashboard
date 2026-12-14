@@ -76,6 +76,19 @@ assert.strictEqual(auto.actions.length, 1);
 assert.strictEqual(auto.queued.length, 0);
 assert.strictEqual(auto.config.pending.length, 0);
 
+const bornLate = issue('FAA-162', 'Epic', ['N2027.R1'], { created: '2026-12-14T12:11:50.527-0500' });
+const bornState = {
+  releases: [{ name: 'N2027.R1', milestones: { SC: '2026-11-05' }, lockedAsOf: '2026-11-30' }],
+  releaseCache: { 'N2027.R1': { FAA: { issues: [bornLate] } } },
+};
+const bornConfig = { mode: 'auto', releases: { 'N2027.R1': { seeded: true, baseline: ['FAA-162'], allow: [] } } };
+const born = plan(bornState, bornConfig, new Date('2026-12-14T17:14:00Z'));
+assert.strictEqual(born.actions.length, 1);
+assert.strictEqual(born.actions[0].key, 'FAA-162');
+assert.ok(!born.config.releases['N2027.R1'].baseline.includes('FAA-162'));
+const bornAllowed = plan(bornState, { mode: 'auto', releases: { 'N2027.R1': { seeded: true, baseline: ['FAA-162'], allow: ['FAA-162'] } } }, new Date('2026-12-14T17:14:00Z'));
+assert.strictEqual(bornAllowed.actions.length, 0);
+
 const before = plan(state, {}, new Date('2026-11-01T12:00:00'));
 assert.strictEqual(before.releases.find(row => row.name === 'N2027.R1').status, 'open');
 assert.strictEqual(before.queued.length, 0);
@@ -128,6 +141,50 @@ const onCutoff = plan(
 assert.strictEqual(onCutoff.queued.length, 1);
 assert.strictEqual(onCutoff.queued[0].key, 'NFS-2');
 assert.strictEqual(onCutoff.queued[0].scopeClose, '2026-11-06');
+
+const splitCache = {
+  'N2027.R1': {
+    NFS: { issues: [withHistory('NFS-2', 'Enhancement', ['N2027.R1'], '2026-11-06T12:00:00.000-0400', 'N2027.R1', '')] },
+    GL: { issues: [withHistory('GL-2', 'Epic', ['N2027.R1'], '2026-11-06T12:00:00.000-0400', 'N2027.R1', '')] },
+  },
+};
+const splitRelease = {
+  name: 'N2027.R1',
+  milestones: { SC: '2026-11-05' },
+  projectLocks: { GL: { lockedAsOf: '2026-11-20' } },
+};
+const split = plan(
+  { releases: [splitRelease], releaseCache: splitCache },
+  { mode: 'manual' },
+  new Date('2026-11-10T12:00:00')
+);
+assert.strictEqual(split.queued.length, 1);
+assert.strictEqual(split.queued[0].key, 'NFS-2');
+assert.strictEqual(split.queued[0].scopeClose, '2026-11-05');
+const splitProjects = split.releases[0].projects;
+assert.strictEqual(splitProjects.find(project => project.key === 'NFS').status, 'locked');
+assert.strictEqual(splitProjects.find(project => project.key === 'NFS').effective, '2026-11-05');
+assert.strictEqual(splitProjects.find(project => project.key === 'GL').status, 'open');
+assert.strictEqual(splitProjects.find(project => project.key === 'GL').effective, '2026-11-20');
+const unlockNfs = unlockRelease(split.config, 'N2027.R1', 'NFS');
+assert.strictEqual(unlockNfs.releases['N2027.R1'].projects.NFS.unlocked, true);
+const heldNfs = plan(
+  { releases: [splitRelease], releaseCache: splitCache },
+  unlockNfs,
+  new Date('2026-11-10T12:00:00')
+);
+assert.strictEqual(heldNfs.queued.length, 0);
+assert.strictEqual(heldNfs.releases[0].projects.find(project => project.key === 'NFS').status, 'unlocked');
+assert.strictEqual(heldNfs.releases[0].projects.find(project => project.key === 'GL').status, 'open');
+const relockNfs = lockRelease(unlockNfs, 'N2027.R1', 'NFS');
+assert.strictEqual(relockNfs.releases['N2027.R1'].projects.NFS.snapshot, true);
+const snappedNfs = plan(
+  { releases: [splitRelease], releaseCache: splitCache },
+  relockNfs,
+  new Date('2026-11-10T12:00:00')
+);
+assert.ok(snappedNfs.config.releases['N2027.R1'].baseline.includes('NFS-2'));
+assert.strictEqual(snappedNfs.queued.length, 0);
 
 const view = describe(state, first.config, new Date('2026-11-06T15:00:00'));
 assert.strictEqual(view.releases[0].status, 'locked');
@@ -224,7 +281,10 @@ assert.doesNotMatch(dashboard, /function toggleSyncJob\(button\)/);
 assert.match(dashboard, /Comment template/);
 assert.doesNotMatch(dashboard, /id="nav-scope-lock"/);
 assert.match(dashboard, /<th>Scope<\/th>/);
-assert.match(dashboard, /<th>Locked as of<\/th>/);
+assert.match(dashboard, /class="release-scope-grid"/);
+assert.match(dashboard, /Locked as of for/);
+assert.match(dashboard, /function scopeLockProjectsFor\(release\)/);
+assert.match(dashboard, /data-project=/);
 assert.match(dashboard, /function scopeLockAsOfChange\(input\)/);
 assert.match(dashboard, /function syncLogLateItems\(run\)/);
 assert.match(dashboard, /syncLogScopeLabel\(syncLogLateItems\(run\)\)/);

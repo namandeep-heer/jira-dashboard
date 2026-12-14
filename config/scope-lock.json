@@ -1,5 +1,5 @@
 {
-  "mode": "auto",
+  "mode": "manual",
   "mail": {
     "host": "",
     "port": 587,
@@ -48,9 +48,9 @@
         "NFS-11635",
         "NFS-19932",
         "NFS-19799",
+        "NFS-15492",
         "NFS-19827",
         "NFS-19903",
-        "NFS-15492",
         "NFS-19787",
         "NFS-19921",
         "NFS-13813",
@@ -121,8 +121,8 @@
         "GL-761",
         "GL-754",
         "GL-748",
-        "GL-528",
         "GL-705",
+        "GL-528",
         "GL-779",
         "GL-380",
         "GL-760",
@@ -145,13 +145,13 @@
         "FAA-2",
         "FAA-144",
         "FAA-143",
+        "FAA-149",
         "FAA-146",
         "FAA-128",
         "FAA-137",
         "FAA-160",
         "FAA-153",
         "FAA-152",
-        "FAA-149",
         "FAA-148",
         "FAA-142",
         "FAA-140",
@@ -178,6 +178,7 @@
         "FAA-50",
         "FAA-8",
         "FAA-150",
+        "FAA-168",
         "P2P-413",
         "P2P-2115",
         "P2P-2083",
@@ -410,6 +411,475 @@
       "key": "INC-555",
       "action": "kept",
       "detail": "Left on the release."
+    },
+    {
+      "at": "2026-12-14T18:25:43.126Z",
+      "release": "N2027.R1",
+      "key": "FAA-133",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:45.030Z",
+      "release": "N2027.R1",
+      "key": "FAA-138",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:46.778Z",
+      "release": "N2027.R1",
+      "key": "FAA-144",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:48.613Z",
+      "release": "N2027.R1",
+      "key": "FAA-143",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:50.191Z",
+      "release": "N2027.R1",
+      "key": "FAA-149",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:51.825Z",
+      "release": "N2027.R1",
+      "key": "FAA-146",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:53.181Z",
+      "release": "N2027.R1",
+      "key": "FAA-128",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:54.833Z",
+      "release": "N2027.R1",
+      "key": "FAA-137",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:56.542Z",
+      "release": "N2027.R1",
+      "key": "FAA-160",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:58.221Z",
+      "release": "N2027.R1",
+      "key": "FAA-153",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:25:59.671Z",
+      "release": "N2027.R1",
+      "key": "FAA-152",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:01.244Z",
+      "release": "N2027.R1",
+      "key": "FAA-148",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:04.182Z",
+      "release": "N2027.R1",
+      "key": "FAA-142",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:05.818Z",
+      "release": "N2027.R1",
+      "key": "FAA-140",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:07.455Z",
+      "release": "N2027.R1",
+      "key": "FAA-139",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:09.019Z",
+      "release": "N2027.R1",
+      "key": "FAA-129",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:10.578Z",
+      "release": "N2027.R1",
+      "key": "FAA-126",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:12.107Z",
+      "release": "N2027.R1",
+      "key": "FAA-151",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:13.648Z",
+      "release": "N2027.R1",
+      "key": "FAA-136",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:15.262Z",
+      "release": "N2027.R1",
+      "key": "FAA-135",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:16.922Z",
+      "release": "N2027.R1",
+      "key": "FAA-134",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:18.307Z",
+      "release": "N2027.R1",
+      "key": "FAA-131",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:19.803Z",
+      "release": "N2027.R1",
+      "key": "FAA-130",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:21.293Z",
+      "release": "N2027.R1",
+      "key": "FAA-147",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:22.841Z",
+      "release": "N2027.R1",
+      "key": "FAA-150",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:26:24.239Z",
+      "release": "N2027.R1",
+      "key": "FAA-162",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added."
+    },
+    {
+      "at": "2026-12-14T18:40:46.409Z",
+      "release": "N2027.R1",
+      "key": "FAA-128",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T18:40:47.898Z",
+      "release": "N2027.R1",
+      "key": "FAA-148",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T18:40:49.384Z",
+      "release": "N2027.R1",
+      "key": "FAA-129",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T18:40:50.794Z",
+      "release": "N2027.R1",
+      "key": "FAA-130",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T18:40:52.323Z",
+      "release": "N2027.R1",
+      "key": "FAA-162",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:31:52.405Z",
+      "release": "N2027.R1",
+      "key": "FAA-128",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:31:53.843Z",
+      "release": "N2027.R1",
+      "key": "FAA-148",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:31:55.408Z",
+      "release": "N2027.R1",
+      "key": "FAA-129",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:31:56.775Z",
+      "release": "N2027.R1",
+      "key": "FAA-130",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:31:58.193Z",
+      "release": "N2027.R1",
+      "key": "FAA-162",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:46:52.741Z",
+      "release": "N2027.R1",
+      "key": "FAA-128",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:46:54.158Z",
+      "release": "N2027.R1",
+      "key": "FAA-148",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:46:55.716Z",
+      "release": "N2027.R1",
+      "key": "FAA-129",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:47:00.011Z",
+      "release": "N2027.R1",
+      "key": "FAA-130",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T19:47:01.646Z",
+      "release": "N2027.R1",
+      "key": "FAA-162",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:14:49.006Z",
+      "release": "N2027.R1",
+      "key": "FAA-133",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Namandeep Heer."
+    },
+    {
+      "at": "2026-12-14T21:14:50.630Z",
+      "release": "N2027.R1",
+      "key": "FAA-138",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:14:52.171Z",
+      "release": "N2027.R1",
+      "key": "FAA-144",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:14:53.856Z",
+      "release": "N2027.R1",
+      "key": "FAA-143",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:14:55.304Z",
+      "release": "N2027.R1",
+      "key": "FAA-149",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:14:56.933Z",
+      "release": "N2027.R1",
+      "key": "FAA-146",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:14:58.313Z",
+      "release": "N2027.R1",
+      "key": "FAA-128",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:14:59.960Z",
+      "release": "N2027.R1",
+      "key": "FAA-137",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:01.522Z",
+      "release": "N2027.R1",
+      "key": "FAA-160",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:03.079Z",
+      "release": "N2027.R1",
+      "key": "FAA-153",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:04.529Z",
+      "release": "N2027.R1",
+      "key": "FAA-152",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:06.097Z",
+      "release": "N2027.R1",
+      "key": "FAA-148",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:07.807Z",
+      "release": "N2027.R1",
+      "key": "FAA-142",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:09.547Z",
+      "release": "N2027.R1",
+      "key": "FAA-140",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:11.172Z",
+      "release": "N2027.R1",
+      "key": "FAA-139",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:12.535Z",
+      "release": "N2027.R1",
+      "key": "FAA-129",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:13.971Z",
+      "release": "N2027.R1",
+      "key": "FAA-126",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:15.540Z",
+      "release": "N2027.R1",
+      "key": "FAA-151",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:17.036Z",
+      "release": "N2027.R1",
+      "key": "FAA-136",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:18.602Z",
+      "release": "N2027.R1",
+      "key": "FAA-135",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Namandeep Heer."
+    },
+    {
+      "at": "2026-12-14T21:15:20.294Z",
+      "release": "N2027.R1",
+      "key": "FAA-134",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Namandeep Heer."
+    },
+    {
+      "at": "2026-12-14T21:15:21.750Z",
+      "release": "N2027.R1",
+      "key": "FAA-131",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Namandeep Heer."
+    },
+    {
+      "at": "2026-12-14T21:15:23.098Z",
+      "release": "N2027.R1",
+      "key": "FAA-130",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:24.533Z",
+      "release": "N2027.R1",
+      "key": "FAA-147",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:26.139Z",
+      "release": "N2027.R1",
+      "key": "FAA-150",
+      "action": "removed",
+      "detail": "Fix version cleared. Parent link removed. Comment added, mentioning Jira Automation."
+    },
+    {
+      "at": "2026-12-14T21:15:27.547Z",
+      "release": "N2027.R1",
+      "key": "FAA-168",
+      "action": "removed",
+      "detail": "Fix version cleared. Comment added."
     }
   ]
 }

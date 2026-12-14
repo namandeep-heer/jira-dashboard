@@ -81,7 +81,7 @@
       ]
     },
     {
-      "id": "wmxn50hxq5ydg",
+      "id": "wmxnkiao9a91e",
       "days": [
         1,
         2,
@@ -91,62 +91,14 @@
       ],
       "start": "06:00",
       "end": "18:00",
-      "everyMinutes": 5,
-      "applyTo": "selected",
-      "releases": [
-        "N2027.R1"
-      ]
-    },
-    {
-      "id": "wmxn50hxq4tp8",
-      "days": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "start": "18:00",
-      "end": "06:00",
-      "everyMinutes": 240,
-      "applyTo": "selected",
-      "releases": [
-        "N2027.R1"
-      ]
-    },
-    {
-      "id": "wmxn50hxqxcr1",
-      "days": [
-        6,
-        0
-      ],
-      "start": "00:00",
-      "end": "00:00",
-      "everyMinutes": 1440,
-      "applyTo": "selected",
-      "releases": [
-        "N2027.R1"
-      ]
-    },
-    {
-      "id": "wmxn50rmsxhxv",
-      "days": [
-        1,
-        2,
-        3,
-        4,
-        5
-      ],
-      "start": "06:00",
-      "end": "18:00",
-      "everyMinutes": 5,
+      "everyMinutes": 15,
       "applyTo": "selected",
       "releases": [
         "N2026.R2"
       ]
     },
     {
-      "id": "wmxn50rmsm3gc",
+      "id": "wmxnkiao96q3q",
       "days": [
         1,
         2,
@@ -163,7 +115,7 @@
       ]
     },
     {
-      "id": "wmxn50rmsz3q8",
+      "id": "wmxnkiao9n971",
       "days": [
         6,
         0
@@ -177,7 +129,7 @@
       ]
     },
     {
-      "id": "wmxn514hkm6gt",
+      "id": "wmxnkie5i3uzw",
       "days": [
         1,
         2,
@@ -187,14 +139,14 @@
       ],
       "start": "06:00",
       "end": "18:00",
-      "everyMinutes": 5,
+      "everyMinutes": 15,
       "applyTo": "selected",
       "releases": [
         "patches:N2026.R2"
       ]
     },
     {
-      "id": "wmxn514hkdk6k",
+      "id": "wmxnkie5iobfl",
       "days": [
         1,
         2,
@@ -211,7 +163,7 @@
       ]
     },
     {
-      "id": "wmxn514hko4zu",
+      "id": "wmxnkie5i8xod",
       "days": [
         6,
         0
@@ -225,7 +177,7 @@
       ]
     },
     {
-      "id": "wmxn51gitamo7",
+      "id": "wmxnkii1onv6q",
       "days": [
         1,
         2,
@@ -235,14 +187,62 @@
       ],
       "start": "06:00",
       "end": "18:00",
-      "everyMinutes": 5,
+      "everyMinutes": 15,
+      "applyTo": "selected",
+      "releases": [
+        "N2027.R1"
+      ]
+    },
+    {
+      "id": "wmxnkii1okmst",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "18:00",
+      "end": "06:00",
+      "everyMinutes": 240,
+      "applyTo": "selected",
+      "releases": [
+        "N2027.R1"
+      ]
+    },
+    {
+      "id": "wmxnkii1otdhw",
+      "days": [
+        6,
+        0
+      ],
+      "start": "00:00",
+      "end": "00:00",
+      "everyMinutes": 1440,
+      "applyTo": "selected",
+      "releases": [
+        "N2027.R1"
+      ]
+    },
+    {
+      "id": "wmxnkiln71lqv",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "06:00",
+      "end": "18:00",
+      "everyMinutes": 15,
       "applyTo": "selected",
       "releases": [
         "patches:N2027.R1"
       ]
     },
     {
-      "id": "wmxn51gitu2nn",
+      "id": "wmxnkiln7ye8n",
       "days": [
         1,
         2,
@@ -259,7 +259,7 @@
       ]
     },
     {
-      "id": "wmxn51gitq073",
+      "id": "wmxnkiln7kfvs",
       "days": [
         6,
         0

@@ -86,7 +86,24 @@
         "N2027.R1.02",
         "N2027.R1.03"
       ],
-      "lockedAsOf": "2026-11-30"
+      "lockedAsOf": "2026-12-15",
+      "projectLocks": {
+        "FCO": {
+          "lockedAsOf": "2026-12-14"
+        },
+        "GL": {
+          "lockedAsOf": "2026-12-14"
+        },
+        "INC": {
+          "lockedAsOf": "2026-12-14"
+        },
+        "NFS": {
+          "lockedAsOf": "2026-12-14"
+        },
+        "P2P": {
+          "lockedAsOf": "2026-12-14"
+        }
+      }
     },
     {
       "name": "N2026.R2",

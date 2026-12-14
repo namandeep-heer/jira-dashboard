@@ -1848,20 +1848,29 @@ body.scope-chart-fs-active { overflow: hidden; }
 .release-card-note { margin: 0; font-size: 12px; color: var(--text2); line-height: 1.5; }
 .release-grid-wrap { overflow-x: auto; border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); }
 .release-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.release-grid th { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .04em; padding: 8px 12px; border-bottom: 0.5px solid var(--border); background: var(--bg2); text-align: left; white-space: nowrap; }
-.release-grid td { padding: 8px 12px; border-bottom: 0.5px solid var(--border); vertical-align: top; font-size: 13px; }
+.release-grid-wrap.is-fill,
+.release-grid.is-fill { width: 100%; }
+.release-grid th { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .04em; padding: 4px 8px; border-bottom: 0.5px solid var(--border); background: var(--bg2); text-align: left; white-space: nowrap; }
+.release-grid td { padding: 4px 8px; border-bottom: 0.5px solid var(--border); vertical-align: middle; font-size: 13px; }
 .release-grid tbody tr:last-child td { border-bottom: none; }
 .release-grid tbody tr:hover td { background: var(--bg2); }
 .release-grid tbody tr.is-editing td { background: var(--blue-bg); }
-.release-grid-release { width: 168px; }
-.release-grid-patches-col { width: 148px; }
-.release-grid-actions { width: 1%; white-space: nowrap; text-align: right; }
+.release-grid-release,
+.release-grid-patches-col,
+.release-scope-col,
+.release-grid-actions { width: 1%; }
+.release-grid-release,
+.release-scope-col,
+.release-grid-actions { white-space: nowrap; }
+.release-grid-release .release-grid-name { width: auto; min-width: 9ch; max-width: 24ch; field-sizing: content; }
+.release-grid-patches-col { white-space: normal; }
+.release-grid-actions { text-align: right; }
 .release-grid td.release-grid-actions { text-align: right; }
 .release-grid-actions .btn { margin-left: 6px; }
 .release-grid-name,
 .release-grid-sent,
 .release-grid-asof { width: 100%; min-width: 0; padding: 5px 8px; border: 0.5px solid transparent; border-radius: var(--radius); background: transparent; color: var(--text); font: inherit; font-size: 13px; }
-.release-grid-asof { width: 148px; }
+.release-grid-asof { width: 124px; height: 22px; padding: 0 4px; }
 .release-grid-name { font-weight: 650; }
 .release-grid-name:hover,
 .release-grid-sent:hover,
@@ -1875,13 +1884,13 @@ body.scope-chart-fs-active { overflow: hidden; }
 .release-grid-name[readonly]:hover,
 .release-grid-name[readonly]:focus { border-color: transparent; background: transparent; }
 .release-grid-sent { font-weight: 500; }
-.rel-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 280px; }
-.rel-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px 2px 6px; border: 0.5px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 11px; line-height: 1.4; color: var(--text); }
+.rel-chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.rel-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px 1px 5px; border: 0.5px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 11px; line-height: 1.35; color: var(--text); }
 .rel-chip i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .rel-chip-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; color: var(--text2); }
 .rel-chip-date { font-weight: 600; }
 .rel-chip.is-open .rel-chip-date { font-weight: 500; color: var(--text2); }
-.release-grid-patches { display: block; color: var(--text); line-height: 1.45; }
+.release-grid-patches { display: block; max-width: 180px; color: var(--text); font-size: 12px; line-height: 1.35; white-space: normal; }
 .release-grid-muted { color: var(--text2); }
 .release-grid-empty { padding: 20px; text-align: center; color: var(--text2); font-size: 13px; border: 0.5px dashed var(--border); border-radius: var(--radius); }
 .release-editor-panel { position: fixed; z-index: 1601; top: 24px; left: 50%; transform: translateX(-50%); width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px 20px; box-shadow: 0 18px 50px rgba(0,0,0,.22); }
@@ -1898,9 +1907,13 @@ body.scope-chart-fs-active { overflow: hidden; }
 .scope-lock-chip.is-open { color: var(--green); background: var(--green-bg); }
 .scope-lock-chip.is-locked { color: var(--red); background: var(--red-bg); }
 .scope-lock-chip.is-unlocked { color: var(--amber); background: var(--amber-bg); }
-.release-grid-scope { white-space: nowrap; }
-.release-grid-scope .scope-lock-chip { margin-right: 8px; }
-.release-grid-scope .btn { vertical-align: middle; }
+.release-scope-grid { display: grid; grid-template-columns: repeat(2, max-content); gap: 2px 18px; align-items: center; }
+.release-scope-item { display: grid; grid-template-columns: 84px 128px 124px; align-items: center; column-gap: 6px; height: 22px; }
+.release-grid-project { font-weight: 650; }
+.release-grid-scope { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.release-grid-scope .scope-lock-chip { margin-right: 0; }
+.release-scope-item .btn { padding: 0 6px; font-size: 11px; line-height: 18px; }
+.release-scope-item .release-grid-asof { width: 124px; }
 .scope-lock-template { width: 100%; min-height: 140px; padding: 8px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; line-height: 1.45; resize: vertical; }
 .scope-lock-template:focus-visible, .scope-lock-field:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .scope-lock-field { width: 100%; padding: 7px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
@@ -29961,7 +29974,7 @@ function releaseMilestoneChips(release) {
 function releasePatchCell(release) {
   const patches = Array.isArray(release.patches) ? release.patches.filter(Boolean) : [];
   if (!patches.length) return '<span class="release-grid-muted">None</span>';
-  return `<span class="release-grid-patches">${patches.map(name => esc(name)).join('<br>')}</span>`;
+  return `<span class="release-grid-patches">${patches.map(name => esc(name)).join(', ')}</span>`;
 }
 
 function normalizeAllReleaseMilestones() {
@@ -30024,62 +30037,111 @@ function scopeLockToday() {
   return now.getFullYear() + '-' + month + '-' + day;
 }
 
-function scopeLockStatusFor(release) {
+function scopeLockReleaseView(release) {
+  const name = String(release && release.name || '').trim();
+  return (_scopeLockView && !_scopeLockView.error && _scopeLockView.releases || []).find(item => item.name === name) || null;
+}
+
+function scopeLockProjectView(release, projectKey) {
+  const row = scopeLockReleaseView(release);
+  return (row && row.projects || []).find(item => item && item.key === projectKey) || null;
+}
+
+function scopeLockDay(value) {
+  const day = String(value || '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : '';
+}
+
+function scopeLockScopeClose(release) {
+  return scopeLockDay(release && release.milestones && release.milestones.SC);
+}
+
+function scopeLockProjectsFor(release) {
+  const name = String(release && release.name || '').trim();
+  if (!name || isMilestoneFreeRelease(release)) return [];
+  return getAllProjects()
+    .filter(project => project && isProjectEnabled(project.key) && !isBuiltinRemoved(project.key) && !isQualityDashboardProject(project))
+    .filter(project => storedProjectReleases(project.key, project).includes(name))
+    .map(project => ({ key: project.key, name: project.name || project.key }))
+    .sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function scopeLockStoredProjectDate(release, projectKey) {
+  const locks = release && release.projectLocks;
+  const own = locks && projectKey && locks[projectKey];
+  if (!own) return '';
+  return scopeLockDay(typeof own === 'string' ? own : own.lockedAsOf);
+}
+
+function scopeLockEffectiveDate(release, projectKey) {
+  return scopeLockStoredProjectDate(release, projectKey)
+    || scopeLockDay(release && release.lockedAsOf)
+    || scopeLockScopeClose(release);
+}
+
+function scopeLockProjectUnlocked(release, projectKey) {
+  const project = scopeLockProjectView(release, projectKey);
+  if (project && typeof project.unlocked === 'boolean') return project.unlocked;
+  const row = scopeLockReleaseView(release);
+  return !!(row && row.unlocked);
+}
+
+function scopeLockStatusFor(release, projectKey) {
   if (!release || isMilestoneFreeRelease(release)) return 'na';
-  const name = String(release.name || '').trim();
-  const row = (_scopeLockView && !_scopeLockView.error && _scopeLockView.releases || []).find(item => item.name === name);
-  if (row && row.status) return row.status;
-  const scopeClose = String((release.milestones && release.milestones.SC) || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(scopeClose) || scopeLockToday() < scopeClose) return 'open';
+  const date = projectKey ? scopeLockEffectiveDate(release, projectKey) : (scopeLockDay(release.lockedAsOf) || scopeLockScopeClose(release));
+  if (!date || scopeLockToday() < date) return 'open';
+  if (projectKey ? scopeLockProjectUnlocked(release, projectKey) : !!(scopeLockReleaseView(release) && scopeLockReleaseView(release).unlocked)) return 'unlocked';
   return 'locked';
 }
 
-function scopeLockGridCell(release) {
-  const status = scopeLockStatusFor(release);
-  if (status === 'na') return '<td class="release-grid-scope"></td>';
+function scopeLockGridInner(release, projectKey) {
+  const status = scopeLockStatusFor(release, projectKey);
+  if (status === 'na') return '';
   let button = '';
   if (status === 'locked' || status === 'unlocked') {
     const action = status === 'locked' ? 'unlock' : 'lock';
     const text = status === 'locked' ? 'Unlock' : 'Lock';
-    button = `<button class="btn btn-sm" type="button" data-release="${esc(release.name)}" data-scope-action="${action}" onclick="scopeLockGridAction(this)">${text}</button>`;
+    button = `<button class="btn btn-sm" type="button" data-release="${esc(release.name)}" data-project="${esc(projectKey || '')}" data-scope-action="${action}" onclick="scopeLockGridAction(this)">${text}</button>`;
   }
-  return `<td class="release-grid-scope"><span class="scope-lock-chip is-${esc(status)}">${scopeLockStatusLabel(status)}</span>${button}</td>`;
+  return `<span class="scope-lock-chip is-${esc(status)}">${scopeLockStatusLabel(status)}</span>${button}`;
 }
 
-function scopeLockAsOfValue(release) {
-  const stored = String(release && release.lockedAsOf || '').slice(0, 10);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(stored)) return stored;
-  const name = String(release && release.name || '').trim();
-  const row = (_scopeLockView && !_scopeLockView.error && _scopeLockView.releases || []).find(item => item.name === name);
-  const fromView = String(row && row.lockedAsOf || '').slice(0, 10);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(fromView)) return fromView;
-  return String((release.milestones && release.milestones.SC) || '').slice(0, 10);
-}
-
-function scopeLockAsOfCell(release) {
-  const status = scopeLockStatusFor(release);
-  if (status === 'na') return '<td></td>';
-  if (status === 'open') return '<td class="release-grid-muted">—</td>';
-  const value = scopeLockAsOfValue(release);
-  return `<td><input class="release-grid-asof" type="date" aria-label="Locked as of for ${esc(release.name || 'release')}" data-release="${esc(release.name || '')}" value="${esc(value)}" onchange="scopeLockAsOfChange(this)"></td>`;
+function scopeLockAsOfInner(release, projectKey) {
+  const status = scopeLockStatusFor(release, projectKey);
+  if (status === 'na') return '';
+  const value = projectKey ? scopeLockEffectiveDate(release, projectKey) : (scopeLockDay(release.lockedAsOf) || scopeLockScopeClose(release));
+  const who = projectKey ? (projectKey + ' on ' + (release.name || 'release')) : (release.name || 'release');
+  return `<input class="release-grid-asof" type="date" aria-label="Locked as of for ${esc(who)}" data-release="${esc(release.name || '')}" data-project="${esc(projectKey || '')}" value="${esc(value)}" onchange="scopeLockAsOfChange(this)">`;
 }
 
 async function scopeLockAsOfChange(input) {
   if (!isSuperAdmin()) return;
   const name = input && input.getAttribute('data-release') || '';
+  const projectKey = input && input.getAttribute('data-project') || '';
   const release = (S.releases || []).find(item => item && item.name === name);
   if (!release) return;
-  const next = String(input.value || '').slice(0, 10);
-  const previous = String(release.lockedAsOf || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(next)) {
-    input.value = scopeLockAsOfValue(release);
+  const next = scopeLockDay(input.value);
+  const previousLocks = JSON.parse(JSON.stringify(release.projectLocks || {}));
+  const previousRelease = String(release.lockedAsOf || '').slice(0, 10);
+  if (!next) {
+    input.value = projectKey ? scopeLockEffectiveDate(release, projectKey) : (scopeLockDay(release.lockedAsOf) || scopeLockScopeClose(release));
     return;
   }
-  release.lockedAsOf = next;
+  if (projectKey) {
+    const current = release.projectLocks && typeof release.projectLocks === 'object' ? release.projectLocks : {};
+    const own = current[projectKey] && typeof current[projectKey] === 'object' ? current[projectKey] : {};
+    release.projectLocks = Object.assign({}, current, { [projectKey]: Object.assign({}, own, { lockedAsOf: next }) });
+  } else {
+    release.lockedAsOf = next;
+  }
   const saved = await saveReleasesConfig();
-  if (saved) return;
-  release.lockedAsOf = previous;
-  input.value = scopeLockAsOfValue(release);
+  if (saved) {
+    renderReleasesList();
+    return;
+  }
+  release.projectLocks = previousLocks;
+  release.lockedAsOf = previousRelease;
+  input.value = projectKey ? scopeLockEffectiveDate(release, projectKey) : (scopeLockDay(release.lockedAsOf) || scopeLockScopeClose(release));
   alert('Could not save the locked as of date.');
 }
 
@@ -30220,23 +30282,27 @@ function syncLogTicketResult(item) {
   return 'Failed';
 }
 
-function syncLogLockDate(releaseName) {
-  const release = (S.releases || []).find(item => item && item.name === releaseName);
-  const stored = String(release && release.lockedAsOf || '').slice(0, 10);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(stored)) return stored;
-  const scopeClose = String(release && release.milestones && release.milestones.SC || '').slice(0, 10);
-  return /^\d{4}-\d{2}-\d{2}$/.test(scopeClose) ? scopeClose : '';
+function syncLogProjectKey(item) {
+  const key = String(item && item.key || '');
+  const dash = key.indexOf('-');
+  return dash > 0 ? key.slice(0, dash).toUpperCase() : '';
 }
 
-function syncLogIsAfterClose(releaseName, addedAt) {
-  const lockDate = syncLogLockDate(releaseName);
+function syncLogLockDate(releaseName, projectKey) {
+  const release = (S.releases || []).find(item => item && item.name === releaseName);
+  if (!release) return '';
+  return scopeLockEffectiveDate(release, projectKey || '');
+}
+
+function syncLogIsAfterClose(releaseName, addedAt, projectKey) {
+  const lockDate = syncLogLockDate(releaseName, projectKey);
   const day = String(addedAt || '').slice(0, 10);
   if (!lockDate || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return true;
   return day >= lockDate;
 }
 
 function syncLogLateItems(run) {
-  return (Array.isArray(run && run.items) ? run.items : []).filter(item => syncLogIsAfterClose(item.release, item.addedAt));
+  return (Array.isArray(run && run.items) ? run.items : []).filter(item => syncLogIsAfterClose(item.release, item.addedAt, syncLogProjectKey(item)));
 }
 
 function syncLogTicketRow(item, jobName, late) {
@@ -30286,14 +30352,14 @@ function syncLogTickets(run) {
       const id = (item.release || '') + '\n' + item.key;
       if (seen.has(id)) return;
       seen.add(id);
-      rows.push(syncLogTicketRow(item, jobName, syncLogIsAfterClose(item.release, item.addedAt)));
+      rows.push(syncLogTicketRow(item, jobName, syncLogIsAfterClose(item.release, item.addedAt, syncLogProjectKey(item))));
     });
   });
   (run.items || []).forEach(item => {
     const id = (item.release || '') + '\n' + item.key;
     if (seen.has(id)) return;
     seen.add(id);
-    rows.push(syncLogTicketRow(item, item.release || '', syncLogIsAfterClose(item.release, item.addedAt)));
+    rows.push(syncLogTicketRow(item, item.release || '', syncLogIsAfterClose(item.release, item.addedAt, syncLogProjectKey(item))));
   });
   rows.forEach(row => {
     row.text = [row.key, row.job, row.list, row.type, row.summary, row.addedBy, row.result, formatAddedAt(row.added)].join(' ').toLowerCase();
@@ -30753,10 +30819,13 @@ async function scopeLockReleaseAction(button) {
 async function scopeLockGridAction(button) {
   if (!isSuperAdmin()) return;
   const release = button && button.getAttribute('data-release');
+  const project = button && button.getAttribute('data-project') || '';
   const action = button && button.getAttribute('data-scope-action');
   if (button) button.disabled = true;
   try {
-    _scopeLockView = await scopeLockPost('/api/scope-lock/' + action, { release });
+    const body = { release };
+    if (project) body.project = project;
+    _scopeLockView = await scopeLockPost('/api/scope-lock/' + action, body);
     renderReleasesList();
   } catch (err) {
     if (button) button.disabled = false;
@@ -30887,6 +30956,17 @@ function releaseRowActions(release, index) {
   return `<td class="release-grid-actions">${edit}${mutate}</td>`;
 }
 
+function releaseScopeGrid(release) {
+  const projects = scopeLockProjectsFor(release);
+  const list = projects.length ? projects : [{ key: '', name: '' }];
+  return `<div class="release-scope-grid">${list.map(project => {
+    const label = project.key
+      ? `<span class="release-grid-project" title="${esc(project.name || project.key)}">${esc(project.key)}</span>`
+      : '<span class="release-grid-muted">No projects</span>';
+    return `<div class="release-scope-item">${label}<span class="release-grid-scope">${scopeLockGridInner(release, project.key)}</span>${scopeLockAsOfInner(release, project.key)}</div>`;
+  }).join('')}</div>`;
+}
+
 function releaseGridRow(release, index) {
   if (typeof ReleaseMilestones !== 'undefined') {
     ReleaseMilestones.ensureReleaseMilestoneSet(release, getMilestones());
@@ -30906,19 +30986,19 @@ function releaseGridRow(release, index) {
   return `
       <tr${editing} id="release-row-${index}">
         <td class="release-grid-release">${releaseNameField(release, index)}</td>
-        <td>${releaseMilestoneChips(release)}</td>
+        <td class="release-milestones-col">${releaseMilestoneChips(release)}</td>
         <td class="release-grid-patches-col">${releasePatchCell(release)}</td>
-        ${scopeLockGridCell(release)}
-        ${scopeLockAsOfCell(release)}
+        <td class="release-scope-col">${releaseScopeGrid(release)}</td>
         ${releaseRowActions(release, index)}
       </tr>`;
 }
 
-function releaseGridTable(headers, rows, emptyText) {
+function releaseGridTable(headers, rows, emptyText, fill) {
   if (!rows.length) return `<div class="release-grid-empty">${emptyText}</div>`;
+  const fillClass = fill ? ' is-fill' : '';
   return `
-    <div class="release-grid-wrap">
-      <table class="release-grid">
+    <div class="release-grid-wrap${fillClass}">
+      <table class="release-grid${fillClass}">
         <thead><tr>${headers}</tr></thead>
         <tbody>${rows.join('')}</tbody>
       </table>
@@ -30941,10 +31021,10 @@ function renderReleasesList() {
     <section class="release-group">
       <div class="release-group-head">
         <h3 class="release-group-title">With milestones</h3>
-        <p class="release-group-note">Dates stay on the grid. Scope locks on the Scope Close date, and that day is saved as Locked as of. A superadmin can change that date or unlock the release. Edit opens milestones and patch names.</p>
+        <p class="release-group-note">Each project locks on its own date. The date starts as Scope Close.</p>
       </div>
       ${releaseGridTable(
-        '<th>Release</th><th>Milestones</th><th>Patches</th><th>Scope</th><th>Locked as of</th><th class="release-grid-actions">Actions</th>',
+        '<th>Release</th><th>Milestones</th><th>Patches</th><th>Scope</th><th class="release-grid-actions">Actions</th>',
         market,
         'No releases with milestones yet.'
       )}
@@ -30957,7 +31037,8 @@ function renderReleasesList() {
       ${releaseGridTable(
         '<th>Release</th><th>What is sent</th><th class="release-grid-actions">Actions</th>',
         free,
-        'No releases without milestones yet.'
+        'No releases without milestones yet.',
+        true
       )}
     </section>
   `;

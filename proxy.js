@@ -1019,10 +1019,14 @@ function allowLockedNames(issueKey, names) {
   const key = cleanScopeKey(issueKey);
   if (!key) return;
   const view = describeScopeLock(loadDashboardState() || {}, scopeLockStore.load(), new Date());
-  const locked = new Set((view.releases || []).filter(row => row.status === 'locked').map(row => row.name));
+  const project = String(key.split('-')[0] || '');
   (names || []).forEach(name => {
     const release = String(name || '').trim();
-    if (!release || !locked.has(release)) return;
+    const row = (view.releases || []).find(item => item && item.name === release);
+    if (!row) return;
+    const known = (row.projects || []).find(item => item && item.key === project);
+    const status = known ? known.status : row.status;
+    if (status !== 'locked') return;
     scopeLockStore.save(allowTicket(scopeLockStore.load(), release, key));
   });
 }
@@ -1322,7 +1326,7 @@ app.put('/api/scope-lock', (req, res) => {
 app.post('/api/scope-lock/unlock', (req, res) => {
   if (!requireSuperAdmin(req, res)) return;
   try {
-    scopeLockStore.save(unlockRelease(scopeLockStore.load(), req.body && req.body.release));
+    scopeLockStore.save(unlockRelease(scopeLockStore.load(), req.body && req.body.release, req.body && req.body.project));
     res.json(scopeLockResponse());
   } catch (err) {
     sendStoreError(res, err);
@@ -1332,7 +1336,7 @@ app.post('/api/scope-lock/unlock', (req, res) => {
 app.post('/api/scope-lock/lock', (req, res) => {
   if (!requireSuperAdmin(req, res)) return;
   try {
-    scopeLockStore.save(lockRelease(scopeLockStore.load(), req.body && req.body.release));
+    scopeLockStore.save(lockRelease(scopeLockStore.load(), req.body && req.body.release, req.body && req.body.project));
     res.json(scopeLockResponse());
   } catch (err) {
     sendStoreError(res, err);
