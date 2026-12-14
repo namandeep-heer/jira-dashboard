@@ -88,8 +88,14 @@ assert.match(dashboard, /function openNavFlyout\(group\)/);
 assert.match(dashboard, /nav-group\.is-flyout > \.nav-group-body/);
 assert.match(dashboard, /closest\('\.nav-section-toggle'\)/);
 const configNav = dashboard.slice(dashboard.indexOf('id="nav-group-config"'), dashboard.indexOf('id="main"'));
-assert.match(configNav, /data-section="general"[\s\S]*General Settings[\s\S]*id="nav-menu"[\s\S]*id="nav-setup"[\s\S]*id="nav-users-config"[\s\S]*data-section="app"[\s\S]*App Settings[\s\S]*id="nav-fields"[\s\S]*Field Management[\s\S]*id="nav-projects-config"[\s\S]*Project Management[\s\S]*id="nav-milestones-config"[\s\S]*id="nav-releases-config"[\s\S]*id="nav-connector"[\s\S]*id="nav-sync-log"[\s\S]*data-section="planning"[\s\S]*Resource planning[\s\S]*id="nav-resource-teams"[\s\S]*id="nav-resource-holidays"[\s\S]*id="nav-resource-time"/);
-assert.match(dashboard, /function configSectionForPage\(pageId\)/);
+assert.match(configNav, /data-section="general"[\s\S]*General Settings[\s\S]*id="nav-menu"[\s\S]*id="nav-users-config"[\s\S]*data-section="jira"[\s\S]*Jira Settings[\s\S]*id="nav-setup"[\s\S]*Jira Setup[\s\S]*id="nav-connector"[\s\S]*Jira Connector[\s\S]*id="nav-sync-log"[\s\S]*Jira Sync log[\s\S]*data-section="app"[\s\S]*App Settings[\s\S]*id="nav-fields"[\s\S]*Field Management[\s\S]*id="nav-projects-config"[\s\S]*Project Management[\s\S]*id="nav-milestones-config"[\s\S]*id="nav-releases-config"[\s\S]*data-section="planning"[\s\S]*Resource planning[\s\S]*id="nav-resource-teams"[\s\S]*id="nav-resource-holidays"[\s\S]*id="nav-resource-time"/);
+assert.match(dashboard, /const SUPERADMIN_CONFIG_PAGES = new Set\(\[[\s\S]*'users-config'[\s\S]*'fields'[\s\S]*'projects-config'[\s\S]*'milestones-config'[\s\S]*'releases-config'[\s\S]*'sync-log'[\s\S]*\]\)/);
+assert.match(dashboard, /if \(SUPERADMIN_CONFIG_PAGES\.has\(id\)\) return false;/);
+assert.match(dashboard, /function collapseOtherMenuGroups\(keepId\)/);
+assert.match(dashboard, /function collapseMenuSections\(groupId, keepSection\)/);
+assert.match(dashboard, /collapseMenuSections\(groupId, section\)/);
+assert.match(dashboard, /collapseMenuSections\(id, ''\)/);
+assert.match(dashboard, /if \(!Object\.prototype\.hasOwnProperty\.call\(map, key\)\) return false;/);
 assert.doesNotMatch(configNav, /Project Configuration/);
 assert.doesNotMatch(configNav, /Field Configuration/);
 

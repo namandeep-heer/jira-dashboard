@@ -1709,19 +1709,28 @@ body.scope-chart-fs-active { overflow: hidden; }
 #content:has(#page-setup.active) { padding: 12px 16px 20px; }
 #page-sync-log .release-setup { max-width: none; width: 100%; margin: 0; }
 #page-sync-log .card { padding: 16px 18px 18px; }
-#page-setup .setup-wrap {
-  max-width: none;
-  width: 100%;
-  margin: 0;
+#page-setup .setup-page { width: 100%; max-width: 1080px; }
+#page-setup .setup-page > .release-page-head { margin-bottom: 4px; }
+#page-setup .setup-section { margin-top: 4px; }
+#page-setup .setup-section[hidden] { display: none; }
+#page-setup .setup-section .section-h { margin-top: 18px; }
+#page-setup .setup-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 16px;
   align-items: start;
 }
 #page-setup .card { padding: 16px 18px 18px; }
-#page-setup #scope-comment-card { grid-column: 1 / -1; }
-@media (max-width: 900px) {
-  #page-setup .setup-wrap { grid-template-columns: minmax(0, 1fr); }
+#page-setup .card h2 { font-size: 15px; margin-bottom: 4px; }
+#page-setup .card .desc { margin-bottom: 14px; }
+#page-setup .setup-proxy-note { margin: 12px 0 0; font-size: 13px; color: var(--text2); line-height: 1.6; }
+#page-setup .setup-proxy-note code { display: inline-block; margin-top: 6px; padding: 6px 12px; background: var(--bg3); border-radius: 6px; }
+#page-setup .master-jira-card { margin-bottom: 0; }
+#page-setup .master-jira-fields { display: block; }
+#page-setup .master-jira-fields .field-row { flex: none; min-width: 0; margin-bottom: 14px; }
+#page-setup .master-jira-actions { margin-top: 6px; }
+@media (max-width: 700px) {
+  #page-setup .setup-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .sync-log-tools { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
 .sync-log-bulk { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
@@ -2296,15 +2305,15 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
     <div id="menu-groups"></div>
 
     <div id="menu-config" hidden>
-      <div class="nav-group is-collapsed" data-group="config">
-        <button type="button" class="nav-group-toggle" data-group="config" aria-expanded="false" aria-controls="nav-group-config" aria-label="Config">
+      <div class="nav-group" data-group="config">
+        <button type="button" class="nav-group-toggle" data-group="config" aria-expanded="true" aria-controls="nav-group-config" aria-label="Config">
           <svg class="nav-group-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           <span class="nav-group-mark" aria-hidden="true">C</span>
           <span class="nav-label">Config</span>
         </button>
         <div class="nav-group-body" id="nav-group-config" data-label="Config">
-          <div class="nav-section" data-group="config" data-section="general">
-            <button type="button" class="nav-section-toggle" data-group="config" data-section="general" aria-expanded="true" aria-controls="nav-section-config-general">
+          <div class="nav-section is-collapsed" data-group="config" data-section="general">
+            <button type="button" class="nav-section-toggle" data-group="config" data-section="general" aria-expanded="false" aria-controls="nav-section-config-general">
               <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
               <span>General Settings</span>
             </button>
@@ -2314,18 +2323,34 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 <span class="nav-label">Menu</span>
                 <span class="project-visibility-count" id="project-visibility-count"></span>
               </button>
-              <button type="button" id="nav-setup" class="nav-item" data-page="setup" title="Jira Setup">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
-                <span class="nav-label">Jira Setup</span>
-              </button>
               <button type="button" id="nav-users-config" class="nav-item" data-page="users-config" title="User Management">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span class="nav-label">User Management</span>
               </button>
             </div>
           </div>
-          <div class="nav-section" data-group="config" data-section="app">
-            <button type="button" class="nav-section-toggle" data-group="config" data-section="app" aria-expanded="true" aria-controls="nav-section-config-app">
+          <div class="nav-section is-collapsed" data-group="config" data-section="jira">
+            <button type="button" class="nav-section-toggle" data-group="config" data-section="jira" aria-expanded="false" aria-controls="nav-section-config-jira">
+              <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              <span>Jira Settings</span>
+            </button>
+            <div class="nav-section-body" id="nav-section-config-jira">
+              <button type="button" id="nav-setup" class="nav-item" data-page="setup" title="Jira Setup">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+                <span class="nav-label">Jira Setup</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-connector" data-page="connector" title="Jira Connector">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/><path d="M7 3l-4 4M17 3l4 4M7 21l-4-4M17 21l4-4"/></svg>
+                <span class="nav-label">Jira Connector</span>
+              </button>
+              <button type="button" class="nav-item" id="nav-sync-log" data-page="sync-log" title="Jira Sync log">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                <span class="nav-label">Jira Sync log</span>
+              </button>
+            </div>
+          </div>
+          <div class="nav-section is-collapsed" data-group="config" data-section="app">
+            <button type="button" class="nav-section-toggle" data-group="config" data-section="app" aria-expanded="false" aria-controls="nav-section-config-app">
               <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
               <span>App Settings</span>
             </button>
@@ -2346,18 +2371,10 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
                 <span class="nav-label">Release Management</span>
               </button>
-              <button type="button" class="nav-item" id="nav-connector" data-page="connector" title="Jira Connector">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12h8M12 8v8"/><circle cx="12" cy="12" r="9"/><path d="M7 3l-4 4M17 3l4 4M7 21l-4-4M17 21l4-4"/></svg>
-                <span class="nav-label">Jira Connector</span>
-              </button>
-              <button type="button" class="nav-item" id="nav-sync-log" data-page="sync-log" title="Jira Sync log">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
-                <span class="nav-label">Jira Sync log</span>
-              </button>
             </div>
           </div>
-          <div class="nav-section" data-group="config" data-section="planning">
-            <button type="button" class="nav-section-toggle" data-group="config" data-section="planning" aria-expanded="true" aria-controls="nav-section-config-planning">
+          <div class="nav-section is-collapsed" data-group="config" data-section="planning">
+            <button type="button" class="nav-section-toggle" data-group="config" data-section="planning" aria-expanded="false" aria-controls="nav-section-config-planning">
               <svg class="nav-section-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
               <span>Resource planning</span>
             </button>
@@ -2845,70 +2862,98 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
 
       <!-- Setup -->
       <div class="page active" id="page-setup">
-        <div class="setup-wrap">
-
-          <!-- Proxy status card -->
-          <div class="card">
-            <h2>Proxy status</h2>
-            <p class="desc">This app uses a local Node.js proxy to talk to Jira (avoids browser CORS restrictions).<br>The proxy must be running before you can fetch data.</p>
-            <div class="proxy-status" id="proxy-status-box">
-              <span class="dot-chk" id="proxy-dot"></span>
-              <span id="proxy-status-text">Checking proxy…</span>
-            </div>
-            <div style="margin-top:14px; font-size:13px; color:var(--text2); line-height:1.8;">
-              To start the proxy, open a terminal in the <code>jira-dashboard</code> folder and run:<br>
-              <code style="display:inline-block; margin-top:6px; padding:6px 12px; background:var(--bg3); border-radius:6px;">node proxy.js</code>
-            </div>
+        <div class="setup-page">
+          <div class="release-page-head">
+            <h2 style="font-size:18px;font-weight:600;margin:0">Jira Setup</h2>
           </div>
 
-          <!-- Your Jira token. Write-back and manual sync use this. Scheduled sync uses the master token. -->
-          <div class="card">
-            <h2>Your Jira token</h2>
-            <p class="desc">This token is yours. Edits, new tickets, comments, and a manual sync use it. Scheduled sync uses the master token.</p>
-            <p class="desc">Jira base URL is managed by the proxy configuration. Enter the Jira email and API token for your account.</p>
-            <div class="field-row">
-              <label>Email</label>
-              <input type="email" id="inp-email" placeholder="you@company.com" />
+          <section class="setup-section">
+            <h3 class="section-h">Connection</h3>
+            <div class="card">
+              <h2>Proxy status</h2>
+              <p class="desc">This app uses a local Node.js proxy to talk to Jira. The proxy must be running before you can fetch data.</p>
+              <div class="proxy-status" id="proxy-status-box">
+                <span class="dot-chk" id="proxy-dot"></span>
+                <span id="proxy-status-text">Checking proxy…</span>
+              </div>
+              <p class="setup-proxy-note">To start the proxy, open a terminal in the <code>jira-dashboard</code> folder and run:<br><code>node proxy.js</code></p>
             </div>
-            <div class="field-row">
-              <label>API token &nbsp;<a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank">Generate ↗</a></label>
-              <input type="password" id="inp-token" placeholder="Atlassian API token" autocomplete="off" />
-            </div>
-            <div class="setup-actions">
-              <button class="btn primary" onclick="saveCredentials()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                Save
-              </button>
-              <button class="btn" onclick="testConnection()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Test connection
-              </button>
-            </div>
-            <div class="msg" id="setup-msg"></div>
-          </div>
+          </section>
 
-          <div class="card" id="scope-comment-card" hidden>
-            <h2>Locked scope comment</h2>
-            <p class="desc">After Scope Close, an Epic or Enhancement added to a locked market release is out of scope. Manual mode lists those tickets on Jira Sync log so a superadmin can remove or keep them. Auto mode removes them during sync and adds this comment on the ticket, mentioning the person who added the fix version.</p>
-            <div class="scope-lock-modes">
-              <label><input type="radio" name="scope-lock-mode" value="manual" checked>
-                <span><strong>Manual</strong><br><span class="connector-option-meta">Each sync files the tickets on the sync log.</span></span>
-              </label>
-              <label><input type="radio" name="scope-lock-mode" value="auto">
-                <span><strong>Auto</strong><br><span class="connector-option-meta">Sync removes the ticket and comments on it.</span></span>
-              </label>
-            </div>
-            <div class="field-row" style="margin-top:12px;">
-              <label for="scope-lock-body">Comment template</label>
-              <textarea id="scope-lock-body" class="scope-lock-template" maxlength="4000"></textarea>
-              <p class="release-card-note">{{addedBy}} is the person who added the fix version. {{commentBy}} is the person who posts this comment. Both become an @mention when Jira knows that person. Also {{key}} {{summary}} {{release}} {{scopeClose}} {{type}}</p>
-            </div>
-            <div style="display:flex;gap:10px;align-items:center;">
-              <button class="btn btn-sm primary" type="button" onclick="saveScopeLockSettings()">Save</button>
-              <span id="scope-lock-msg" style="font-size:12px;color:var(--text3);"></span>
-            </div>
-          </div>
+          <section class="setup-section">
+            <h3 class="section-h">API tokens</h3>
+            <div class="setup-grid">
+              <div class="card">
+                <h2>Your Jira token</h2>
+                <p class="desc">This token is yours. Edits, new tickets, comments, and a manual sync use it. The Jira base URL comes from the proxy configuration.</p>
+                <div class="field-row">
+                  <label for="inp-email">Email</label>
+                  <input type="email" id="inp-email" placeholder="you@company.com" />
+                </div>
+                <div class="field-row">
+                  <label for="inp-token">API token &nbsp;<a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank">Generate ↗</a></label>
+                  <input type="password" id="inp-token" placeholder="Atlassian API token" autocomplete="off" />
+                </div>
+                <div class="setup-actions">
+                  <button class="btn primary" onclick="saveCredentials()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    Save
+                  </button>
+                  <button class="btn" onclick="testConnection()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Test connection
+                  </button>
+                </div>
+                <div class="msg" id="setup-msg"></div>
+              </div>
 
+              <div class="card master-jira-card" id="master-jira-card" hidden>
+                <h2>Master Jira token</h2>
+                <p class="desc">Scheduled sync reads Jira with this token. A manual sync uses the API token of the person who starts it. Ticket edits use each person's own token.</p>
+                <p class="master-jira-status">No master token saved.</p>
+                <div class="master-jira-fields">
+                  <div class="field-row">
+                    <label for="master-jira-email">Email</label>
+                    <input type="email" class="master-jira-email" id="master-jira-email" placeholder="sync@company.com" autocomplete="off" />
+                  </div>
+                  <div class="field-row">
+                    <label for="master-jira-token">API token</label>
+                    <input type="password" class="master-jira-token" id="master-jira-token" placeholder="Atlassian API token" autocomplete="new-password" spellcheck="false" />
+                  </div>
+                  <div class="master-jira-actions">
+                    <button class="btn primary" type="button" onclick="saveMasterCredentials(this)">Save</button>
+                    <button class="btn" type="button" onclick="testMasterConnection(this)">Test connection</button>
+                  </div>
+                </div>
+                <div class="msg master-jira-msg"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="setup-section" id="setup-scope-section" hidden>
+            <h3 class="section-h">Scope lock</h3>
+            <div class="card" id="scope-comment-card" hidden>
+              <h2>Locked scope comment</h2>
+              <p class="desc">After Scope Close, an Epic or Enhancement added to a locked market release is out of scope. Manual mode lists those tickets on Jira Sync log so a superadmin can remove or keep them. Auto mode removes them during sync and adds this comment on the ticket, mentioning the person who added the fix version.</p>
+              <div class="scope-lock-modes">
+                <label><input type="radio" name="scope-lock-mode" value="manual" checked>
+                  <span><strong>Manual</strong><br><span class="connector-option-meta">Each sync files the tickets on the sync log.</span></span>
+                </label>
+                <label><input type="radio" name="scope-lock-mode" value="auto">
+                  <span><strong>Auto</strong><br><span class="connector-option-meta">Sync removes the ticket and comments on it.</span></span>
+                </label>
+              </div>
+              <div class="field-row" style="margin-top:12px;">
+                <label for="scope-lock-body">Comment template</label>
+                <textarea id="scope-lock-body" class="scope-lock-template" maxlength="4000"></textarea>
+                <p class="release-card-note">{{addedBy}} is the person who added the fix version. {{commentBy}} is the person who posts this comment. Both become an @mention when Jira knows that person. Also {{key}} {{summary}} {{release}} {{scopeClose}} {{type}}</p>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <button class="btn btn-sm primary" type="button" onclick="saveScopeLockSettings()">Save</button>
+                <span id="scope-lock-msg" style="font-size:12px;color:var(--text3);"></span>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -2920,25 +2965,25 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             <h2 style="font-size:18px;font-weight:600;margin:0">Jira Connector</h2>
           </div>
           <p style="font-size:13px;color:var(--text2);line-height:1.65;margin:8px 0 18px">Sync selected market releases and projects from Jira. A project is queried only when that market release is enabled on it, using its include mode (market, patches, or both). Scheduled sync runs once on this server. Open dashboards show that same run. Selections are saved to <strong>config/connector.json</strong>.</p>
-          <div class="connector-card master-jira-card" id="master-jira-card" hidden>
+          <div class="connector-card master-jira-card" id="master-jira-card-connector" hidden>
             <h3>Master Jira token</h3>
             <p class="desc">Scheduled sync reads Jira with this token. A manual sync uses the API token of the person who starts it. Ticket edits use each person's own token.</p>
-            <p class="master-jira-status" id="master-jira-status">No master token saved.</p>
+            <p class="master-jira-status">No master token saved.</p>
             <div class="master-jira-fields">
               <div class="field-row">
-                <label for="master-jira-email">Email</label>
-                <input type="email" id="master-jira-email" placeholder="sync@company.com" autocomplete="off" />
+                <label for="master-jira-email-connector">Email</label>
+                <input type="email" class="master-jira-email" id="master-jira-email-connector" placeholder="sync@company.com" autocomplete="off" />
               </div>
               <div class="field-row">
-                <label for="master-jira-token">API token</label>
-                <input type="password" id="master-jira-token" placeholder="Atlassian API token" autocomplete="new-password" spellcheck="false" />
+                <label for="master-jira-token-connector">API token</label>
+                <input type="password" class="master-jira-token" id="master-jira-token-connector" placeholder="Atlassian API token" autocomplete="new-password" spellcheck="false" />
               </div>
               <div class="master-jira-actions">
-                <button class="btn primary" type="button" onclick="saveMasterCredentials()">Save</button>
-                <button class="btn" type="button" onclick="testMasterConnection()">Test connection</button>
+                <button class="btn primary" type="button" onclick="saveMasterCredentials(this)">Save</button>
+                <button class="btn" type="button" onclick="testMasterConnection(this)">Test connection</button>
               </div>
             </div>
-            <div class="msg" id="master-jira-msg"></div>
+            <div class="msg master-jira-msg"></div>
           </div>
           <div class="connector-grid">
             <div class="connector-card" data-config-lock="true">
@@ -4754,7 +4799,18 @@ function updateAuthIndicator() {
   paintMasterJiraCard();
 }
 
+const SUPERADMIN_CONFIG_PAGES = new Set([
+  'users-config',
+  'fields',
+  'projects-config',
+  'milestones-config',
+  'releases-config',
+  'sync-log',
+]);
+
 function userMayOpenConfigPage(id) {
+  if (isSuperAdmin()) return true;
+  if (SUPERADMIN_CONFIG_PAGES.has(id)) return false;
   if (isAdmin()) return true;
   return !!_dashboardUser && id === 'menu';
 }
@@ -8151,27 +8207,32 @@ function cancelRefresh() {
 // Personal token is used for write-back and manual sync. Scheduled sync uses the master token.
 let _masterJira = { configured: false, jiraEmail: '', updatedAt: null, token: '' };
 
+function masterJiraCardFrom(source) {
+  const card = source && source.closest ? source.closest('.master-jira-card') : null;
+  return card || document.querySelector('.master-jira-card');
+}
+
 function paintMasterJiraCard() {
-  const card = document.getElementById('master-jira-card');
-  if (!card) return;
   const show = isSuperAdmin();
-  const status = document.getElementById('master-jira-status');
-  const email = document.getElementById('master-jira-email');
-  const token = document.getElementById('master-jira-token');
-  card.hidden = !show;
-  if (!show) {
-    if (token) token.value = '';
-    return;
-  }
-  if (email && _masterJira.jiraEmail && document.activeElement !== email) email.value = _masterJira.jiraEmail;
-  if (token && document.activeElement !== token) token.value = _masterJira.token || '';
-  if (token) token.placeholder = 'Atlassian API token';
-  if (status) {
-    status.classList.toggle('is-saved', !!_masterJira.configured);
-    status.textContent = _masterJira.configured
-      ? 'Saved for ' + (_masterJira.jiraEmail || 'the sync account') + '.'
-      : 'No master token saved.';
-  }
+  document.querySelectorAll('.master-jira-card').forEach(card => {
+    const status = card.querySelector('.master-jira-status');
+    const email = card.querySelector('.master-jira-email');
+    const token = card.querySelector('.master-jira-token');
+    card.hidden = !show;
+    if (!show) {
+      if (token) token.value = '';
+      return;
+    }
+    if (email && _masterJira.jiraEmail && document.activeElement !== email) email.value = _masterJira.jiraEmail;
+    if (token && document.activeElement !== token) token.value = _masterJira.token || '';
+    if (token) token.placeholder = 'Atlassian API token';
+    if (status) {
+      status.classList.toggle('is-saved', !!_masterJira.configured);
+      status.textContent = _masterJira.configured
+        ? 'Saved for ' + (_masterJira.jiraEmail || 'the sync account') + '.'
+        : 'No master token saved.';
+    }
+  });
 }
 
 async function saveCredentials() {
@@ -8215,11 +8276,13 @@ async function testConnection() {
   }
 }
 
-async function saveMasterCredentials() {
+async function saveMasterCredentials(source) {
   if (!isSuperAdmin()) return;
-  const email = document.getElementById('master-jira-email').value.trim();
-  const token = document.getElementById('master-jira-token').value.trim();
-  const msg = document.getElementById('master-jira-msg');
+  const card = masterJiraCardFrom(source);
+  if (!card) return;
+  const email = card.querySelector('.master-jira-email').value.trim();
+  const token = card.querySelector('.master-jira-token').value.trim();
+  const msg = card.querySelector('.master-jira-msg');
   if (!email || !token) {
     msg.className = 'msg err';
     msg.textContent = _masterJira.configured
@@ -8251,11 +8314,13 @@ async function saveMasterCredentials() {
   msg.textContent = 'Master token saved. Sync uses it.';
 }
 
-async function testMasterConnection() {
+async function testMasterConnection(source) {
   if (!isSuperAdmin()) return;
-  const email = document.getElementById('master-jira-email').value.trim();
-  const token = document.getElementById('master-jira-token').value.trim();
-  const msg = document.getElementById('master-jira-msg');
+  const card = masterJiraCardFrom(source);
+  if (!card) return;
+  const email = card.querySelector('.master-jira-email').value.trim();
+  const token = card.querySelector('.master-jira-token').value.trim();
+  const msg = card.querySelector('.master-jira-msg');
   if (!token && !_masterJira.configured) {
     msg.className = 'msg err';
     msg.textContent = 'Enter the master Jira email and API token to test them.';
@@ -27813,7 +27878,7 @@ function selectAllLogDevelopers() {
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // ── Dynamic project UI ────────────────────────────────────────────────────────
-const MENU_OPEN_KEY = 'jira-dashboard-menu-open';
+const MENU_OPEN_KEY = 'jira-dashboard-menu-open-v2';
 const CONFIG_PAGES = new Set(['setup', 'resource-time', 'menu', 'connector', 'projects-config', 'releases-config', 'sync-log', 'milestones-config', 'resources-config', 'resource-teams', 'resource-holidays', 'fields', 'users-config']);
 const MENU_PAGE_ICONS = {
   velocity: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
@@ -27848,17 +27913,70 @@ function readMenuOpenMap() {
 
 function isMenuGroupOpen(id) {
   const map = readMenuOpenMap();
-  if (id === 'config' && !Object.prototype.hasOwnProperty.call(map, id)) return false;
+  if (!Object.prototype.hasOwnProperty.call(map, id)) return true;
   return map[id] !== false;
 }
 
-function applyStoredMenuGroup(id) {
+function paintMenuGroup(id, open) {
   const el = document.querySelector('.nav-group[data-group="' + CSS.escape(id) + '"]');
   if (!el) return;
-  const open = isMenuGroupOpen(id);
   el.classList.toggle('is-collapsed', !open);
-  const btn = el.querySelector('.nav-group-toggle');
+  if (document.documentElement.classList.contains('sidebar-collapsed')) return;
+  const btn = el.querySelector(':scope > .nav-group-toggle');
   if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function paintMenuSection(groupId, section, open) {
+  const el = document.querySelector('.nav-section[data-group="' + CSS.escape(groupId) + '"][data-section="' + CSS.escape(section) + '"]');
+  if (!el) return;
+  el.classList.toggle('is-collapsed', !open);
+  const btn = el.querySelector(':scope > .nav-section-toggle');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function applyStoredMenuGroup(id) {
+  paintMenuGroup(id, isMenuGroupOpen(id));
+}
+
+function listedMenuGroupIds() {
+  const ids = [];
+  const seen = new Set();
+  const add = (id) => {
+    id = String(id || '').trim();
+    if (!id || seen.has(id)) return;
+    seen.add(id);
+    ids.push(id);
+  };
+  menuGroupsNow().forEach(group => add(group.id));
+  add('workspaces');
+  add('config');
+  document.querySelectorAll('.nav-group[data-group]').forEach(el => add(el.dataset.group));
+  return ids;
+}
+
+function writeMenuOpenMap(map) {
+  try { localStorage.setItem(MENU_OPEN_KEY, JSON.stringify(map)); } catch (err) { /* ignore */ }
+}
+
+function collapseOtherMenuGroups(keepId) {
+  const map = readMenuOpenMap();
+  listedMenuGroupIds().forEach(id => { map[id] = id === keepId; });
+  writeMenuOpenMap(map);
+  listedMenuGroupIds().forEach(id => paintMenuGroup(id, id === keepId));
+}
+
+function collapseMenuSections(groupId, keepSection) {
+  const map = readMenuOpenMap();
+  document.querySelectorAll('.nav-section[data-group="' + CSS.escape(groupId) + '"]').forEach(el => {
+    const section = el.dataset.section;
+    if (!section) return;
+    map[menuSectionKey(groupId, section)] = section === keepSection;
+  });
+  writeMenuOpenMap(map);
+  document.querySelectorAll('.nav-section[data-group="' + CSS.escape(groupId) + '"]').forEach(el => {
+    if (!el.dataset.section) return;
+    paintMenuSection(groupId, el.dataset.section, el.dataset.section === keepSection);
+  });
 }
 
 function setMenuGroupOpen(id, open) {
@@ -27870,13 +27988,6 @@ function setMenuGroupOpen(id, open) {
 function menuGroupsNow() {
   if (window.Menu) return Menu.normalizeMenuGroups(S.menuGroups);
   return Array.isArray(S.menuGroups) ? S.menuGroups : [];
-}
-
-function configSectionForPage(pageId) {
-  if (pageId === 'menu' || pageId === 'setup' || pageId === 'users-config') return 'general';
-  if (pageId === 'fields' || pageId === 'projects-config' || pageId === 'milestones-config' || pageId === 'releases-config' || pageId === 'sync-log' || pageId === 'connector') return 'app';
-  if (pageId === 'resource-teams' || pageId === 'resource-holidays' || pageId === 'resource-time') return 'planning';
-  return '';
 }
 
 function groupIdForPage(pageId) {
@@ -27902,34 +28013,15 @@ function menuSectionKey(groupId, section) {
 function isMenuSectionOpen(groupId, section) {
   const map = readMenuOpenMap();
   const key = menuSectionKey(groupId, section);
-  if (!Object.prototype.hasOwnProperty.call(map, key)) return true;
+  if (!Object.prototype.hasOwnProperty.call(map, key)) return false;
   return map[key] !== false;
-}
-
-function revealMenuSection(groupEl, groupId, section) {
-  if (!section || !groupEl) return;
-  if (!isMenuSectionOpen(groupId, section)) setMenuGroupOpen(menuSectionKey(groupId, section), true);
-  const sectionEl = groupEl.querySelector('.nav-section[data-section="' + CSS.escape(section) + '"]');
-  if (!sectionEl) return;
-  sectionEl.classList.remove('is-collapsed');
-  const sectionBtn = sectionEl.querySelector(':scope > .nav-section-toggle');
-  if (sectionBtn) sectionBtn.setAttribute('aria-expanded', 'true');
 }
 
 function revealMenuGroup(pageId) {
   const groupId = groupIdForPage(pageId);
-  if (!groupId) return;
-  if (!isMenuGroupOpen(groupId)) setMenuGroupOpen(groupId, true);
-  const el = document.querySelector('.nav-group[data-group="' + CSS.escape(groupId) + '"]');
-  if (!el) return;
-  el.classList.remove('is-collapsed');
-  const btn = el.querySelector(':scope > .nav-group-toggle');
-  if (btn) btn.setAttribute('aria-expanded', 'true');
-  const section = configSectionForPage(pageId)
-    || (getAllProjects().some(proj => proj.id === pageId)
-      ? 'projects'
-      : (window.Menu && Menu.insightPage(pageId) ? 'insights' : ''));
-  revealMenuSection(el, groupId, section);
+  if (!groupId || isMenuGroupOpen(groupId)) return;
+  setMenuGroupOpen(groupId, true);
+  paintMenuGroup(groupId, true);
 }
 
 function applyStoredMenuSection(groupId, section) {
@@ -27949,22 +28041,24 @@ function restoreMenuSections() {
 
 function toggleMenuSection(groupId, section) {
   const open = !isMenuSectionOpen(groupId, section);
-  setMenuGroupOpen(menuSectionKey(groupId, section), open);
-  const el = document.querySelector('.nav-section[data-group="' + CSS.escape(groupId) + '"][data-section="' + CSS.escape(section) + '"]');
-  if (!el) return;
-  el.classList.toggle('is-collapsed', !open);
-  const btn = el.querySelector(':scope > .nav-section-toggle');
-  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) {
+    setMenuGroupOpen(menuSectionKey(groupId, section), false);
+    paintMenuSection(groupId, section, false);
+    return;
+  }
+  collapseOtherMenuGroups(groupId);
+  collapseMenuSections(groupId, section);
 }
 
 function toggleMenuGroup(id) {
   const open = !isMenuGroupOpen(id);
-  setMenuGroupOpen(id, open);
-  const el = document.querySelector('.nav-group[data-group="' + CSS.escape(id) + '"]');
-  if (!el) return;
-  el.classList.toggle('is-collapsed', !open);
-  const btn = el.querySelector(':scope > .nav-group-toggle');
-  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) {
+    collapseOtherMenuGroups(id);
+    collapseMenuSections(id, '');
+    return;
+  }
+  setMenuGroupOpen(id, false);
+  paintMenuGroup(id, false);
 }
 
 function restoreMenuGroupToggles() {
@@ -28242,9 +28336,9 @@ function renderMenuSettings() {
 
 function renderMenuConfig() {
   const configSection = document.getElementById('menu-config-section');
-  if (configSection) configSection.hidden = !isAdmin();
+  if (configSection) configSection.hidden = !isSuperAdmin();
   renderMenuSettings();
-  if (!isAdmin()) return;
+  if (!isSuperAdmin()) return;
   if (!_menuDraft) _menuDraft = JSON.parse(JSON.stringify(menuGroupsNow()));
   const list = document.getElementById('menu-config-list');
   if (!list || !window.Menu) return;
@@ -28339,8 +28433,8 @@ function addMenuGroup() {
 
 async function saveMenuConfig() {
   const msg = document.getElementById('menu-config-msg');
-  if (!isAdmin()) {
-    if (msg) msg.textContent = 'Only an admin or superadmin can change the menu.';
+  if (!isSuperAdmin()) {
+    if (msg) msg.textContent = 'Only a superadmin can change the menu.';
     return;
   }
   if (!window.Menu) return;
@@ -28353,7 +28447,7 @@ async function saveMenuConfig() {
 }
 
 async function resetMenuConfig() {
-  if (!isAdmin()) return;
+  if (!isSuperAdmin()) return;
   if (!window.Menu) return;
   if (!confirm('Reset the menu to Delivery and Quality?')) return;
   _menuDraft = Menu.defaultMenuGroups();
@@ -29985,11 +30079,14 @@ async function scopeLockPost(path, body) {
 function paintScopeCommentCard(view) {
   const card = document.getElementById('scope-comment-card');
   if (!card) return;
+  const section = document.getElementById('setup-scope-section');
   if (!isSuperAdmin()) {
     card.hidden = true;
+    if (section) section.hidden = true;
     return;
   }
   card.hidden = false;
+  if (section) section.hidden = false;
   if (!view || view.error) return;
   const manual = document.querySelector('#scope-comment-card input[name="scope-lock-mode"][value="manual"]');
   const auto = document.querySelector('#scope-comment-card input[name="scope-lock-mode"][value="auto"]');
@@ -33346,6 +33443,7 @@ async function initApp() {
   bindJiraSearch();
   applyStoredMenuGroup('config');
   applyStoredMenuSection('config', 'general');
+  applyStoredMenuSection('config', 'jira');
   applyStoredMenuSection('config', 'app');
   applyStoredMenuSection('config', 'planning');
   checkProxy();

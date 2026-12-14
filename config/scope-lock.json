@@ -1,5 +1,5 @@
 {
-  "mode": "manual",
+  "mode": "auto",
   "mail": {
     "host": "",
     "port": 587,
@@ -212,7 +212,8 @@
         "P2P-2064",
         "P2P-2048",
         "P2P-2063",
-        "INC-570"
+        "INC-570",
+        "INC-555"
       ],
       "allow": [
         "FCO-734",
@@ -221,7 +222,8 @@
         "INC-592",
         "NFS-19979",
         "P2P-2168",
-        "INC-570"
+        "INC-570",
+        "INC-555"
       ]
     },
     "N2026.R2": {
@@ -232,23 +234,7 @@
       "allow": []
     }
   },
-  "pending": [
-    {
-      "id": "N2027.R1\nINC-555",
-      "release": "N2027.R1",
-      "key": "INC-555",
-      "type": "Enhancement",
-      "summary": "SPB : Add Contract ID and AG ID Filters to Posting Profile",
-      "addedBy": "Jira Automation",
-      "email": "jdmautomation@nakisa.com",
-      "accountId": "5ced2247cf8a1a0fc46a771a",
-      "parentKey": "INC-572",
-      "clearParent": true,
-      "scopeClose": "2026-11-05",
-      "detectedAt": "2026-12-14T03:22:13.315Z",
-      "addedAt": ""
-    }
-  ],
+  "pending": [],
   "log": [
     {
       "at": "2026-12-14T07:53:40.670Z",
@@ -415,6 +401,13 @@
       "at": "2026-12-14T08:00:50.677Z",
       "release": "N2027.R1",
       "key": "INC-570",
+      "action": "kept",
+      "detail": "Left on the release."
+    },
+    {
+      "at": "2026-12-14T08:13:32.356Z",
+      "release": "N2027.R1",
+      "key": "INC-555",
       "action": "kept",
       "detail": "Left on the release."
     }
