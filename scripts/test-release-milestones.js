@@ -169,13 +169,13 @@ assert.ok(savedReleases.some(release => release.name === 'Blank' && release.kind
 assert.ok(savedReleases.some(release => release.name === 'UnPlanned' && release.kind === 'unplanned' && release.sent === 'UnPlanned' && release.milestoneIds.length === 0));
 
 const dashboard = require('fs').readFileSync(require('path').join(__dirname, '..', 'dashboard.html'), 'utf8');
-assert.match(dashboard, /function toggleReleaseCard\(index\)/);
-assert.match(dashboard, /class="release-card\$\{collapsed \? ' is-collapsed' : ''\}"/);
-assert.match(dashboard, /class="release-card-toggle"[\s\S]*data-keep-enabled="true"[\s\S]*onclick="toggleReleaseCard\(\$\{index\}\)"/);
-assert.match(dashboard, /class="release-card-body"/);
-assert.match(dashboard, /\.release-card\.is-collapsed \.release-card-body \{ display: none; \}/);
-assert.match(dashboard, /const collapsed = !_expandedReleaseCards\.has\(releaseCardKey\(release, index\)\)/);
-assert.match(dashboard, /_expandedReleaseCards\.has\(previous\)/);
+assert.match(dashboard, /function openReleaseEditor\(index\)/);
+assert.match(dashboard, /function closeReleaseEditor\(\)/);
+assert.match(dashboard, /class="release-grid"/);
+assert.match(dashboard, /id="release-editor-root"/);
+assert.match(dashboard, /data-keep-enabled="true"[\s\S]*onclick="openReleaseEditor\(\$\{index\}\)"/);
+assert.match(dashboard, /class="release-grid-sent"/);
+assert.match(dashboard, /_releaseEditorIndex = 0/);
 assert.match(dashboard, /Without milestones/);
 assert.match(dashboard, /function ensureSpecialReleases\(\)/);
 assert.match(dashboard, /function openAddRelease\(\)/);
@@ -184,7 +184,7 @@ assert.match(dashboard, /function releaseSentValue\(release\)/);
 assert.match(dashboard, /function updateReleaseSent\(index, value\)/);
 assert.match(dashboard, /id="add-release-sent"/);
 assert.match(dashboard, /What is sent/);
-assert.match(dashboard, /_expandedReleaseCards\.add\(releaseCardKey\(created, 0\)\)/);
+assert.match(dashboard, /function shiftReleaseEditor\(insertedAt\)/);
 assert.match(dashboard, /isBuiltInRelease\(S\.releases\[index\]\)/);
 
 console.log('release milestone tests passed');

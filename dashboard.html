@@ -1698,25 +1698,55 @@ body.scope-chart-fs-active { overflow: hidden; }
 .ms-date { width:148px; padding:6px 8px; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); font-size:12px; font-family:inherit; }
 .ms-draft { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px; margin-bottom:10px; border:0.5px solid var(--border); border-radius:var(--radius); background:var(--bg); }
 .ms-draft .ms-draft-err { flex-basis:100%; font-size:12px; color:var(--red); min-height:0; }
-.release-card { border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; background: var(--bg2); }
-.release-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.release-card:not(.is-collapsed) .release-card-head { margin-bottom: 12px; }
-.release-card-toggle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: var(--radius); background: transparent; color: var(--text2); cursor: pointer; flex-shrink: 0; }
-.release-card-toggle:hover { background: var(--bg3); color: var(--text); }
-.release-card-chevron { width: 16px; height: 16px; transition: transform .15s ease; }
-.release-card.is-collapsed .release-card-chevron { transform: rotate(-90deg); }
-.release-card-name { flex: 1 1 220px; min-width: 0; padding: 8px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
-.release-card-meta { flex: 1 1 auto; font-size: 11px; color: var(--text3); white-space: nowrap; }
-.release-card-actions { display: flex; gap: 8px; flex-shrink: 0; margin-left: auto; }
-.release-card.is-collapsed .release-card-body { display: none; }
+.release-setup { max-width: 1240px; }
 .release-group + .release-group { margin-top: 22px; }
 .release-group-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
-.release-group-note { margin: 0 0 12px; font-size: 12px; color: var(--text3); line-height: 1.45; }
+.release-group-note { margin: 0 0 12px; font-size: 12px; color: var(--text2); line-height: 1.45; }
 .release-card-note { margin: 0; font-size: 12px; color: var(--text2); line-height: 1.5; }
-.release-card-name[readonly] { cursor: default; }
-.release-sent { display: flex; flex-direction: column; gap: 6px; max-width: 420px; }
-.release-sent label { font-size: 12px; font-weight: 600; color: var(--text); }
-.release-sent input { width: 100%; padding: 7px 10px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+.release-grid-wrap { overflow-x: auto; border: 0.5px solid var(--border); border-radius: var(--radius-lg); background: var(--bg); }
+.release-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.release-grid th { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: .04em; padding: 8px 12px; border-bottom: 0.5px solid var(--border); background: var(--bg2); text-align: left; white-space: nowrap; }
+.release-grid td { padding: 8px 12px; border-bottom: 0.5px solid var(--border); vertical-align: top; font-size: 13px; }
+.release-grid tbody tr:last-child td { border-bottom: none; }
+.release-grid tbody tr:hover td { background: var(--bg2); }
+.release-grid tbody tr.is-editing td { background: var(--blue-bg); }
+.release-grid-release { width: 168px; }
+.release-grid-patches-col { width: 148px; }
+.release-grid-actions { width: 1%; white-space: nowrap; text-align: right; }
+.release-grid td.release-grid-actions { text-align: right; }
+.release-grid-actions .btn { margin-left: 6px; }
+.release-grid-name,
+.release-grid-sent { width: 100%; min-width: 0; padding: 5px 8px; border: 0.5px solid transparent; border-radius: var(--radius); background: transparent; color: var(--text); font: inherit; font-size: 13px; }
+.release-grid-name { font-weight: 650; }
+.release-grid-name:hover,
+.release-grid-sent:hover,
+.release-grid-name:focus,
+.release-grid-sent:focus { border-color: var(--border2); background: var(--bg); }
+.release-grid-name:focus-visible,
+.release-grid-sent:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.release-grid-name[readonly] { cursor: default; font-weight: 650; }
+.release-grid-name[readonly]:hover,
+.release-grid-name[readonly]:focus { border-color: transparent; background: transparent; }
+.release-grid-sent { font-weight: 500; }
+.rel-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 280px; }
+.rel-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px 2px 6px; border: 0.5px solid var(--border); border-radius: 999px; background: var(--bg); font-size: 11px; line-height: 1.4; color: var(--text); }
+.rel-chip i { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.rel-chip-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; color: var(--text2); }
+.rel-chip-date { font-weight: 600; }
+.rel-chip.is-open .rel-chip-date { font-weight: 500; color: var(--text2); }
+.release-grid-patches { display: block; color: var(--text); line-height: 1.45; }
+.release-grid-muted { color: var(--text2); }
+.release-grid-empty { padding: 20px; text-align: center; color: var(--text2); font-size: 13px; border: 0.5px dashed var(--border); border-radius: var(--radius); }
+.release-editor-panel { position: fixed; z-index: 1601; top: 24px; left: 50%; transform: translateX(-50%); width: min(960px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px 20px; box-shadow: 0 18px 50px rgba(0,0,0,.22); }
+.release-editor-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.release-editor-head h2 { font-size: 16px; font-weight: 650; letter-spacing: -0.02em; margin: 0; }
+.release-editor-head p { margin: 4px 0 0; font-size: 12px; color: var(--text2); line-height: 1.45; max-width: 68ch; }
+.release-editor-section { margin-top: 18px; padding-top: 14px; border-top: 0.5px solid var(--border); }
+.release-editor-section h3 { margin: 0 0 4px; font-size: 13px; font-weight: 650; }
+.release-editor-panel .milestone-row { display: grid; grid-template-columns: 28px 28px 36px 42px minmax(120px, 1fr) max-content 148px max-content; align-items: center; }
+.release-editor-panel .milestone-row .ms-label-input { flex: none; width: 100%; min-width: 0; }
+.release-editor-panel .ms-origin { display: inline-flex; align-items: center; gap: 8px; }
+.release-editor-done:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .release-add-kind { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .release-add-kind label, .release-add-dates { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
 .release-add-copy { display: flex; flex-direction: column; gap: 8px; }
@@ -28939,20 +28969,18 @@ function normalizeAllReleasePatches() {
 }
 
 let _milestoneDraft = null;
-const _expandedReleaseCards = new Set();
+let _releaseEditorIndex = null;
+let _releaseEditorFocus = false;
 
-function releaseCardKey(release, index) {
-  const name = String(release && release.name || '').trim();
-  return name || ('release-' + index);
+function shiftReleaseEditor(insertedAt) {
+  if (_releaseEditorIndex == null) return;
+  if (_releaseEditorIndex >= insertedAt) _releaseEditorIndex += 1;
 }
 
-function releaseCardCounts(release) {
-  if (isMilestoneFreeRelease(release)) return 'No milestones';
-  const milestones = Array.isArray(release && release.milestoneIds) ? release.milestoneIds.length : 0;
-  const patches = Array.isArray(release && release.patches) ? release.patches.filter(Boolean).length : 0;
-  const milestoneLabel = milestones === 1 ? '1 milestone' : milestones + ' milestones';
-  const patchLabel = patches === 1 ? '1 patch' : patches + ' patches';
-  return milestoneLabel + ' · ' + patchLabel;
+function dropReleaseEditor(removedAt) {
+  if (_releaseEditorIndex == null) return;
+  if (_releaseEditorIndex === removedAt) _releaseEditorIndex = null;
+  else if (_releaseEditorIndex > removedAt) _releaseEditorIndex -= 1;
 }
 
 function releaseSentHint(release) {
@@ -28960,31 +28988,45 @@ function releaseSentHint(release) {
   return 'Jira is queried with ' + clause + '. Leave this empty for tickets that have no fixVersion.';
 }
 
-function releaseSentField(release, index) {
-  return `
-    <div class="release-sent">
-      <label for="release-sent-${index}">What is sent</label>
-      <input id="release-sent-${index}" type="text" maxlength="80" value="${esc(releaseSentValue(release))}" placeholder="Leave empty for tickets with no fixVersion" aria-label="What is sent" onchange="updateReleaseSent(${index}, this.value)">
-      <p class="release-card-note">${esc(releaseSentHint(release))}</p>
-    </div>`;
+function releaseNameField(release, index) {
+  const builtIn = isBuiltInRelease(release);
+  if (builtIn) {
+    return `<input class="release-grid-name" type="text" value="${esc(release.name || '')}" readonly aria-readonly="true" title="This name stays fixed.">`;
+  }
+  return `<input class="release-grid-name" type="text" value="${esc(release.name || '')}" placeholder="Release name" aria-label="Release name" onchange="updateReleaseName(${index}, this.value)">`;
 }
 
-function toggleReleaseCard(index) {
-  const release = S.releases && S.releases[index];
-  const card = document.getElementById('release-card-' + index);
-  if (!release || !card) return;
-  const key = releaseCardKey(release, index);
-  const collapsed = _expandedReleaseCards.has(key);
-  if (collapsed) _expandedReleaseCards.delete(key);
-  else _expandedReleaseCards.add(key);
-  card.classList.toggle('is-collapsed', collapsed);
-  const btn = card.querySelector('.release-card-toggle');
-  if (!btn) return;
-  const name = String(release.name || '').trim() || 'this release';
-  const label = (collapsed ? 'Expand ' : 'Collapse ') + name;
-  btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-  btn.title = label;
-  btn.setAttribute('aria-label', label);
+function formatMilestoneChipDate(iso) {
+  const match = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return '';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const month = months[Number(match[2]) - 1];
+  if (!month) return '';
+  return Number(match[3]) + ' ' + month + ' ' + match[1].slice(2);
+}
+
+function releaseMilestoneChips(release) {
+  const catalog = getMilestones();
+  const defs = (typeof ReleaseMilestones !== 'undefined')
+    ? ReleaseMilestones.releaseMilestoneDefs(release, catalog)
+    : [];
+  if (!defs.length) return '<span class="release-grid-muted">None</span>';
+  return `<div class="rel-chips">${defs.map(milestone => {
+    const date = (release.milestones && release.milestones[milestone.id]) || '';
+    const color = (typeof ReleaseMilestones !== 'undefined')
+      ? ReleaseMilestones.safeColor(milestone.color)
+      : (milestone.color || '#888888');
+    const short = formatMilestoneChipDate(date);
+    const full = milestone.fullName || milestone.label || milestone.id;
+    const title = date ? (full + ' · ' + date) : (full + ' · no date');
+    return `<span class="rel-chip${short ? '' : ' is-open'}" title="${esc(title)}"><i style="background:${esc(color)}"></i><span class="rel-chip-id">${esc(milestone.id)}</span><span class="rel-chip-date">${short ? esc(short) : 'No date'}</span></span>`;
+  }).join('')}</div>`;
+}
+
+function releasePatchCell(release) {
+  const patches = Array.isArray(release.patches) ? release.patches.filter(Boolean) : [];
+  if (!patches.length) return '<span class="release-grid-muted">None</span>';
+  return `<span class="release-grid-patches">${patches.map(name => esc(name)).join('<br>')}</span>`;
 }
 
 function normalizeAllReleaseMilestones() {
@@ -29049,7 +29091,7 @@ async function renderReleasesConfig() {
   await loadReleasesConfig();
 
   container.innerHTML = `
-    <div class="setup-wrap" style="max-width: 980px;">
+    <div class="setup-wrap release-setup">
       <div class="card">
         <h2>Release Management</h2>
         <p class="desc">
@@ -29076,6 +29118,7 @@ async function renderReleasesConfig() {
           </button>
         </div>
         <div id="releases-list"></div>
+        <div id="release-editor-root" hidden></div>
         <div id="add-release-root" hidden>
           <div class="ws-create-backdrop" onclick="closeAddRelease()"></div>
           <form class="ws-create-panel" role="dialog" aria-modal="true" aria-labelledby="add-release-title" onsubmit="submitAddRelease(event)">
@@ -29147,73 +29190,52 @@ async function renderMilestonesConfig() {
   renderMilestonesList();
 }
 
-function releaseCardHtml(release, index) {
+function releaseRowActions(release, index) {
+  const builtIn = isBuiltInRelease(release);
+  const free = isMilestoneFreeRelease(release);
+  const name = String(release.name || '').trim() || 'this release';
+  const edit = free ? '' : `
+            <button class="btn btn-sm" type="button" data-keep-enabled="true" onclick="openReleaseEditor(${index})" title="Edit milestones and patches">Edit</button>`;
+  const mutate = builtIn ? '' : `
+            <button class="btn btn-sm" type="button" onclick="duplicateRelease(${index})" title="Duplicate this release">Duplicate</button>
+            <button class="btn btn-sm" type="button" onclick="deleteRelease(${index})" style="color: var(--red);" title="Delete ${esc(name)}">Delete</button>`;
+  return `<td class="release-grid-actions">${edit}${mutate}</td>`;
+}
+
+function releaseGridRow(release, index) {
   if (typeof ReleaseMilestones !== 'undefined') {
     ReleaseMilestones.ensureReleaseMilestoneSet(release, getMilestones());
   }
   if (!isMilestoneFreeRelease(release)) normalizeReleasePatches(release);
-  const collapsed = !_expandedReleaseCards.has(releaseCardKey(release, index));
-  const releaseName = String(release.name || '').trim() || 'this release';
-  const toggleLabel = (collapsed ? 'Expand ' : 'Collapse ') + releaseName;
-  const free = isMilestoneFreeRelease(release);
-  const builtIn = isBuiltInRelease(release);
-  const nameField = builtIn
-    ? `<input class="release-card-name" type="text" value="${esc(release.name || '')}" readonly aria-readonly="true" title="This name stays fixed.">`
-    : `<input class="release-card-name" type="text" value="${esc(release.name || '')}" placeholder="Release name" onchange="updateReleaseName(${index}, this.value)">`;
-  const actions = builtIn ? '' : `
-          <div class="release-card-actions">
-            <button class="btn btn-sm" onclick="duplicateRelease(${index})" title="Duplicate this release">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-              </svg>
-              Duplicate
-            </button>
-            <button class="btn btn-sm" onclick="deleteRelease(${index})" style="color: var(--red);">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3 6 5 6 21 6"/>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-              </svg>
-              Delete
-            </button>
-          </div>`;
-  const body = free
-    ? releaseSentField(release, index)
-    : `${renderReleaseMilestoneEditor(release, index)}
-          <div style="margin-top:16px;padding-top:14px;border-top:0.5px solid var(--border);">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
-              <div>
-                <div style="font-size:12px;font-weight:600;">Patch releases</div>
-                <div style="font-size:11px;color:var(--text3);line-height:1.4;">Names only — used as extra Jira fixVersion values. No milestone dates.</div>
-              </div>
-              <button class="btn btn-sm" type="button" onclick="addPatchRelease(${index})">+ Add patch</button>
-            </div>
-            ${renderPatchReleaseList(release, index)}
-          </div>`;
+  const editing = _releaseEditorIndex === index ? ' class="is-editing"' : '';
+  if (isMilestoneFreeRelease(release)) {
+    return `
+      <tr${editing} id="release-row-${index}">
+        <td class="release-grid-release">${releaseNameField(release, index)}</td>
+        <td>
+          <input id="release-sent-${index}" class="release-grid-sent" type="text" maxlength="80" value="${esc(releaseSentValue(release))}" placeholder="No fixVersion" aria-label="What is sent for ${esc(release.name || 'release')}" title="${esc(releaseSentHint(release))}" onchange="updateReleaseSent(${index}, this.value)">
+        </td>
+        ${releaseRowActions(release, index)}
+      </tr>`;
+  }
   return `
-      <div class="release-card${collapsed ? ' is-collapsed' : ''}" id="release-card-${index}">
-        <div class="release-card-head">
-          <button
-            class="release-card-toggle"
-            type="button"
-            data-keep-enabled="true"
-            aria-expanded="${collapsed ? 'false' : 'true'}"
-            aria-controls="release-card-body-${index}"
-            title="${esc(toggleLabel)}"
-            aria-label="${esc(toggleLabel)}"
-            onclick="toggleReleaseCard(${index})"
-          >
-            <svg class="release-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          ${nameField}
-          <span class="release-card-meta">${esc(releaseCardCounts(release))}</span>
-          ${actions}
-        </div>
-        <div class="release-card-body" id="release-card-body-${index}">
-          ${body}
-        </div>
-      </div>
-    `;
+      <tr${editing} id="release-row-${index}">
+        <td class="release-grid-release">${releaseNameField(release, index)}</td>
+        <td>${releaseMilestoneChips(release)}</td>
+        <td class="release-grid-patches-col">${releasePatchCell(release)}</td>
+        ${releaseRowActions(release, index)}
+      </tr>`;
+}
+
+function releaseGridTable(headers, rows, emptyText) {
+  if (!rows.length) return `<div class="release-grid-empty">${emptyText}</div>`;
+  return `
+    <div class="release-grid-wrap">
+      <table class="release-grid">
+        <thead><tr>${headers}</tr></thead>
+        <tbody>${rows.join('')}</tbody>
+      </table>
+    </div>`;
 }
 
 function renderReleasesList() {
@@ -29225,25 +29247,99 @@ function renderReleasesList() {
   const free = [];
   S.releases.forEach((release, index) => {
     if (!release || !release.name) return;
-    (isMilestoneFreeRelease(release) ? free : market).push(releaseCardHtml(release, index));
+    (isMilestoneFreeRelease(release) ? free : market).push(releaseGridRow(release, index));
   });
 
-  const marketHtml = market.length
-    ? market.join('')
-    : `<div style="padding: 20px; text-align: center; color: var(--text3); font-size: 13px;">No releases with milestones yet.</div>`;
   container.innerHTML = `
     <section class="release-group">
       <h3 class="release-group-title">With milestones</h3>
-      <p class="release-group-note">Name, milestone dates, and patch names for a market release.</p>
-      ${marketHtml}
+      <p class="release-group-note">Dates stay on the grid. Edit opens milestones and patch names.</p>
+      ${releaseGridTable(
+        '<th>Release</th><th>Milestones</th><th>Patches</th><th class="release-grid-actions">Actions</th>',
+        market,
+        'No releases with milestones yet.'
+      )}
     </section>
     <section class="release-group">
       <h3 class="release-group-title">Without milestones</h3>
       <p class="release-group-note">What is sent is the fixVersion Jira is queried with. Leave it empty for tickets with no fixVersion.</p>
-      ${free.join('')}
+      ${releaseGridTable(
+        '<th>Release</th><th>What is sent</th><th class="release-grid-actions">Actions</th>',
+        free,
+        'No releases without milestones yet.'
+      )}
     </section>
   `;
+  renderReleaseEditor();
   lockConfigControls(document.getElementById('page-releases-config'));
+}
+
+function openReleaseEditor(index) {
+  const release = S.releases && S.releases[index];
+  if (!release || isMilestoneFreeRelease(release)) return;
+  _releaseEditorIndex = index;
+  _releaseEditorFocus = true;
+  renderReleasesList();
+}
+
+function closeReleaseEditor() {
+  if (_releaseEditorIndex == null) return;
+  _releaseEditorIndex = null;
+  _releaseEditorFocus = false;
+  const root = document.getElementById('release-editor-root');
+  if (!root) return;
+  root.hidden = true;
+  root.innerHTML = '';
+  document.querySelectorAll('#releases-list tr.is-editing').forEach(row => row.classList.remove('is-editing'));
+}
+
+function renderReleaseEditor() {
+  const root = document.getElementById('release-editor-root');
+  if (!root) return;
+  const index = _releaseEditorIndex;
+  const release = index != null && S.releases ? S.releases[index] : null;
+  if (!release || isMilestoneFreeRelease(release)) {
+    root.hidden = true;
+    root.innerHTML = '';
+    return;
+  }
+  if (typeof ReleaseMilestones !== 'undefined') {
+    ReleaseMilestones.ensureReleaseMilestoneSet(release, getMilestones());
+  }
+  normalizeReleasePatches(release);
+  const scroller = root.querySelector('.release-editor-panel');
+  const scrollTop = scroller ? scroller.scrollTop : 0;
+  const name = String(release.name || '').trim() || 'Release';
+  root.hidden = false;
+  root.innerHTML = `
+    <div class="ws-create-backdrop" onclick="closeReleaseEditor()"></div>
+    <div class="release-editor-panel" role="dialog" aria-modal="true" aria-labelledby="release-editor-title">
+      <div class="release-editor-head">
+        <div>
+          <h2 id="release-editor-title">${esc(name)}</h2>
+          <p>Change milestone dates, the milestone list, and patch names. The release name is edited in the grid.</p>
+        </div>
+        <button type="button" class="btn btn-sm release-editor-done" data-keep-enabled="true" onclick="closeReleaseEditor()">Done</button>
+      </div>
+      ${renderReleaseMilestoneEditor(release, index)}
+      <div class="release-editor-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;">
+          <div>
+            <h3>Patch releases</h3>
+            <div style="font-size:12px;color:var(--text2);line-height:1.4;">Names only. They are extra Jira fixVersion values, with no milestone dates.</div>
+          </div>
+          <button class="btn btn-sm" type="button" onclick="addPatchRelease(${index})">Add patch</button>
+        </div>
+        ${renderPatchReleaseList(release, index)}
+      </div>
+    </div>`;
+  const next = root.querySelector('.release-editor-panel');
+  if (next) next.scrollTop = scrollTop;
+  if (_releaseEditorFocus) {
+    _releaseEditorFocus = false;
+    const done = root.querySelector('.release-editor-done');
+    if (done) done.focus();
+  }
 }
 
 function milestoneDraftPrefix(type, releaseIndex) {
@@ -29304,8 +29400,8 @@ function renderReleaseMilestoneEditor(release, index) {
             <span class="ms-id">${esc(milestone.id)}</span>
             <input class="ms-label-input" type="text" value="${esc(milestone.label)}" onchange="${fieldFn}(${index}, ${milestoneIndex}, 'label', this.value)">
             ${local
-              ? `<span class="ms-local-tag">This release</span><button class="btn btn-sm" type="button" onclick="addReleaseMilestoneToDefault(${index}, ${milestoneIndex})">Add to default</button>`
-              : '<span class="ms-default-tag">Default</span>'}
+              ? `<span class="ms-origin"><span class="ms-local-tag">This release</span><button class="btn btn-sm" type="button" onclick="addReleaseMilestoneToDefault(${index}, ${milestoneIndex})">Add to default</button></span>`
+              : '<span class="ms-origin"><span class="ms-default-tag">Default</span></span>'}
             <input class="ms-date" type="date" value="${esc(date)}" onchange="updateMilestone(${index}, ${milestoneIndex}, this.value)">
             <button class="btn btn-sm" type="button" style="color:var(--red)" onclick="removeReleaseMilestone(${index}, ${milestoneIndex})">Remove</button>
           </div>`;
@@ -29523,14 +29619,18 @@ async function submitAddRelease(event) {
   }
   if (!created.patches) created.patches = [];
   S.releases.unshift(created);
-  _expandedReleaseCards.add(releaseCardKey(created, 0));
+  shiftReleaseEditor(0);
+  if (withMilestones) {
+    _releaseEditorIndex = 0;
+    _releaseEditorFocus = true;
+  }
   closeAddRelease();
   const saved = await saveReleasesConfig();
   showSaveMessage(saved);
   renderReleasesList();
   updateGlobalReleaseSelector();
-  const card = document.getElementById('release-card-0');
-  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const row = document.getElementById('release-row-0');
+  if (row) row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 async function duplicateRelease(index) {
@@ -29542,12 +29642,13 @@ async function duplicateRelease(index) {
   duplicate.patches = [];
   
   S.releases.unshift(duplicate);
+  shiftReleaseEditor(0);
   const saved = await saveReleasesConfig();
   showSaveMessage(saved);
   renderReleasesList();
   updateGlobalReleaseSelector();
-  const card = document.getElementById('release-card-0');
-  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const row = document.getElementById('release-row-0');
+  if (row) row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 async function deleteRelease(index) {
@@ -29555,7 +29656,8 @@ async function deleteRelease(index) {
   
   const releaseName = S.releases[index].name || 'this release';
   if (!confirm(`Delete ${releaseName}? This cannot be undone.`)) return;
-  
+
+  dropReleaseEditor(index);
   S.releases.splice(index, 1);
   S.activeReleases = sanitizeSelectedReleaseNames((S.activeReleases || []).filter(name => name !== releaseName));
   if (S.categoryReleases && typeof S.categoryReleases === 'object') {
@@ -29590,20 +29692,10 @@ async function updateReleaseSent(index, value) {
 
 async function updateReleaseName(index, value) {
   if (!S.releases || !S.releases[index] || isBuiltInRelease(S.releases[index])) return;
-  const previous = releaseCardKey(S.releases[index], index);
   S.releases[index].name = value;
-  const next = releaseCardKey(S.releases[index], index);
-  if (previous !== next && _expandedReleaseCards.has(previous)) {
-    _expandedReleaseCards.delete(previous);
-    _expandedReleaseCards.add(next);
-  }
-  const card = document.getElementById('release-card-' + index);
-  const btn = card && card.querySelector('.release-card-toggle');
-  if (btn) {
-    const collapsed = card.classList.contains('is-collapsed');
-    const label = (collapsed ? 'Expand ' : 'Collapse ') + (String(value || '').trim() || 'this release');
-    btn.title = label;
-    btn.setAttribute('aria-label', label);
+  const title = document.getElementById('release-editor-title');
+  if (title && _releaseEditorIndex === index) {
+    title.textContent = String(value || '').trim() || 'Release';
   }
   const saved = await saveReleasesConfig();
   showSaveMessage(saved);
@@ -32268,6 +32360,8 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   const addRelease = document.getElementById('add-release-root');
   if (addRelease && !addRelease.hidden) { closeAddRelease(); return; }
+  const releaseEditor = document.getElementById('release-editor-root');
+  if (releaseEditor && !releaseEditor.hidden) { closeReleaseEditor(); return; }
   const create = document.getElementById('ws-create-root');
   if (create && !create.hidden) { closeCreateWorkspace(); return; }
   const share = document.getElementById('ws-share-root');
