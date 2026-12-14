@@ -30282,42 +30282,23 @@ function syncLogTicketResult(item) {
   return 'Failed';
 }
 
-function syncLogProjectKey(item) {
-  const key = String(item && item.key || '');
-  const dash = key.indexOf('-');
-  return dash > 0 ? key.slice(0, dash).toUpperCase() : '';
-}
-
-function syncLogLockDate(releaseName, projectKey) {
-  const release = (S.releases || []).find(item => item && item.name === releaseName);
-  if (!release) return '';
-  return scopeLockEffectiveDate(release, projectKey || '');
-}
-
-function syncLogIsAfterClose(releaseName, addedAt, projectKey) {
-  const lockDate = syncLogLockDate(releaseName, projectKey);
-  const day = String(addedAt || '').slice(0, 10);
-  if (!lockDate || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return true;
-  return day >= lockDate;
-}
-
 function syncLogLateItems(run) {
-  return (Array.isArray(run && run.items) ? run.items : []).filter(item => syncLogIsAfterClose(item.release, item.addedAt, syncLogProjectKey(item)));
+  return Array.isArray(run && run.items) ? run.items : [];
 }
 
-function syncLogTicketRow(item, jobName, late) {
+function syncLogTicketRow(item, jobName) {
   return {
     key: item.key,
     job: jobName || item.release || '',
-    list: late ? 'After scope close' : 'New',
+    list: 'After scope close',
     type: item.type || '',
     summary: item.summary || '',
     addedBy: item.addedBy || '',
     added: item.addedAt || '',
-    result: late ? syncLogTicketResult(item) : '',
-    status: late ? item.status : '',
-    id: late ? item.id : '',
-    detail: late ? (item.detail || '') : '',
+    result: syncLogTicketResult(item),
+    status: item.status,
+    id: item.id,
+    detail: item.detail || '',
   };
 }
 
@@ -30352,14 +30333,14 @@ function syncLogTickets(run) {
       const id = (item.release || '') + '\n' + item.key;
       if (seen.has(id)) return;
       seen.add(id);
-      rows.push(syncLogTicketRow(item, jobName, syncLogIsAfterClose(item.release, item.addedAt, syncLogProjectKey(item))));
+      rows.push(syncLogTicketRow(item, jobName));
     });
   });
   (run.items || []).forEach(item => {
     const id = (item.release || '') + '\n' + item.key;
     if (seen.has(id)) return;
     seen.add(id);
-    rows.push(syncLogTicketRow(item, item.release || '', syncLogIsAfterClose(item.release, item.addedAt, syncLogProjectKey(item))));
+    rows.push(syncLogTicketRow(item, item.release || ''));
   });
   rows.forEach(row => {
     row.text = [row.key, row.job, row.list, row.type, row.summary, row.addedBy, row.result, formatAddedAt(row.added)].join(' ').toLowerCase();

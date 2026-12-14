@@ -287,6 +287,8 @@ assert.match(dashboard, /function scopeLockProjectsFor\(release\)/);
 assert.match(dashboard, /data-project=/);
 assert.match(dashboard, /function scopeLockAsOfChange\(input\)/);
 assert.match(dashboard, /function syncLogLateItems\(run\)/);
+assert.doesNotMatch(dashboard, /function syncLogIsAfterClose/);
+assert.doesNotMatch(dashboard, /function syncLogLockDate/);
 assert.match(dashboard, /syncLogScopeLabel\(syncLogLateItems\(run\)\)/);
 assert.match(dashboard, /function scopeLockGridAction\(button\)/);
 assert.doesNotMatch(dashboard, /scope-lock-director/);
