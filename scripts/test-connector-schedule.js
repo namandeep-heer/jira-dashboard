@@ -8,7 +8,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { dueReleases, effectiveJql, listSyncProjects } = require('../lib/connector-jobs');
+const { buildJobs, dueReleases, effectiveJql, listSyncProjects, skipReason } = require('../lib/connector-jobs');
 const { createConnectorSchedule } = require('../lib/connector-schedule');
 
 const state = {
@@ -28,9 +28,39 @@ const state = {
 const projects = listSyncProjects(state);
 assert.ok(projects.some(project => project.key === 'NFS'));
 assert.ok(projects.some(project => project.key === 'BUGS' && project.excludeRelease));
-const jql = effectiveJql(state, projects.find(project => project.key === 'NFS'), 'N2026.R2');
+const nfs = projects.find(project => project.key === 'NFS');
+const jql = effectiveJql(state, nfs, 'N2026.R2');
 assert.ok(jql.includes('fixVersion = N2026.R2'));
 assert.ok(!jql.toLowerCase().includes('fixversion is empty'));
+state.connector.versionSync = { 'patches:N2026.R2': ['NFS'] };
+const patchOnly = effectiveJql(state, nfs, 'N2026.R2');
+assert.ok(patchOnly.includes('fixVersion = N2026.R2.P1'));
+assert.ok(!patchOnly.includes('fixVersion = N2026.R2 ') && !patchOnly.includes('fixVersion in (N2026.R2'));
+state.connector.versionSync = { 'N2026.R2.P1': ['NFS'] };
+const legacyPatch = effectiveJql(state, nfs, 'N2026.R2');
+assert.ok(legacyPatch.includes('fixVersion = N2026.R2.P1'));
+state.connector.versionSync = {};
+assert.strictEqual(skipReason(state, nfs, 'N2026.R2'), 'not-enabled');
+state.connector.versionSync = { 'patches:N2026.R2': ['NFS'] };
+const patchMember = Object.assign({}, nfs, { releases: [] });
+assert.strictEqual(skipReason(state, patchMember, 'N2026.R2'), '');
+assert.ok(effectiveJql(state, patchMember, 'N2026.R2').includes('fixVersion = N2026.R2.P1'));
+state.connector.versionSync = { 'N2026.R2': ['NFS'], 'patches:N2026.R2': ['NFS'] };
+const scoped = buildJobs(state, ['N2026.R2', 'patches:N2026.R2'], ['NFS']).filter(job => job.project.key === 'NFS');
+const marketJob = scoped.find(job => job.release === 'N2026.R2');
+const patchJob = scoped.find(job => job.release === 'patches:N2026.R2');
+assert.strictEqual(marketJob.scope, 'market');
+assert.strictEqual(marketJob.cacheRelease, 'N2026.R2');
+assert.ok(marketJob.jql.includes('fixVersion = N2026.R2'));
+assert.ok(!marketJob.jql.includes('P1'));
+assert.strictEqual(patchJob.scope, 'patch');
+assert.strictEqual(patchJob.label, 'N2026.R2 Patches (All)');
+assert.ok(patchJob.jql.includes('fixVersion = N2026.R2.P1'));
+assert.ok(!patchJob.jql.includes('fixVersion = N2026.R2 ') && !patchJob.jql.includes('fixVersion in (N2026.R2'));
+const both = effectiveJql(state, nfs, 'N2026.R2');
+assert.ok(both.includes('N2026.R2.P1'));
+assert.ok(both.includes('fixVersion in (N2026.R2,'));
+delete state.connector.versionSync;
 assert.deepStrictEqual(dueReleases(state, Date.now()), ['N2026.R2']);
 state.connector.lastRun['N2026.R2'] = Date.now();
 assert.deepStrictEqual(dueReleases(state, Date.now()), []);
@@ -44,18 +74,23 @@ const schedule = createConnectorSchedule({
     state.connector.lastSync = next.connector.lastSync;
     state.releaseCache = next.releaseCache;
   },
-  jira: async (method, apiPath) => {
+  jira: async (method, apiPath, body) => {
     if (method === 'POST' && apiPath === '/rest/api/3/search/jql') {
       searches += 1;
+      const patch = String(body && body.jql || '').includes('P1');
       return {
         ok: true,
         status: 200,
         json: {
           isLast: true,
           issues: [{
-            id: '1',
-            key: 'NFS-1',
-            fields: { summary: 'One', status: { name: 'Closed' } },
+            id: patch ? '2' : '1',
+            key: patch ? 'NFS-2' : 'NFS-1',
+            fields: {
+              summary: patch ? 'Patch' : 'One',
+              status: { name: 'Closed' },
+              fixVersions: [{ name: patch ? 'N2026.R2.P1' : 'N2026.R2' }],
+            },
           }],
         },
       };
@@ -93,6 +128,16 @@ async function main() {
   await schedule.tick();
   assert.strictEqual(searches, 1, 'a browser hold must not start another server sync');
   schedule.release();
+
+  state.connector.versionSync = { 'N2026.R2': ['NFS'], 'patches:N2026.R2': ['NFS'] };
+  state.connector.patchRowsScheduled = true;
+  state.connector.lastRun = {};
+  state.releaseCache = {};
+  await schedule.run({ mode: 'schedule', releases: ['N2026.R2'], projects: ['NFS'] });
+  await schedule.run({ mode: 'schedule', releases: ['patches:N2026.R2'], projects: ['NFS'] });
+  const cached = state.releaseCache['N2026.R2'].NFS.issues.map(issue => issue.key).sort();
+  assert.deepStrictEqual(cached, ['NFS-1', 'NFS-2']);
+  assert.ok(!state.releaseCache['patches:N2026.R2']);
   console.log('connector-schedule: ok');
 }
 
@@ -106,6 +151,14 @@ const dashboard = fs.readFileSync(path.join(__dirname, '..', 'dashboard.html'), 
 assert.ok(proxy.includes("app.get('/api/connector/schedule'"));
 assert.ok(proxy.includes('connectorSchedule.start()'));
 assert.ok(dashboard.includes('function pullConnectorSchedule'));
+assert.ok(dashboard.includes('/lib/connector-windows.js'));
+assert.ok(proxy.includes("/lib/connector-windows.js"));
+assert.ok(dashboard.includes('id="sync-grid"'));
+assert.ok(dashboard.includes('id="schedule-popup"'));
+assert.ok(dashboard.includes('function openSchedulePopup'));
+assert.ok(dashboard.includes('function projectsForScheduleRow'));
+assert.ok(dashboard.includes('N2026.R2 Patches (All)') === false);
+assert.ok(dashboard.includes("release.name + ' Patches (All)'"));
 assert.ok(dashboard.includes('Scheduled sync runs once on this server.'));
 assert.ok(!dashboard.includes('function runDueConnectorSchedules'));
 assert.ok(!dashboard.includes('setInterval(runDueConnectorSchedules'));

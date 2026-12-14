@@ -1,6 +1,24 @@
 {
   "users": [
-    { "email": "namandeep.heer@nakisa.com", "role": "user" },
-    { "email": "kaveh.vakili@nakisa.com", "role": "admin" }
+    {
+      "email": "asad.khalid@nakisa.com",
+      "role": "admin"
+    },
+    {
+      "email": "habib.faid@nakisa.com",
+      "role": "admin"
+    },
+    {
+      "email": "kaveh.vakili@nakisa.com",
+      "role": "admin"
+    },
+    {
+      "email": "minh.vu@nakisa.com",
+      "role": "admin"
+    },
+    {
+      "email": "namandeep.heer@nakisa.com",
+      "role": "superadmin"
+    }
   ]
 }

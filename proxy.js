@@ -323,6 +323,12 @@ app.get('/lib/default-projects.js', (req, res) => {
   res.sendFile(path.join(ROOT, 'lib', 'default-projects.js'));
 });
 
+app.get('/lib/connector-windows.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('application/javascript');
+  res.sendFile(path.join(ROOT, 'lib', 'connector-windows.js'));
+});
+
 // ── Health check endpoint ─────────────────────────────────────────────────────
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'Proxy is running' });

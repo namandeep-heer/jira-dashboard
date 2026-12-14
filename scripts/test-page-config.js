@@ -227,7 +227,7 @@ assert.ok(resourcePages.writeFromState({ resources: { teams: [], holidays: [], t
 assert.deepStrictEqual(JSON.parse(fs.readFileSync(resourceFile, 'utf8')).teams, []);
 
 const existingConfig = {
-  connector: { releases: ['A'], projects: ['P'], scheduleReleases: ['A'], scheduleEnabled: true, intervals: { A: 60 } },
+  connector: { releases: ['A'], projects: ['P'], scheduleReleases: ['A'], scheduleEnabled: true, intervals: { A: 60 }, scheduleWindows: [{ id: 'w1', days: [1, 2, 3, 4, 5], start: '06:00', end: '18:00', everyMinutes: 5, applyTo: 'all', releases: [] }], scheduleProjects: ['P'] },
   customProjects: [{ key: 'X' }],
   projectSettings: { X: { jql: 'project = X', enabled: true } },
   releases: [{ name: 'A' }],
@@ -238,6 +238,8 @@ const existingConfig = {
 const incomingConfig = JSON.parse(JSON.stringify(existingConfig));
 incomingConfig.connector.releases = ['B'];
 incomingConfig.connector.scheduleEnabled = false;
+existingConfig.connector.versionSync = { A: ['P'] };
+incomingConfig.connector.versionSync = { B: ['Q'] };
 incomingConfig.projectSettings.X.jql = 'changed';
 incomingConfig.releases = [];
 incomingConfig.milestones = [];
@@ -246,6 +248,9 @@ incomingConfig.customIds = {};
 const keptConfig = retainAdminConfig(existingConfig, incomingConfig, { role: 'admin', email: 'admin@example.com' });
 assert.deepStrictEqual(keptConfig.connector.releases, ['A']);
 assert.strictEqual(keptConfig.connector.scheduleEnabled, true);
+assert.strictEqual(keptConfig.connector.scheduleWindows[0].id, 'w1');
+assert.deepStrictEqual(keptConfig.connector.scheduleProjects, ['P']);
+assert.deepStrictEqual(keptConfig.connector.versionSync, { A: ['P'] });
 assert.strictEqual(keptConfig.projectSettings.X.jql, 'project = X');
 assert.strictEqual(keptConfig.releases[0].name, 'A');
 assert.strictEqual(keptConfig.milestones[0].id, 'm1');

@@ -24,7 +24,10 @@
     "Blank": 1440,
     "UnPlanned": 1440,
     "N2027.R2": 1440,
-    "PatchRequested": 1440
+    "PatchRequested": 1440,
+    "patches:N2027.R2": 1440,
+    "patches:N2027.R1": 15,
+    "patches:N2026.R2": 1440
   },
   "scheduleEnabled": true,
   "scheduleReleases": [
@@ -32,7 +35,331 @@
     "UnPlanned",
     "PatchRequested",
     "N2027.R2",
+    "patches:N2027.R2",
     "N2027.R1",
-    "N2026.R2"
-  ]
+    "patches:N2027.R1",
+    "N2026.R2",
+    "patches:N2026.R2"
+  ],
+  "scheduleWindows": [
+    {
+      "id": "wmxn2afvx8lhn",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
+      ],
+      "start": "00:00",
+      "end": "00:00",
+      "everyMinutes": 1440,
+      "applyTo": "selected",
+      "releases": [
+        "Blank"
+      ]
+    },
+    {
+      "id": "wmxn2b9ck18nw",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        0
+      ],
+      "start": "00:00",
+      "end": "00:00",
+      "everyMinutes": 1440,
+      "applyTo": "selected",
+      "releases": [
+        "PatchRequested"
+      ]
+    },
+    {
+      "id": "wmxn50hxq5ydg",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "06:00",
+      "end": "18:00",
+      "everyMinutes": 5,
+      "applyTo": "selected",
+      "releases": [
+        "N2027.R1"
+      ]
+    },
+    {
+      "id": "wmxn50hxq4tp8",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "18:00",
+      "end": "06:00",
+      "everyMinutes": 240,
+      "applyTo": "selected",
+      "releases": [
+        "N2027.R1"
+      ]
+    },
+    {
+      "id": "wmxn50hxqxcr1",
+      "days": [
+        6,
+        0
+      ],
+      "start": "00:00",
+      "end": "00:00",
+      "everyMinutes": 1440,
+      "applyTo": "selected",
+      "releases": [
+        "N2027.R1"
+      ]
+    },
+    {
+      "id": "wmxn50rmsxhxv",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "06:00",
+      "end": "18:00",
+      "everyMinutes": 5,
+      "applyTo": "selected",
+      "releases": [
+        "N2026.R2"
+      ]
+    },
+    {
+      "id": "wmxn50rmsm3gc",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "18:00",
+      "end": "06:00",
+      "everyMinutes": 240,
+      "applyTo": "selected",
+      "releases": [
+        "N2026.R2"
+      ]
+    },
+    {
+      "id": "wmxn50rmsz3q8",
+      "days": [
+        6,
+        0
+      ],
+      "start": "00:00",
+      "end": "00:00",
+      "everyMinutes": 1440,
+      "applyTo": "selected",
+      "releases": [
+        "N2026.R2"
+      ]
+    },
+    {
+      "id": "wmxn514hkm6gt",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "06:00",
+      "end": "18:00",
+      "everyMinutes": 5,
+      "applyTo": "selected",
+      "releases": [
+        "patches:N2026.R2"
+      ]
+    },
+    {
+      "id": "wmxn514hkdk6k",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "18:00",
+      "end": "06:00",
+      "everyMinutes": 240,
+      "applyTo": "selected",
+      "releases": [
+        "patches:N2026.R2"
+      ]
+    },
+    {
+      "id": "wmxn514hko4zu",
+      "days": [
+        6,
+        0
+      ],
+      "start": "00:00",
+      "end": "00:00",
+      "everyMinutes": 1440,
+      "applyTo": "selected",
+      "releases": [
+        "patches:N2026.R2"
+      ]
+    },
+    {
+      "id": "wmxn51gitamo7",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "06:00",
+      "end": "18:00",
+      "everyMinutes": 5,
+      "applyTo": "selected",
+      "releases": [
+        "patches:N2027.R1"
+      ]
+    },
+    {
+      "id": "wmxn51gitu2nn",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "start": "18:00",
+      "end": "06:00",
+      "everyMinutes": 240,
+      "applyTo": "selected",
+      "releases": [
+        "patches:N2027.R1"
+      ]
+    },
+    {
+      "id": "wmxn51gitq073",
+      "days": [
+        6,
+        0
+      ],
+      "start": "00:00",
+      "end": "00:00",
+      "everyMinutes": 1440,
+      "applyTo": "selected",
+      "releases": [
+        "patches:N2027.R1"
+      ]
+    }
+  ],
+  "scheduleProjects": [
+    "NFS",
+    "FCO",
+    "INC",
+    "GL",
+    "FAA",
+    "P2P",
+    "BUGS",
+    "PEGL",
+    "POGL"
+  ],
+  "versionSync": {
+    "Blank": [
+      "NFS",
+      "FCO",
+      "INC",
+      "GL",
+      "FAA",
+      "P2P",
+      "BUGS",
+      "PEGL",
+      "POGL"
+    ],
+    "UnPlanned": [
+      "NFS",
+      "FCO",
+      "INC",
+      "GL",
+      "FAA",
+      "P2P",
+      "BUGS",
+      "PEGL",
+      "POGL"
+    ],
+    "N2027.R2": [
+      "NFS",
+      "FCO",
+      "INC",
+      "GL",
+      "FAA",
+      "P2P",
+      "BUGS",
+      "PEGL",
+      "POGL"
+    ],
+    "N2027.R1": [
+      "NFS",
+      "FCO",
+      "INC",
+      "GL",
+      "FAA",
+      "P2P",
+      "BUGS",
+      "PEGL",
+      "POGL"
+    ],
+    "N2026.R2": [
+      "BUGS",
+      "PEGL",
+      "POGL"
+    ],
+    "PatchRequested": [
+      "PEGL",
+      "POGL"
+    ],
+    "patches:N2027.R1": [
+      "BUGS",
+      "PEGL",
+      "POGL",
+      "NFS",
+      "FCO",
+      "INC",
+      "GL",
+      "FAA",
+      "P2P"
+    ],
+    "patches:N2026.R2": [
+      "BUGS",
+      "PEGL",
+      "POGL",
+      "P2P",
+      "FAA",
+      "GL",
+      "INC",
+      "FCO",
+      "NFS"
+    ]
+  },
+  "patchRowsScheduled": true
 }

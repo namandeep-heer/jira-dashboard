@@ -21,6 +21,7 @@
 <script src="/lib/workspace-query.js"></script>
 <script src="/lib/jira-search.js"></script>
 <script src="/lib/default-projects.js"></script>
+<script src="/lib/connector-windows.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
@@ -181,34 +182,95 @@ body.theme-dark .theme-switch-btn:focus-visible { outline-color: #fff; }
 .auth-error { color:var(--red); background:var(--red-bg); font-size:12px; padding:9px 10px; border-radius:var(--radius); margin-top:12px; }
 #connector-page { max-width:none; }
 .pc-page { max-width:none; }
-.pc-matrix-wrap { overflow: auto; max-height: min(520px, 70vh); margin-bottom: 22px; border: 0.5px solid var(--border); border-radius: var(--radius); }
-.pc-matrix { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-.pc-matrix th, .pc-matrix td { border-bottom: 0.5px solid var(--border); background: var(--bg); }
-.pc-matrix td { text-align: center; padding: 10px 8px; }
-.pc-matrix thead th { position: sticky; top: 0; z-index: 2; background: var(--bg2); }
-.pc-matrix-proj { position: sticky; left: 0; z-index: 1; width: 240px; padding: 10px 14px; text-align: left; font-weight: 500; background: var(--bg); white-space: nowrap; }
-.pc-matrix thead .pc-matrix-proj { z-index: 3; background: var(--bg2); }
-.pc-matrix-rel { padding: 10px 8px; text-align: center; font-weight: 600; }
-.pc-matrix-rel span { display: block; margin-bottom: 8px; font-size: 12px; white-space: nowrap; }
-.pc-matrix-rel input, .pc-matrix td input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
-.pc-matrix-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; vertical-align: middle; }
 .pc-matrix-empty { margin: 0; padding: 14px; font-size: 13px; color: var(--text3); }
-.connector-grid { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(320px, 0.8fr); gap:16px; align-items:start; }
-.connector-card { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius-lg); padding:18px; }
+.connector-sections { display:flex; flex-direction:column; gap:16px; }
+.connector-section-title { font-size:16px; font-weight:600; margin:0 0 6px; }
+.sync-version-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.sync-version-head .connector-section-title { margin:0 0 6px; }
+.sync-version-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-shrink:0; margin-left:auto; }
+.sync-version-actions .connector-status { font-size:12px; color:var(--text3); text-align:right; }
+.connector-card { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--radius-lg); padding:14px 16px; }
 .connector-card h3 { font-size:14px; font-weight:600; margin-bottom:5px; }
-.connector-card .desc { font-size:12px; color:var(--text2); line-height:1.5; margin-bottom:14px; }
-.connector-options { display:flex; flex-direction:column; gap:7px; }
-#connector-manual-projects { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:8px 16px; }
-.connector-option { display:flex; align-items:flex-start; gap:8px; min-height:28px; font-size:13px; }
-.connector-option input { accent-color:var(--blue); margin-top:4px; flex-shrink:0; }
-.connector-option-copy { display:flex; flex-direction:column; gap:1px; min-width:0; flex:1; }
-.connector-option-meta { font-size:11px; color:var(--text3); line-height:1.35; }
-.connector-project-key { color:var(--text3); font-size:11px; margin-left:auto; flex-shrink:0; padding-top:3px; }
+.connector-card .desc { font-size:12px; color:var(--text2); line-height:1.45; margin-bottom:10px; }
+.sync-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 0 8px; }
+.sync-help { margin:-2px 0 10px; font-size:12px; color:var(--text3); line-height:1.4; }
+.sync-now { margin:0 0 12px; padding:8px 10px; border-radius:var(--radius); background:var(--bg); border:0.5px solid var(--border); font-size:12px; line-height:1.5; color:var(--text2); }
+.sync-now .is-live { color:var(--green); font-weight:600; }
+.sync-project-picks { display:flex; flex-wrap:wrap; gap:4px 12px; margin:0 0 12px; }
+.sync-project-picks .connector-option { padding:2px 0; }
+.sync-grid-wrap { overflow-x:auto; }
+.sync-grid { width:100%; border-collapse:collapse; font-size:13px; }
+.sync-grid th { text-align:left; font-size:11px; font-weight:600; color:var(--text3); letter-spacing:.02em; padding:6px 8px; border-bottom:0.5px solid var(--border); }
+.sync-grid td { padding:8px; border-bottom:0.5px solid var(--border); vertical-align:top; }
+.sync-grid tr:last-child td { border-bottom:0; }
+.sync-grid tr.is-off td:not(.sync-check) { opacity:.5; }
+.sync-grid .sync-check { width:64px; }
+.sync-switch { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text2); }
+.sync-switch input { width:15px; height:15px; accent-color:var(--green); }
+.sync-release-name { font-weight:600; }
+.sync-release-name.has-patches { cursor:help; font-weight:500; padding-left:16px; }
+.sync-day { display:grid; grid-template-columns:repeat(24, minmax(0, 1fr)); gap:2px; width:min(100%, 260px); }
+.sync-day i { display:block; height:8px; border-radius:2px; background:var(--bg3); }
+.sync-day i.fast { background:var(--blue); }
+.sync-day i.mid { background:var(--blue); opacity:.62; }
+.sync-day i.slow { background:var(--blue); opacity:.34; }
+.sync-day i.current { outline:1px solid var(--text); outline-offset:1px; }
+.sync-day-scale { display:flex; justify-content:space-between; width:min(100%, 260px); margin:1px 0 4px; font-size:9px; color:var(--text3); }
+.sync-schedule-line { font-size:12px; line-height:1.45; color:var(--text); }
+.sync-schedule-line.now { color:var(--green); font-weight:600; }
+.sync-now-pill { display:inline-block; margin-left:6px; padding:0 6px; border-radius:999px; background:var(--green-bg); color:var(--green); font-size:10px; font-weight:700; vertical-align:1px; }
+.sync-projects { font-size:12px; color:var(--text2); line-height:1.4; }
+.sync-empty { font-size:12px; color:var(--text3); }
+#schedule-popup { position:fixed; inset:0; z-index:1200; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
+#schedule-popup.hidden { display:none; }
+.schedule-popup { width:min(720px, 100%); max-height:min(86vh, 780px); overflow:auto; background:var(--bg); color:var(--text); border:0.5px solid var(--border); border-radius:var(--radius-lg); padding:18px; box-shadow:0 18px 50px rgba(0,0,0,.18); }
+.schedule-popup h3 { margin:0 0 4px; font-size:16px; }
+.schedule-rule { display:flex; flex-direction:column; gap:8px; margin-top:8px; padding:10px 12px; border:0.5px solid var(--border); border-radius:var(--radius); background:var(--bg2); font-size:12px; }
+.schedule-rule-preview { font-size:13px; font-weight:600; }
+.schedule-rule-times { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.schedule-rule-days { display:flex; gap:4px; }
+.schedule-rule-days button { min-width:36px; padding:4px 6px; border:0.5px solid var(--border2); border-radius:6px; background:var(--bg); color:var(--text2); font:inherit; font-size:11px; cursor:pointer; }
+.schedule-rule-days button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+.schedule-rule input[type="time"], .schedule-rule input[type="number"], .schedule-rule select { padding:5px 7px; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); font:inherit; font-size:12px; }
+.schedule-rule input[type="number"] { width:72px; }
+.schedule-popup-rows { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:4px 10px; margin:8px 0 4px; }
+.schedule-copy-from { display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:12px; color:var(--text2); }
+.schedule-copy-from select { padding:5px 7px; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); font:inherit; font-size:12px; }
+.sync-row-actions { display:flex; gap:6px; white-space:nowrap; }
+.schedule-popup-error { min-height:16px; margin:6px 0; font-size:12px; color:var(--red); }
+.schedule-popup-foot { display:flex; justify-content:flex-end; gap:8px; margin-top:8px; }
+.connector-pick-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 4px; }
+.connector-pick-head:first-of-type { margin-top:0; }
+.connector-pick-head strong { font-size:12px; }
+.connector-options, .connector-project-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:2px 12px; }
+.connector-option { display:flex; align-items:flex-start; gap:6px; min-width:0; min-height:0; padding:3px 0; font-size:13px; }
+.connector-option input { accent-color:var(--blue); margin-top:2px; flex-shrink:0; }
+.connector-option-copy { display:flex; flex-direction:column; gap:0; min-width:0; flex:1; }
+.connector-option-title { display:flex; align-items:baseline; gap:6px; min-width:0; }
+.connector-option-title > span:first-child { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.connector-option-meta { font-size:11px; color:var(--text3); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.connector-project-key { color:var(--text3); font-size:11px; flex-shrink:0; }
 .connector-schedule-row { display:grid; grid-template-columns:minmax(0,1fr) 150px; align-items:center; gap:12px; padding:9px 0; border-top:0.5px solid var(--border); }
 .connector-schedule-row:first-child { border-top:0; }
 .connector-schedule-row select { width:100%; padding:6px 8px; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); font:inherit; }
+.connector-window-note { font-size:12px; color:var(--text2); line-height:1.5; margin:0 0 12px; }
+.connector-cron-days { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.connector-cron-days button { min-width:42px; padding:6px 8px; border:0.5px solid var(--border2); border-radius:6px; background:var(--bg); color:var(--text2); font:inherit; font-size:12px; cursor:pointer; }
+.connector-cron-days button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+.connector-cron-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.connector-cron-day { border:0.5px solid var(--border); border-radius:var(--radius); background:var(--bg); padding:12px; margin-bottom:10px; }
+.connector-cron-day h4 { margin:0 0 8px; font-size:13px; }
+.connector-cron-range { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:12px; color:var(--text2); margin-bottom:8px; }
+.connector-cron-range input[type="time"], .connector-cron-range input[type="number"], .connector-cron-range select { padding:5px 7px; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); font:inherit; font-size:12px; }
+.connector-cron-range input[type="number"] { width:72px; }
+.connector-cron-bar { display:grid; grid-template-columns:repeat(24, minmax(0, 1fr)); gap:2px; margin:4px 0 10px; }
+.connector-cron-bar i { display:block; height:8px; border-radius:2px; background:var(--bg3); }
+.connector-cron-bar i.on { background:var(--blue); }
+.connector-cron-hours { display:grid; grid-template-columns:repeat(24, minmax(0, 1fr)); gap:2px; margin:-6px 0 8px; color:var(--text3); font-size:9px; }
+.connector-cron-hours span { overflow:hidden; }
+.connector-window-error { font-size:11px; color:var(--red); margin:-4px 0 8px; }
 .connector-status { min-height:18px; margin-top:12px; font-size:12px; color:var(--text2); }
-.connector-preview { margin-top:16px; }
+.connector-preview { margin-top:16px; padding-top:14px; border-top:0.5px solid var(--border); }
 .master-jira-card { margin-bottom: 16px; }
 .master-jira-card .desc { margin-bottom: 8px; }
 .master-jira-status { margin: 0 0 12px; font-size: 12px; color: var(--text2); }
@@ -228,7 +290,7 @@ body.theme-dark .theme-switch-btn:focus-visible { outline-color: #fff; }
 .connector-job.fetch .connector-job-status { color:var(--green); }
 .connector-job.skip .connector-job-status { color:var(--text3); }
 .connector-job-versions { font-size:11px; color:var(--text2); margin-top:4px; line-height:1.45; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
-@media (max-width:900px) { .connector-grid { grid-template-columns:1fr; } #connector-manual-projects, .connector-preview-list { grid-template-columns:1fr; } }
+@media (max-width:720px) { .connector-options, .connector-project-list, .connector-preview-list { grid-template-columns:1fr; } }
 @media (max-width:700px) { #global-release-wrap > span { display:none; } #global-release-wrap .ms-btn { min-width:120px; max-width:180px; } }
 #content { flex: 1; overflow-y: auto; padding: 24px; background: var(--bg3); }
 
@@ -1667,13 +1729,22 @@ body.scope-chart-fs-active { overflow: hidden; }
 .qi-show-chart:hover { background:var(--bg2); }
 .qi-show-chart.is-on { border-color:var(--blue); color:var(--blue); background:var(--blue-bg); }
 .qi-show-chart input { accent-color:var(--blue); }
-.release-mode-options { display:flex; flex-direction:column; gap:8px; }
-.release-mode-option { display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:0.5px solid var(--border); border-radius:var(--radius); background:var(--bg); cursor:pointer; }
-.release-mode-option:hover { border-color:var(--border2); }
-.release-mode-option:has(input:checked) { border-color:var(--blue); background:var(--blue-bg); }
-.field-row .release-mode-option input { width:auto; height:auto; margin-top:3px; padding:0; border:none; background:transparent; flex-shrink:0; accent-color:var(--blue); }
-.release-mode-option .mode-label { display:block; font-size:13px; font-weight:500; color:var(--text); }
-.release-mode-option .mode-hint { display:block; font-size:11px; color:var(--text2); line-height:1.4; margin-top:2px; }
+.sync-version-wrap { overflow:auto; max-height:min(560px, 70vh); border:0.5px solid var(--border); border-radius:var(--radius); }
+.sync-version { width:max-content; min-width:100%; border-collapse:separate; border-spacing:0; font-size:13px; }
+.sync-version th, .sync-version td { border-bottom:0.5px solid var(--border); background:var(--bg); padding:8px 10px; }
+.sync-version thead th { position:sticky; top:0; z-index:2; background:var(--bg2); font-size:12px; font-weight:600; text-align:center; white-space:nowrap; }
+.sync-version-name, .sync-version-type { position:sticky; background:var(--bg); text-align:left; white-space:nowrap; }
+.sync-version-name { left:0; z-index:1; font-weight:600; min-width:220px; }
+.sync-version-name.has-patches { cursor: help; }
+.sync-patch-hover { display: none; position: fixed; z-index: 2000; max-width: 280px; padding: 8px 10px; background: var(--bg); color: var(--text); border: 0.5px solid var(--border2); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.12); font-size: 12px; line-height: 1.45; pointer-events: none; }
+.sync-patch-hover.is-on { display: block; }
+.sync-version-type { left:220px; z-index:1; color:var(--text2); font-size:12px; font-weight:500; min-width:128px; }
+.sync-version thead .sync-version-name, .sync-version thead .sync-version-type { z-index:3; background:var(--bg2); color:var(--text2); }
+.sync-version td { text-align:center; }
+.sync-version tr.is-patch .sync-version-name { font-weight:500; padding-left:22px; }
+.sync-yn { min-width:52px; padding:3px 10px; border-radius:999px; border:0.5px solid var(--border2); background:var(--bg); color:var(--text3); font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
+.sync-yn.is-yes { background:var(--blue-bg); border-color:var(--blue); color:var(--blue); }
+.sync-yn:disabled { cursor:default; opacity:.7; }
 .patch-list { display:flex; flex-direction:column; gap:8px; }
 .patch-row { display:flex; align-items:center; gap:8px; }
 .patch-row input { flex:1; padding:6px 8px; border:0.5px solid var(--border2); border-radius:var(--radius); background:var(--bg); color:var(--text); font-size:12px; font-family:inherit; }
@@ -2502,6 +2573,24 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
       </div>
     </div>
 
+    <div id="schedule-popup" class="hidden" onclick="if (event.target === this) closeSchedulePopup()">
+      <div class="schedule-popup" role="dialog" aria-modal="true" aria-labelledby="schedule-popup-title">
+        <h3 id="schedule-popup-title">Set schedule</h3>
+        <p class="desc" id="schedule-popup-lead"></p>
+        <div id="schedule-popup-who"></div>
+        <div id="schedule-popup-rules"></div>
+        <div style="display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap">
+          <button class="btn btn-sm" type="button" onclick="addSchedulePopupRule()">Add another part of the day</button>
+          <button class="btn btn-sm" type="button" onclick="fillSchedulePopupExample()">Weekdays, nights, and weekends</button>
+        </div>
+        <div class="schedule-popup-error" id="schedule-popup-error"></div>
+        <div class="schedule-popup-foot">
+          <button class="btn btn-sm" type="button" onclick="closeSchedulePopup()">Cancel</button>
+          <button class="btn btn-sm primary" type="button" onclick="applySchedulePopup()">Save schedule</button>
+        </div>
+      </div>
+    </div>
+
     <div id="auto-sync-overlay" class="hidden">
       <div class="auto-sync-modal">
         <h3>Syncing all projects</h3>
@@ -2800,52 +2889,8 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             <input type="text" id="pmod-category" placeholder="e.g. Core Modules" style="padding:7px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;font-family:inherit;width:100%;box-sizing:border-box" />
           </div>
         </div>
-        <div class="field-row" style="margin-bottom:12px">
-          <label>Market releases (fixVersion) <span style="color:var(--red);">*</span> <span style="color:var(--text3);font-weight:400">— at least one required</span></label>
-          <div class="ms-wrap" style="width:100%;display:block">
-            <button type="button" class="ms-btn" id="pmod-release-btn" onclick="toggleProjectReleaseMs()" style="width:100%">
-              <span id="pmod-release-label">Select market releases...</span>
-              <span class="ms-badge" id="pmod-release-count" style="display:none">0</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-            </button>
-            <div class="ms-dropdown" id="pmod-release-dropdown" style="left:0;right:0;min-width:unset;width:100%">
-              <div class="ms-options" id="pmod-release-options"></div>
-              <div class="ms-footer">
-                <button type="button" onclick="clearProjectReleaseMs()">Clear</button>
-                <button type="button" onclick="selectAllProjectReleases()">Select All</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="field-row" style="margin-bottom:12px">
-          <label>Include in Jira queries</label>
-          <div class="release-mode-options" id="pmod-release-mode">
-            <label class="release-mode-option">
-              <input type="radio" name="pmod-release-mode" value="market+patch" onchange="updateProjectReleasePreview()">
-              <span>
-                <span class="mode-label">Market releases and their patch releases</span>
-                <span class="mode-hint">Query the selected market release plus every patch name defined on it.</span>
-              </span>
-            </label>
-            <label class="release-mode-option">
-              <input type="radio" name="pmod-release-mode" value="market" checked onchange="updateProjectReleasePreview()">
-              <span>
-                <span class="mode-label">Market releases only</span>
-                <span class="mode-hint">Query only the selected market release name. Patch fixVersions are ignored.</span>
-              </span>
-            </label>
-            <label class="release-mode-option">
-              <input type="radio" name="pmod-release-mode" value="patch" onchange="updateProjectReleasePreview()">
-              <span>
-                <span class="mode-label">Patch releases only</span>
-                <span class="mode-hint">Query only the patch names defined on the selected market release.</span>
-              </span>
-            </label>
-          </div>
-          <div id="pmod-release-preview" style="margin-top:8px;padding:8px 10px;border:0.5px solid var(--border);border-radius:var(--radius);background:var(--bg);font-size:11px;color:var(--text2);line-height:1.5"></div>
-        </div>
         <div class="field-row" style="margin-bottom:18px">
-          <label>JQL query <span style="color:var(--text3);font-weight:400">— fixVersion is injected from the selected market release and this include mode</span></label>
+          <label>JQL query <span style="color:var(--text3);font-weight:400">— fixVersion is replaced from the versions turned on in Jira Connector</span></label>
           <textarea id="pmod-jql" rows="4" placeholder='project in (ABC) AND issuetype in (Enhancement, Epic) ORDER BY status DESC' style="padding:7px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:12px;font-family:monospace;width:100%;box-sizing:border-box;resize:vertical"></textarea>
         </div>
         <div id="pmod-msg" style="font-size:12px;color:var(--red);margin-bottom:10px;min-height:16px"></div>
@@ -2964,7 +3009,7 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
           <div class="release-page-head">
             <h2 style="font-size:18px;font-weight:600;margin:0">Jira Connector</h2>
           </div>
-          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin:8px 0 18px">Sync selected market releases and projects from Jira. A project is queried only when that market release is enabled on it, using its include mode (market, patches, or both). Scheduled sync runs once on this server. Open dashboards show that same run. Selections are saved to <strong>config/connector.json</strong>.</p>
+          <p style="font-size:13px;color:var(--text2);line-height:1.65;margin:8px 0 18px">Choose which fixVersion each project syncs. A project belongs to a release when any cell for that release is Yes. Manual sync and automatic sync use the same cells. Scheduled sync runs once on this server. Saved to <strong>config/connector.json</strong>.</p>
           <div class="connector-card master-jira-card" id="master-jira-card-connector" hidden>
             <h3>Master Jira token</h3>
             <p class="desc">Scheduled sync reads Jira with this token. A manual sync uses the API token of the person who starts it. Ticket edits use each person's own token.</p>
@@ -2985,34 +3030,45 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
             </div>
             <div class="msg master-jira-msg"></div>
           </div>
-          <div class="connector-grid">
+          <div class="connector-sections">
             <div class="connector-card" data-config-lock="true">
-              <h3>Manual sync</h3>
-              <p class="desc">Choose market releases and projects. Combinations that are not enabled on the project are skipped. Jira is read with your API token.</p>
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><strong style="font-size:12px">Market releases</strong><button class="btn btn-sm" type="button" onclick="toggleConnectorGroup('release')">Select all</button></div>
-              <div class="connector-options" id="connector-manual-releases"></div>
-              <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px"><strong style="font-size:12px">Projects</strong><button class="btn btn-sm" type="button" onclick="toggleConnectorGroup('project')">Select all enabled</button></div>
-              <div class="connector-options" id="connector-manual-projects"></div>
-              <div style="display:flex;gap:10px;align-items:center;margin-top:16px">
-                <button class="btn primary" type="button" data-keep-enabled="true" onclick="runConnectorManualSync()">Sync selected</button>
-                <span class="connector-status" id="connector-manual-status"></span>
+              <div class="sync-version-head">
+                <div>
+                  <h3 class="connector-section-title">Versions to sync</h3>
+                  <p class="desc">Each market release has its own row, plus one row for all of its patches. Yes on the patches row queries every patch name defined on that release. Manual sync and the schedule both use this grid.</p>
+                </div>
+                <div class="sync-version-actions">
+                  <span class="connector-status" id="connector-manual-status"></span>
+                  <button class="btn primary" type="button" data-keep-enabled="true" onclick="runConnectorManualSync()">Sync now</button>
+                </div>
+              </div>
+              <div id="connector-version-grid" class="sync-version-wrap"></div>
+            </div>
+            <div class="connector-card" data-config-lock="true">
+              <h3 class="connector-section-title">Automatic Sync</h3>
+              <p class="desc">The rows match Versions to sync. A market release and its patches each have their own schedule. The bar is today: a stronger blue syncs more often, and gray hours stay quiet. Scheduled sync runs once on this server.</p>
+              <label class="connector-option" style="margin-bottom:8px"><input type="checkbox" id="connector-schedule-enabled" onchange="updateConnectorScheduleEnabled(this.checked)"> Enable automatic sync</label>
+              <div class="sync-now" id="connector-schedule-status"></div>
+              <p class="sync-help">A row syncs the projects that have Yes on that same row.</p>
+              <div class="sync-toolbar">
+                <strong style="font-size:12px">Schedule</strong>
+                <button class="btn btn-sm" type="button" onclick="openSchedulePopup()">Set the same schedule on several rows</button>
+              </div>
+              <div class="sync-grid-wrap">
+                <table class="sync-grid" id="sync-grid">
+                  <thead>
+                    <tr>
+                      <th class="sync-check">On</th>
+                      <th>Version</th>
+                      <th>When it syncs</th>
+                      <th>Projects it syncs</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="sync-grid-body"></tbody>
+                </table>
               </div>
             </div>
-            <div class="connector-card" data-config-lock="true">
-              <h3>Scheduled sync</h3>
-              <p class="desc">Enable a schedule per market release. Each run uses the selected projects that have that market release enabled, with that project’s include mode. The server runs this with the master Jira token.</p>
-              <label class="connector-option" style="margin-bottom:12px"><input type="checkbox" id="connector-schedule-enabled" onchange="updateConnectorScheduleEnabled(this.checked)"> Enable scheduled sync</label>
-              <div id="connector-schedule-rows"></div>
-              <div class="connector-status" id="connector-schedule-status"></div>
-            </div>
-          </div>
-          <div class="connector-card connector-preview">
-            <div class="connector-preview-head">
-              <h3 style="margin:0">What this sync will query</h3>
-              <span class="connector-preview-count" id="connector-preview-count"></span>
-            </div>
-            <p class="desc">Uses the market releases and projects checked on the left, plus each project’s enabled market releases and include mode. Scheduled sync uses the same project list.</p>
-            <div class="connector-preview-list" id="connector-sync-preview"></div>
           </div>
         </div>
       </div>
@@ -3022,13 +3078,10 @@ code { font-family: monospace; font-size: 12px; background: var(--bg3); padding:
         <div class="pc-page">
           <h2 style="font-size:18px;font-weight:600;margin-bottom:6px">Project Management</h2>
           <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:16px">
-            Enable/disable projects, remove/restore built-ins, and edit JQL per project. Each project can include market releases with their patches, market releases only, or patch releases only. Custom projects can also be added, edited, and deleted.
+            Enable, remove, restore, and edit projects. Which releases and fixVersions each project uses is set on Jira Connector. Custom projects can also be added, edited, and deleted.
             <br><strong>Saved to config/projects.json</strong>
           </p>
-          <div class="section-h">Release access</div>
-          <p style="font-size:12px;color:var(--text3);margin:-6px 0 10px">Each box enables that market release on that project. The box under a release name sets every project.</p>
-          <div id="pc-matrix" class="pc-matrix-wrap"></div>
-          <div style="margin-bottom: 20px;">
+          <div style="margin-bottom: 12px;">
             <span id="projects-save-msg" style="font-size: 12px; color: var(--text3);"></span>
           </div>
 
@@ -4705,7 +4758,7 @@ let S = {
   activeReleases:[],
   categoryReleases:{},
   lastSyncAt:{},
-  connector:{ releases:[], projects:null, scheduleEnabled:false, intervals:{}, lastRun:{} },
+  connector:{ releases:[], projects:null, scheduleEnabled:false, intervals:{}, scheduleWindows:[], lastRun:{} },
   theme:'',
   sidebarCollapsed:false,
   analyticsViews:{ phase:'table', dev:'table', priority:'doughnut', type:'doughnut', clarity:'bar' }
@@ -5285,18 +5338,66 @@ function expandFixVersionsForMode(marketReleaseName, mode, patches) {
   return [name];
 }
 
-function getFixVersionsForRelease(marketReleaseName, projectKey, proj) {
-  const free = findMilestoneFreeRelease(marketReleaseName);
+function patchSyncKey(releaseName) {
+  return 'patches:' + String(releaseName || '').trim();
+}
+
+function parseSyncTarget(releaseName, scope) {
+  const raw = String(releaseName || '').trim();
+  if (raw.indexOf('patches:') === 0) {
+    return { key: raw, parent: raw.slice('patches:'.length), scope: 'patch' };
+  }
+  const resolved = scope === 'market' || scope === 'patch' ? scope : 'all';
+  return { key: raw, parent: raw, scope: resolved };
+}
+
+function scopeVersionNames(names, parent, scope) {
+  const list = uniqueReleaseNames(names);
+  if (scope === 'market') return list.filter(name => name === parent);
+  if (scope === 'patch') return list.filter(name => name !== parent);
+  return list;
+}
+
+function explicitVersionSync() {
+  const map = S.connector && S.connector.versionSync;
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return null;
+  return map;
+}
+
+function versionCellOn(versionName, projectKey) {
+  const map = explicitVersionSync();
+  if (!map) return null;
+  const list = map[versionName];
+  return Array.isArray(list) && list.includes(projectKey);
+}
+
+function getFixVersionsForRelease(marketReleaseName, projectKey, proj, scope) {
+  const target = parseSyncTarget(marketReleaseName, scope);
+  const free = findMilestoneFreeRelease(target.parent);
   if (free) {
+    if (target.scope === 'patch') return [];
+    if (versionCellOn(target.parent, projectKey) === false) return [];
     const sent = releaseSentValue(free);
     return sent ? [sent] : [];
   }
-  const release = findReleaseByName(marketReleaseName);
-  return expandFixVersionsForMode(
-    marketReleaseName,
-    getProjectReleaseMode(projectKey, proj),
-    getReleasePatchNames(release)
-  );
+  const release = findReleaseByName(target.parent);
+  const map = explicitVersionSync();
+  let names;
+  if (map) {
+    names = [];
+    const patches = getReleasePatchNames(release);
+    if (versionCellOn(target.parent, projectKey)) names.push(target.parent);
+    if (versionCellOn(patchSyncKey(target.parent), projectKey) || patches.some(patch => versionCellOn(patch, projectKey))) {
+      patches.forEach(patch => names.push(patch));
+    }
+  } else {
+    names = expandFixVersionsForMode(
+      target.parent,
+      getProjectReleaseMode(projectKey, proj),
+      getReleasePatchNames(release)
+    );
+  }
+  return scopeVersionNames(names, target.parent, target.scope);
 }
 
 function formatReleaseModeLabel(mode) {
@@ -5311,7 +5412,10 @@ function projectIgnoresReleaseFilter(proj) {
 
 function getReleaseFilterClause(proj, releaseName) {
   if (!releaseName) return '';
-  if (findMilestoneFreeRelease(releaseName)) return getVirtualReleaseClause(releaseName);
+  if (findMilestoneFreeRelease(releaseName)) {
+    if (versionCellOn(releaseName, proj && proj.key) === false) return '';
+    return getVirtualReleaseClause(releaseName);
+  }
   if (!isProjectEnabledForRelease(proj, releaseName)) return '';
   return buildFixVersionClause(getFixVersionsForRelease(releaseName, proj.key, proj));
 }
@@ -5326,6 +5430,7 @@ function getSelectedReleasesFilterClause(proj) {
   selected.forEach(name => {
     const free = findMilestoneFreeRelease(name);
     if (free) {
+      if (versionCellOn(name, proj && proj.key) === false) return;
       const query = milestoneFreeQuery(free);
       if (query.empty) includeEmpty = true;
       else versions.push(query.sent);
@@ -5339,15 +5444,16 @@ function getSelectedReleasesFilterClause(proj) {
   return inClause;
 }
 
-function getEffectiveProjectJql(proj, releaseName) {
+function getEffectiveProjectJql(proj, releaseName, scope) {
   const jql = getProjectJql(proj);
   const stripped = stripFixVersionFromJql(jql);
   if (projectIgnoresReleaseFilter(proj)) return stripped;
   if (releaseName !== undefined) {
-    if (!releaseName) return stripped;
-    if (!isProjectEnabledForRelease(proj, releaseName)) return injectJqlClause(stripped, 'key is EMPTY');
-    if (findMilestoneFreeRelease(releaseName)) return injectJqlClause(stripped, getVirtualReleaseClause(releaseName));
-    const versions = getFixVersionsForRelease(releaseName, proj.key, proj);
+    const target = parseSyncTarget(releaseName, scope);
+    if (!target.parent) return stripped;
+    if (getProjectSyncSkipReason(proj, target.parent, target.scope)) return injectJqlClause(stripped, 'key is EMPTY');
+    if (findMilestoneFreeRelease(target.parent)) return injectJqlClause(stripped, getVirtualReleaseClause(target.parent));
+    const versions = getFixVersionsForRelease(target.parent, proj.key, proj, target.scope);
     if (!versions.length) return injectJqlClause(stripped, 'key is EMPTY');
     return injectFixVersionIntoJql(stripped, versions);
   }
@@ -5366,20 +5472,32 @@ function isProjectEnabledForRelease(proj, releaseName) {
   return getProjectReleases(proj.key, proj).includes(release);
 }
 
-function getProjectSyncSkipReason(proj, releaseName) {
+function getProjectSyncSkipReason(proj, releaseName, scope) {
+  const target = parseSyncTarget(releaseName !== undefined ? releaseName : S.activeRelease, scope);
   if (!proj) return 'unknown-project';
-  if (projectIgnoresReleaseFilter(proj)) return '';
-  const release = releaseName !== undefined ? releaseName : S.activeRelease;
-  if (!release) return 'not-enabled';
-  if (!isProjectEnabledForRelease(proj, release)) return 'not-enabled';
-  if (findMilestoneFreeRelease(release)) return '';
-  if (!getFixVersionsForRelease(release, proj.key, proj).length) return 'no-versions';
+  if (projectIgnoresReleaseFilter(proj)) return target.scope === 'patch' ? 'not-enabled' : '';
+  if (!target.parent) return 'not-enabled';
+  if (target.scope === 'market' || target.scope === 'patch') {
+    if (findMilestoneFreeRelease(target.parent)) {
+      if (target.scope === 'patch') return 'not-enabled';
+      if (versionCellOn(target.parent, proj.key) === false) return 'not-enabled';
+      if (!isProjectEnabledForRelease(proj, target.parent)) return 'not-enabled';
+      return '';
+    }
+    return getFixVersionsForRelease(target.parent, proj.key, proj, target.scope).length ? '' : 'not-enabled';
+  }
+  if (!isProjectEnabledForRelease(proj, target.parent)) return 'not-enabled';
+  if (findMilestoneFreeRelease(target.parent)) {
+    if (versionCellOn(target.parent, proj.key) === false) return 'not-enabled';
+    return '';
+  }
+  if (!getFixVersionsForRelease(target.parent, proj.key, proj, 'all').length) return 'no-versions';
   return '';
 }
 
 function formatProjectSyncSkipReason(reason) {
-  if (reason === 'not-enabled') return 'Skipped — market release not enabled on this project';
-  if (reason === 'no-versions') return 'Skipped — no patch names on this market release';
+  if (reason === 'not-enabled') return 'Skipped — this release is not turned on for the project';
+  if (reason === 'no-versions') return 'Skipped — no fixVersion is turned on for this project';
   if (reason === 'unknown-project') return 'Skipped — unknown project';
   return 'Skipped';
 }
@@ -5398,10 +5516,11 @@ function formatProjectReleaseSummary(project) {
   return `${assigned.join(', ')} · ${formatReleaseModeLabel(getProjectReleaseMode(project.key, project))}`;
 }
 
-function getConnectorJobVersionNames(project, releaseName) {
+function getConnectorJobVersionNames(project, releaseName, scope) {
+  const target = parseSyncTarget(releaseName, scope);
   if (!project || projectIgnoresReleaseFilter(project)) return [];
-  if (findMilestoneFreeRelease(releaseName)) return [];
-  return getFixVersionsForRelease(releaseName, project.key, project);
+  if (findMilestoneFreeRelease(target.parent)) return [];
+  return getFixVersionsForRelease(target.parent, project.key, project, target.scope);
 }
 
 function formatConnectorFixVersionClause(versions, releaseName) {
@@ -5412,14 +5531,20 @@ function formatConnectorFixVersionClause(versions, releaseName) {
   return `fixVersion in (${versions.join(', ')})`;
 }
 
-function buildConnectorSyncJobs(releases, projects) {
+function buildConnectorSyncJobs(releases, projects, split) {
   const jobs = [];
   (releases || []).forEach(release => {
+    const target = parseSyncTarget(release, split ? 'market' : 'all');
+    const scope = target.scope === 'patch'
+      ? 'patch'
+      : (findMilestoneFreeRelease(target.parent) ? 'all' : target.scope);
     (projects || []).forEach(project => {
       jobs.push({
-        release,
+        release: target.key,
+        cacheRelease: target.parent,
+        scope,
         project,
-        skipReason: getProjectSyncSkipReason(project, release) || '',
+        skipReason: getProjectSyncSkipReason(project, target.parent, scope) || '',
       });
     });
   });
@@ -5511,6 +5636,40 @@ function adoptCacheAsActiveReleaseBucket() {
   S.cache = bucket;
 }
 
+function issueInSyncScope(issue, parent, scope, patches) {
+  const names = getIssueFixVersionNames(issue);
+  if (scope === 'patch') return names.some(name => patches.has(name));
+  if (scope === 'market') return names.some(name => name === parent);
+  return true;
+}
+
+function mergeScopedCacheData(previous, incoming, parent, scope) {
+  if (!incoming) return previous;
+  if (scope !== 'market' && scope !== 'patch') return incoming;
+  const patches = new Set(getReleasePatchNames(findReleaseByName(parent)));
+  const kept = ((previous && previous.issues) || []).filter(issue => issue && !issueInSyncScope(issue, parent, scope, patches));
+  const seen = new Set(kept.map(issue => issue.key).filter(Boolean));
+  const issues = kept.slice();
+  (incoming.issues || []).forEach(issue => {
+    if (!issue || !issue.key || seen.has(issue.key)) return;
+    seen.add(issue.key);
+    issues.push(issue);
+  });
+  return Object.assign({}, incoming, { issues, total: issues.length });
+}
+
+function dropScopedProjectCache(releaseName, projectKey, scope) {
+  if (!scope || scope === 'all') {
+    clearReleaseProjectCache(releaseName, projectKey);
+    return;
+  }
+  const previous = S.releaseCache && S.releaseCache[releaseName] && S.releaseCache[releaseName][projectKey];
+  if (!previous) return;
+  const patches = new Set(getReleasePatchNames(findReleaseByName(releaseName)));
+  const issues = (previous.issues || []).filter(issue => !issueInSyncScope(issue, releaseName, scope, patches));
+  writeReleaseProjectCache(releaseName, projectKey, Object.assign({}, previous, { issues, total: issues.length }));
+}
+
 function writeReleaseProjectCache(releaseName, projectKey, data) {
   const bucket = ensureReleaseCacheBucket(releaseName);
   bucket[projectKey] = data;
@@ -5543,6 +5702,7 @@ function issueMatchesSelectedRelease(issue, releaseName, proj) {
   const names = getIssueFixVersionNames(issue);
   const free = findMilestoneFreeRelease(releaseName);
   if (free) {
+    if (versionCellOn(releaseName, proj && proj.key) === false) return false;
     const sent = releaseSentValue(free);
     if (!sent) return names.length === 0;
     const wanted = sent.toLowerCase();
@@ -5761,37 +5921,308 @@ function getConnectorProjects() {
 }
 
 function getConnectorState() {
-  if (!S.connector) S.connector = { releases:[], projects:null, scheduleReleases:[], scheduleEnabled:false, intervals:{}, lastRun:{} };
+  if (!S.connector) S.connector = { releases:[], projects:null, scheduleReleases:[], scheduleEnabled:false, intervals:{}, scheduleWindows:[], lastRun:{} };
   if (!Array.isArray(S.connector.releases)) S.connector.releases = [];
   if (!Array.isArray(S.connector.scheduleReleases)) S.connector.scheduleReleases = [];
   if (!S.connector.intervals) S.connector.intervals = {};
+  if (!Array.isArray(S.connector.scheduleWindows)) S.connector.scheduleWindows = [];
   if (!S.connector.lastRun) S.connector.lastRun = {};
   return S.connector;
+}
+
+function syncGridProjects() {
+  return getConnectorProjects().filter(project => isProjectEnabled(project.key) && !isBuiltinRemoved(project.key));
+}
+
+function scheduleRowByName(name) {
+  return syncVersionRows().find(row => row.name === name) || null;
+}
+
+function scheduleRowLabel(name) {
+  const row = scheduleRowByName(name);
+  if (row) return row.title || row.name;
+  const raw = String(name || '');
+  if (raw.indexOf('patches:') === 0) return raw.slice('patches:'.length) + ' Patches (All)';
+  return raw;
+}
+
+function scheduleRowIncludesProject(row, project) {
+  if (!row || !project) return false;
+  if (projectIgnoresReleaseFilter(project)) return row.type !== 'patch';
+  if (row.type === 'patch') {
+    if (versionCellOn(row.name, project.key) || getReleasePatchNames(findReleaseByName(row.parent)).some(patch => versionCellOn(patch, project.key))) return true;
+    if (explicitVersionSync()) return false;
+    return getFixVersionsForRelease(row.parent, project.key, project, 'patch').length > 0;
+  }
+  if (row.type === 'none') {
+    if (versionCellOn(row.name, project.key) === false) return false;
+    return isProjectEnabledForRelease(project, row.name);
+  }
+  if (explicitVersionSync()) return versionCellOn(row.name, project.key) === true;
+  return getFixVersionsForRelease(row.parent, project.key, project, 'market').includes(row.parent);
+}
+
+function projectsForScheduleRow(name) {
+  const row = scheduleRowByName(name);
+  if (!row) return [];
+  return syncGridProjects().filter(project => scheduleRowIncludesProject(row, project));
+}
+
+function migratePatchScheduleRows(state) {
+  if (!state || state.patchRowsScheduled) return;
+  const scheduled = state.scheduleReleases || [];
+  (S.releases || []).forEach(release => {
+    if (!release || !release.name || isMilestoneFreeRelease(release)) return;
+    if (!scheduled.includes(release.name)) return;
+    const key = patchSyncKey(release.name);
+    if (!scheduled.includes(key)) scheduled.push(key);
+    if (state.intervals && state.intervals[release.name] != null && state.intervals[key] == null) {
+      state.intervals[key] = state.intervals[release.name];
+    }
+    if (state.lastRun && state.lastRun[release.name] && !state.lastRun[key]) state.lastRun[key] = state.lastRun[release.name];
+    (state.scheduleWindows || []).forEach(item => {
+      const selected = item && (item.applyTo === 'selected' || (item.applyTo !== 'all' && (item.releases || []).length));
+      if (!selected || !Array.isArray(item.releases)) return;
+      if (item.releases.includes(release.name) && !item.releases.includes(key)) item.releases.push(key);
+    });
+  });
+  state.patchRowsScheduled = true;
+}
+
+function dropScheduleKey(name) {
+  const state = S.connector;
+  if (!state || !name) return;
+  state.scheduleReleases = (state.scheduleReleases || []).filter(item => item !== name);
+  if (state.intervals) delete state.intervals[name];
+  (state.scheduleWindows || []).forEach(item => {
+    if (Array.isArray(item.releases)) item.releases = item.releases.filter(itemName => itemName !== name);
+  });
+  if (state.lastRun) delete state.lastRun[name];
+}
+
+function renameScheduleKey(from, to) {
+  const state = S.connector;
+  const next = String(to || '').trim();
+  if (!state || !from || from === next) return;
+  if (Array.isArray(state.scheduleReleases)) {
+    state.scheduleReleases = uniqueReleaseNames(state.scheduleReleases.map(name => name === from ? next : name));
+  }
+  if (state.intervals && Object.prototype.hasOwnProperty.call(state.intervals, from)) {
+    if (next && state.intervals[next] == null) state.intervals[next] = state.intervals[from];
+    delete state.intervals[from];
+  }
+  (state.scheduleWindows || []).forEach(item => {
+    if (!Array.isArray(item.releases)) return;
+    item.releases = uniqueReleaseNames(item.releases.map(name => name === from ? next : name));
+  });
+  if (state.lastRun && Object.prototype.hasOwnProperty.call(state.lastRun, from)) {
+    if (next && !state.lastRun[next]) state.lastRun[next] = state.lastRun[from];
+    delete state.lastRun[from];
+  }
+}
+
+function syncVersionRows() {
+  const rows = [];
+  getSelectableReleases().forEach(release => {
+    if (!release || !release.name) return;
+    if (isMilestoneFreeRelease(release)) {
+      rows.push({ name: release.name, type: 'none', label: 'No milestones', parent: release.name });
+      return;
+    }
+    rows.push({ name: release.name, type: 'market', label: 'Market Release', title: release.name, parent: release.name });
+    rows.push({ name: patchSyncKey(release.name), type: 'patch', label: 'Patches', title: release.name + ' Patches (All)', parent: release.name });
+  });
+  return rows;
+}
+
+function deriveVersionSync() {
+  const map = {};
+  function add(version, key) {
+    const name = String(version || '').trim();
+    if (!name || !key) return;
+    if (!map[name]) map[name] = [];
+    if (!map[name].includes(key)) map[name].push(key);
+  }
+  syncGridProjects().forEach(project => {
+    if (projectIgnoresReleaseFilter(project)) return;
+    getProjectReleases(project.key, project).forEach(name => {
+      if (findMilestoneFreeRelease(name)) {
+        add(name, project.key);
+        return;
+      }
+      const mode = getProjectReleaseMode(project.key, project);
+      const patches = getReleasePatchNames(findReleaseByName(name));
+      if (mode !== 'patch') add(name, project.key);
+      if ((mode === 'patch' || mode === 'market+patch') && patches.length) add(patchSyncKey(name), project.key);
+    });
+  });
+  return map;
+}
+
+function dropVersionSyncKey(name) {
+  const map = S.connector && S.connector.versionSync;
+  if (map && name) delete map[name];
+}
+
+function renameVersionSyncKey(from, to) {
+  const map = S.connector && S.connector.versionSync;
+  const next = String(to || '').trim();
+  if (!map || !from || from === next) return;
+  if (!Object.prototype.hasOwnProperty.call(map, from)) return;
+  if (!next) {
+    delete map[from];
+    return;
+  }
+  map[next] = uniqueReleaseNames([].concat(map[next] || [], map[from] || []));
+  delete map[from];
+}
+
+function foldVersionSyncMap(map) {
+  if (!map || typeof map !== 'object') return false;
+  let changed = false;
+  (S.releases || []).forEach(release => {
+    if (!release || !release.name || isMilestoneFreeRelease(release)) return;
+    const key = patchSyncKey(release.name);
+    const group = new Set(Array.isArray(map[key]) ? map[key] : []);
+    getReleasePatchNames(release).forEach(patch => {
+      const list = map[patch];
+      if (!Array.isArray(list)) return;
+      list.forEach(projectKey => group.add(projectKey));
+      delete map[patch];
+      changed = true;
+    });
+    if (group.size) map[key] = [...group];
+    else if (Array.isArray(map[key]) && !map[key].length) delete map[key];
+  });
+  return changed;
+}
+
+function ensureVersionSync(state) {
+  if (state.versionSync && typeof state.versionSync === 'object' && !Array.isArray(state.versionSync)) {
+    foldVersionSyncMap(state.versionSync);
+    return false;
+  }
+  state.versionSync = deriveVersionSync();
+  return true;
+}
+
+function renderVersionSyncGrid() {
+  const host = document.getElementById('connector-version-grid');
+  if (!host) return;
+  const left = host.scrollLeft;
+  const top = host.scrollTop;
+  const projects = syncGridProjects();
+  const rows = syncVersionRows();
+  const map = explicitVersionSync() || {};
+  if (!projects.length || !rows.length) {
+    host.innerHTML = '<p class="pc-matrix-empty">Add a market release and a project, then choose which fixVersions to sync.</p>';
+    return;
+  }
+  const head = projects.map(project => `<th class="sync-version-proj" title="${esc(project.key)}">${esc(project.name)}</th>`).join('');
+  const body = rows.map(row => {
+    const on = new Set(Array.isArray(map[row.name]) ? map[row.name] : []);
+    if (row.type === 'patch') {
+      getReleasePatchNames(findReleaseByName(row.parent)).forEach(patch => {
+        (map[patch] || []).forEach(projectKey => on.add(projectKey));
+      });
+    }
+    const patches = row.type === 'patch' ? getReleasePatchNames(findReleaseByName(row.parent)) : [];
+    const cells = projects.map(project => {
+      const yes = on.has(project.key);
+      return `<td><button type="button" class="sync-yn${yes ? ' is-yes' : ''}" data-version="${esc(row.name)}" data-project="${esc(project.key)}" aria-pressed="${yes ? 'true' : 'false'}" aria-label="${esc(row.title || row.name)} on ${esc(project.name)}" onclick="toggleVersionSync(this.dataset.version, this.dataset.project)">${yes ? 'Yes' : 'No'}</button></td>`;
+    }).join('');
+    const patchAttr = row.type === 'patch' ? ` class="sync-version-name has-patches" data-patch-list="${esc(patches.join('|'))}"` : ' class="sync-version-name"';
+    return `<tr class="${row.type === 'patch' ? 'is-patch' : ''}"><th${patchAttr}>${esc(row.title || row.name)}</th><td class="sync-version-type">${esc(row.label)}</td>${cells}</tr>`;
+  }).join('');
+  host.innerHTML = `<table class="sync-version"><thead><tr><th class="sync-version-name">Version</th><th class="sync-version-type">Type</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  bindPatchListHover(host);
+  host.scrollLeft = left;
+  host.scrollTop = top;
+}
+
+function bindPatchListHover(host) {
+  let tip = document.getElementById('sync-patch-hover');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = 'sync-patch-hover';
+    tip.className = 'sync-patch-hover';
+    document.body.appendChild(tip);
+  }
+  const hide = () => { tip.classList.remove('is-on'); };
+  hide();
+  host.querySelectorAll('[data-patch-list]').forEach(cell => {
+    cell.addEventListener('mouseenter', () => {
+      const names = String(cell.getAttribute('data-patch-list') || '').split('|').filter(Boolean);
+      tip.innerHTML = names.length
+        ? names.map(name => `<div>${esc(name)}</div>`).join('')
+        : '<div>No patches defined</div>';
+      tip.classList.add('is-on');
+      const rect = cell.getBoundingClientRect();
+      const width = tip.offsetWidth;
+      const height = tip.offsetHeight;
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+      const below = rect.bottom + 4;
+      tip.style.left = left + 'px';
+      tip.style.top = (below + height > window.innerHeight - 8 ? Math.max(8, rect.top - height - 4) : below) + 'px';
+    });
+    cell.addEventListener('mouseleave', hide);
+  });
+  if (!host._patchHoverScroll) {
+    host._patchHoverScroll = true;
+    host.addEventListener('scroll', hide);
+  }
+}
+
+async function toggleVersionSync(versionName, projectKey) {
+  if (!isSuperAdmin() || !versionName || !projectKey) return;
+  const state = getConnectorState();
+  ensureVersionSync(state);
+  const current = Array.isArray(state.versionSync[versionName]) ? state.versionSync[versionName].slice() : [];
+  state.versionSync[versionName] = current.includes(projectKey)
+    ? current.filter(key => key !== projectKey)
+    : current.concat(projectKey);
+  if (!state.versionSync[versionName].length) delete state.versionSync[versionName];
+  if (String(versionName).indexOf('patches:') === 0) {
+    const parent = versionName.slice('patches:'.length);
+    getReleasePatchNames(findReleaseByName(parent)).forEach(dropVersionSyncKey);
+  }
+  renderVersionSyncGrid();
+  renderAutomaticGrid();
+  await persistNow();
+}
+
+function projectsForReleaseSync(releaseName) {
+  return syncGridProjects().filter(project => {
+    if (projectIgnoresReleaseFilter(project)) return true;
+    if (!isProjectEnabledForRelease(project, releaseName)) return false;
+    if (findMilestoneFreeRelease(releaseName)) return versionCellOn(releaseName, project.key) !== false;
+    return getFixVersionsForRelease(releaseName, project.key, project).length > 0;
+  });
+}
+
+function manualSyncSelection() {
+  const releases = [];
+  const keys = new Set();
+  getSelectableReleases().forEach(release => {
+    if (!release || !release.name) return;
+    const projects = projectsForReleaseSync(release.name);
+    if (!projects.length) return;
+    releases.push(release.name);
+    projects.forEach(project => keys.add(project.key));
+  });
+  return { releases, projects: [...keys] };
 }
 
 function renderConnectorPage() {
   const state = getConnectorState();
   const marketReleases = (S.releases || []).filter(release => release && release.name && !isBuiltInRelease(release));
-  const releases = getSelectableReleases();
-  const projects = getConnectorProjects();
-  if (!state.releases.length) state.releases = marketReleases.map(release => release.name);
   if (!state.scheduleReleases.length) state.scheduleReleases = marketReleases.map(release => release.name);
-  if (!Array.isArray(state.projects)) state.projects = projects.map(project => project.key);
-
-  const releaseHtml = (id, selected) => releases.map(release => {
-    const name = release.name;
-    return `<label class="connector-option"><input type="checkbox" data-release="${esc(name)}"${selected.includes(name) ? ' checked' : ''} onchange="updateConnectorSelections()"><span class="connector-option-copy"><span>${esc(name)}</span><span class="connector-option-meta">${esc(formatReleasePatchSummary(release))}</span></span></label>`;
-  }).join('') || '<span style="font-size:12px;color:var(--text3)">No market releases configured.</span>';
-  const projectHtml = projects.map(project => `<label class="connector-option"><input type="checkbox" data-project="${esc(project.key)}"${state.projects.includes(project.key) ? ' checked' : ''} onchange="updateConnectorSelections()"><span class="connector-option-copy"><span>${esc(project.name)}</span><span class="connector-option-meta">${esc(formatProjectReleaseSummary(project))}</span></span><span class="connector-project-key">${esc(project.key)}</span></label>`).join('') || '<span style="font-size:12px;color:var(--text3)">No enabled projects.</span>';
-  document.getElementById('connector-manual-releases').innerHTML = releaseHtml('manual', state.releases);
-  document.getElementById('connector-manual-projects').innerHTML = projectHtml;
-  document.getElementById('connector-schedule-enabled').checked = !!state.scheduleEnabled;
-  document.getElementById('connector-schedule-rows').innerHTML = releases.map(release => {
-    const name = release.name;
-    const interval = state.intervals[name] || 60;
-    return `<label class="connector-schedule-row"><span class="connector-option"><input type="checkbox" data-schedule-release="${esc(name)}"${state.scheduleReleases.includes(name) ? ' checked' : ''} onchange="updateConnectorSelections()"><span class="connector-option-copy"><span>${esc(name)}</span><span class="connector-option-meta">${esc(formatReleasePatchSummary(release))}</span></span></span><select data-interval-release="${esc(name)}" onchange="updateConnectorSelections()"><option value="15"${interval === 15 ? ' selected' : ''}>Every 15 minutes</option><option value="30"${interval === 30 ? ' selected' : ''}>Every 30 minutes</option><option value="60"${interval === 60 ? ' selected' : ''}>Every hour</option><option value="180"${interval === 180 ? ' selected' : ''}>Every 3 hours</option><option value="360"${interval === 360 ? ' selected' : ''}>Every 6 hours</option><option value="720"${interval === 720 ? ' selected' : ''}>Every 12 hours</option><option value="1440"${interval === 1440 ? ' selected' : ''}>Every day</option></select></label>`;
-  }).join('') || '<span style="font-size:12px;color:var(--text3)">Add market releases in Config &gt; Releases first.</span>';
-  renderConnectorSyncPreview();
+  migratePatchScheduleRows(state);
+  ensureVersionSync(state);
+  const enabled = document.getElementById('connector-schedule-enabled');
+  if (enabled) enabled.checked = !!state.scheduleEnabled;
+  renderVersionSyncGrid();
+  renderAutomaticGrid();
   paintMasterJiraCard();
   if (!isSuperAdmin()) {
     document.querySelectorAll('#page-connector [data-config-lock]').forEach(lockConfigControls);
@@ -5800,12 +6231,16 @@ function renderConnectorPage() {
 }
 
 function renderConnectorSyncPreview() {
-  const listEl = document.getElementById('connector-sync-preview');
-  const countEl = document.getElementById('connector-preview-count');
+  renderAutomaticGrid();
+}
+
+function paintConnectorQueryPreview(listId, countId, releaseNames, projectKeys) {
+  const listEl = document.getElementById(listId);
+  const countEl = document.getElementById(countId);
   if (!listEl) return;
-  const state = getConnectorState();
-  const projects = getConnectorProjects().filter(project => (state.projects || []).includes(project.key));
-  const jobs = buildConnectorSyncJobs(state.releases || [], projects);
+  const wanted = new Set(projectKeys || []);
+  const projects = getConnectorProjects().filter(project => wanted.has(project.key));
+  const jobs = buildConnectorSyncJobs(releaseNames || [], projects);
   if (!jobs.length) {
     listEl.innerHTML = '<span style="font-size:12px;color:var(--text3)">Select at least one market release and project to see what Jira will be queried for.</span>';
     if (countEl) countEl.textContent = '';
@@ -5816,63 +6251,517 @@ function renderConnectorSyncPreview() {
   if (countEl) countEl.textContent = `${fetchCount} will fetch · ${skipCount} will skip`;
   listEl.innerHTML = jobs.map(job => {
     const skip = job.skipReason;
-    const modeId = getProjectReleaseMode(job.project.key, job.project);
-    const mode = projectIgnoresReleaseFilter(job.project) ? '' : formatReleaseModeLabel(modeId);
     let versionsLine = '';
     let extra = '';
     if (skip === 'not-enabled') {
-      const free = findMilestoneFreeRelease(job.release);
-      if (free) {
-        extra = `Enable ${job.release} on this project to query ${milestoneFreeQuery(free).clause}.`;
-      } else {
-        const would = expandFixVersionsForMode(job.release, modeId, getReleasePatchNames(findReleaseByName(job.release)));
-        extra = would.length
-          ? `Enable ${job.release} on this project to query ${would.join(', ')}.`
-          : `Enable ${job.release} on this project in Projects.`;
-      }
+      extra = `Turn on a fixVersion for ${job.release} in this grid.`;
     } else if (skip === 'no-versions') {
-      extra = `This project is patches only, and ${job.release} has no patch names.`;
+      extra = `Turn on a fixVersion for ${job.release} in the grid.`;
     } else if (projectIgnoresReleaseFilter(job.project)) {
       versionsLine = 'No fixVersion filter — all matching issues.';
     } else {
-      const versions = getConnectorJobVersionNames(job.project, job.release);
-      versionsLine = formatConnectorFixVersionClause(versions, job.release);
-      if (modeId === 'market+patch' && versions.length === 1) {
-        extra = `No patch names defined on ${job.release}.`;
-      }
+      const versions = getConnectorJobVersionNames(job.project, job.cacheRelease || job.release, job.scope);
+      versionsLine = formatConnectorFixVersionClause(versions, job.cacheRelease || job.release);
     }
     return `<div class="connector-job ${skip ? 'skip' : 'fetch'}">
-      <div class="connector-job-title">${esc(job.release)} · ${esc(job.project.name)}</div>
-      <div class="connector-job-status">${skip ? esc(formatProjectSyncSkipReason(skip)) : `Will fetch${mode ? ' · ' + esc(mode) : ''}`}</div>
+      <div class="connector-job-title">${esc(scheduleRowLabel(job.release))} · ${esc(job.project.name)}</div>
+      <div class="connector-job-status">${skip ? esc(formatProjectSyncSkipReason(skip)) : 'Will fetch'}</div>
       ${versionsLine ? `<div class="connector-job-versions">${esc(versionsLine)}</div>` : ''}
       ${extra ? `<div class="connector-job-versions">${esc(extra)}</div>` : ''}
     </div>`;
   }).join('');
 }
 
+const CRON_DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function cronDayLabel(days) {
+  const key = [...days].sort((a, b) => a - b).join(',');
+  if (key === '1,2,3,4,5') return 'Weekdays';
+  if (key === '0,6') return 'Weekends';
+  if (key === '0,1,2,3,4,5,6') return 'Every day';
+  return [...days].sort((a, b) => a - b).map(day => CRON_DAY_NAMES[day]).join(' ');
+}
+
+function scheduleTimeLabel(start, end) {
+  if (!start || !end || start === end) return 'all day';
+  return start + '–' + end;
+}
+
+function windowAppliesToRelease(item, name) {
+  const selected = item.applyTo === 'selected' || (item.applyTo !== 'all' && (item.releases || []).length);
+  if (!selected) return true;
+  return (item.releases || []).includes(name);
+}
+
+function releaseScheduleGroups(name) {
+  const groups = new Map();
+  (getConnectorState().scheduleWindows || []).forEach(item => {
+    if (!windowAppliesToRelease(item, name)) return;
+    const days = (item.days || []).map(Number).filter(day => day >= 0 && day <= 6);
+    if (!days.length) return;
+    const start = item.start || '00:00';
+    const end = item.end || '00:00';
+    const every = Number(item.everyMinutes) || 60;
+    const key = start + '|' + end + '|' + every;
+    if (!groups.has(key)) groups.set(key, { start, end, every, days: new Set() });
+    days.forEach(day => groups.get(key).days.add(day));
+  });
+  return [...groups.values()];
+}
+
+function rulesForRelease(name) {
+  const groups = releaseScheduleGroups(name);
+  if (groups.length) {
+    return groups.map(group => ({
+      days: [...group.days],
+      start: group.start,
+      end: group.end,
+      everyMinutes: group.every,
+    }));
+  }
+  const minutes = Number(getConnectorState().intervals[name]) || 60;
+  return [{ days: [0, 1, 2, 3, 4, 5, 6], start: '00:00', end: '00:00', everyMinutes: minutes }];
+}
+
+function scheduleGroupIsNow(name, group) {
+  if (!window.ConnectorWindows) return false;
+  const connector = {
+    scheduleWindows: [{
+      days: [...group.days],
+      start: group.start,
+      end: group.end,
+      everyMinutes: group.every,
+      applyTo: 'all',
+      releases: [],
+    }],
+  };
+  return ConnectorWindows.matchingWindows(connector, name, new Date()).length > 0;
+}
+
+function automaticQueryProjects(releaseName) {
+  return projectsForScheduleRow(releaseName);
+}
+
+function formatEveryText(minutes) {
+  return window.ConnectorWindows ? ConnectorWindows.formatEvery(minutes) : ('every ' + minutes + ' min');
+}
+
+function todayScheduleBar(name) {
+  const now = new Date();
+  const hourNow = now.getHours();
+  const cells = [];
+  for (let hour = 0; hour < 24; hour++) {
+    const at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 30, 0, 0);
+    const minutes = window.ConnectorWindows ? ConnectorWindows.intervalMinutes(getConnectorState(), name, at) : null;
+    const pace = minutes == null ? 'off' : (minutes <= 15 ? 'fast' : (minutes <= 180 ? 'mid' : 'slow'));
+    const label = String(hour).padStart(2, '0') + ':00 ' + (minutes == null ? 'quiet' : formatEveryText(minutes));
+    cells.push(`<i class="${pace}${hour === hourNow ? ' current' : ''}" title="${esc(label)}"></i>`);
+  }
+  return `<div class="sync-day" aria-hidden="true">${cells.join('')}</div><div class="sync-day-scale"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`;
+}
+
+function scheduleLinesHtml(name, included) {
+  const state = getConnectorState();
+  const enabled = !!state.scheduleEnabled && included;
+  const activeEvery = enabled && window.ConnectorWindows ? ConnectorWindows.intervalMinutes(state, name, new Date()) : null;
+  const groups = releaseScheduleGroups(name);
+  if (!groups.length) {
+    const text = 'Every day, all day · ' + formatEveryText(Number(state.intervals[name]) || 60);
+    const now = activeEvery != null;
+    return `<div class="sync-schedule-line${now ? ' now' : ''}">${esc(text)}${now ? '<span class="sync-now-pill">Now</span>' : ''}</div>`;
+  }
+  return groups.map(group => {
+    const now = activeEvery != null && group.every === activeEvery && scheduleGroupIsNow(name, group);
+    const text = cronDayLabel(group.days) + ' ' + scheduleTimeLabel(group.start, group.end) + ' · ' + formatEveryText(group.every);
+    return `<div class="sync-schedule-line${now ? ' now' : ''}">${esc(text)}${now ? '<span class="sync-now-pill">Now</span>' : ''}</div>`;
+  }).join('');
+}
+
+function projectLine(projects) {
+  if (!projects.length) return '<span class="sync-empty">None. This row is No for every project.</span>';
+  const shown = projects.slice(0, 8);
+  const extra = projects.length - shown.length;
+  const title = projects.map(project => project.name && project.name !== project.key ? project.key + ' ' + project.name : project.key).join(', ');
+  return `<span class="sync-projects" title="${esc(title)}">${shown.map(project => esc(project.key)).join(' · ')}${extra ? ' · +' + extra : ''}</span>`;
+}
+
+function renderAutomaticGrid() {
+  const body = document.getElementById('sync-grid-body');
+  if (!body) return;
+  const state = getConnectorState();
+  const rows = syncVersionRows();
+  const included = new Set(state.scheduleReleases || []);
+  body.innerHTML = rows.map(row => {
+    const name = row.name;
+    const label = row.title || row.name;
+    const on = included.has(name);
+    const patches = row.type === 'patch' ? getReleasePatchNames(findReleaseByName(row.parent)) : [];
+    const nameAttr = row.type === 'patch'
+      ? ` class="sync-release-name has-patches" data-patch-list="${esc(patches.join('|'))}"`
+      : ' class="sync-release-name"';
+    return `<tr class="${on ? '' : 'is-off'}${row.type === 'patch' ? ' is-patch' : ''}">
+      <td class="sync-check"><label class="sync-switch"><input type="checkbox" data-sync-row="${esc(name)}"${on ? ' checked' : ''} aria-label="Sync ${esc(label)} on this schedule" onchange="updateConnectorSelections()"><span>${on ? 'On' : 'Off'}</span></label></td>
+      <td><div${nameAttr}>${esc(label)}</div></td>
+      <td>${todayScheduleBar(name)}${scheduleLinesHtml(name, on)}</td>
+      <td>${projectLine(automaticQueryProjects(name))}</td>
+      <td><div class="sync-row-actions"><button class="btn btn-sm" type="button" data-edit-release="${esc(name)}" onclick="openSchedulePopup(this.dataset.editRelease)">Edit</button><button class="btn btn-sm" type="button" data-copy-release="${esc(name)}" onclick="openCopySchedule(this.dataset.copyRelease)">Copy</button></div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="sync-empty">Add releases in Config, then Releases.</td></tr>';
+  bindPatchListHover(body.closest('.sync-grid-wrap') || body);
+  paintConnectorScheduleSummary();
+}
+
+let _scheduleDraft = null;
+
+function openSchedulePopup(releaseName) {
+  if (!isSuperAdmin()) return;
+  captureConnectorForm();
+  const selected = releaseName ? [releaseName] : [];
+  _scheduleDraft = {
+    single: !!releaseName,
+    selected,
+    rules: releaseName ? rulesForRelease(releaseName) : [{ days: [1, 2, 3, 4, 5], start: '06:00', end: '18:00', everyMinutes: 5 }],
+  };
+  renderSchedulePopup();
+  const popup = document.getElementById('schedule-popup');
+  if (popup) popup.classList.remove('hidden');
+}
+
+function openCopySchedule(releaseName) {
+  if (!isSuperAdmin() || !releaseName) return;
+  captureConnectorForm();
+  _scheduleDraft = {
+    single: false,
+    copyFrom: releaseName,
+    selected: [],
+    rules: rulesForRelease(releaseName),
+  };
+  renderSchedulePopup();
+  const popup = document.getElementById('schedule-popup');
+  if (popup) popup.classList.remove('hidden');
+}
+
+function copyFromField(excludeName, selectedName) {
+  const options = syncVersionRows().filter(row => row.name !== excludeName).map(row => `<option value="${esc(row.name)}"${row.name === selectedName ? ' selected' : ''}>${esc(row.title || row.name)}</option>`).join('');
+  return `<label class="schedule-copy-from">Copy from <select aria-label="Copy schedule from" onchange="copyScheduleFrom(this.value)"><option value="">Choose a row</option>${options}</select></label>`;
+}
+
+function copyScheduleFrom(name) {
+  if (!name) return;
+  const current = readSchedulePopup();
+  current.rules = rulesForRelease(name);
+  current.copyFrom = name;
+  if (!current.single) current.selected = (current.selected || []).filter(item => item !== name);
+  _scheduleDraft = current;
+  renderSchedulePopup();
+}
+
+function closeSchedulePopup() {
+  const popup = document.getElementById('schedule-popup');
+  if (popup) popup.classList.add('hidden');
+  _scheduleDraft = null;
+}
+
+function popupDayButtons(days) {
+  const selected = new Set((days || []).map(Number));
+  return [1, 2, 3, 4, 5, 6, 0].map(day => `<button type="button" class="${selected.has(day) ? 'on' : ''}" data-popup-day="${day}" onclick="togglePopupDay(this)">${CRON_DAY_NAMES[day]}</button>`).join('');
+}
+
+function everyChoiceLabel(minutes) {
+  const text = formatEveryText(minutes);
+  return text.indexOf('every ') === 0 ? text.slice(6) : text;
+}
+
+function everyField(minutes) {
+  const value = Number(minutes) || 60;
+  const presets = [5, 15, 30, 60, 120, 360, 1440];
+  const custom = presets.indexOf(value) === -1;
+  const options = presets.map(preset => `<option value="${preset}"${preset === value ? ' selected' : ''}>${esc(everyChoiceLabel(preset))}</option>`).join('');
+  return `<label>Every <select data-rule-every onchange="changeScheduleEvery(this)">${options}<option value="custom"${custom ? ' selected' : ''}>Custom</option></select></label><label${custom ? '' : ' hidden'}>minutes <input type="number" data-rule-custom min="1" max="10080" step="1" value="${value}" oninput="updateRulePreview(this.closest('[data-rule]'))"></label>`;
+}
+
+function scheduleSentence(days, start, end, every) {
+  if (!days.length) return 'Choose at least one day.';
+  return cronDayLabel(days) + ', ' + scheduleTimeLabel(start, end) + ', ' + formatEveryText(every);
+}
+
+function scheduleRuleRow(rule, index) {
+  const allDay = !rule.start || !rule.end || rule.start === rule.end;
+  const start = allDay ? '00:00' : rule.start;
+  const end = allDay ? '00:00' : rule.end;
+  const every = Number(rule.everyMinutes) || 60;
+  return `<div class="schedule-rule" data-rule="${index}">
+    <div class="schedule-rule-preview" data-rule-preview>${esc(scheduleSentence(rule.days || [], start, end, every))}</div>
+    <div class="schedule-rule-days">${popupDayButtons(rule.days)}</div>
+    <div class="schedule-rule-times">
+      <label>From <input type="time" data-rule-start value="${esc(start)}" step="60"${allDay ? ' disabled' : ''} onchange="updateRulePreview(this.closest('[data-rule]'))"></label>
+      <label>to <input type="time" data-rule-end value="${esc(end)}" step="60"${allDay ? ' disabled' : ''} onchange="updateRulePreview(this.closest('[data-rule]'))"></label>
+      <label><input type="checkbox" data-rule-all${allDay ? ' checked' : ''} onchange="toggleScheduleRuleAllDay(this)"> All day</label>
+      ${everyField(every)}
+      <button class="btn btn-sm" type="button" onclick="removeSchedulePopupRule(${index})">Remove</button>
+    </div>
+  </div>`;
+}
+
+function renderSchedulePopup() {
+  const draft = _scheduleDraft || { selected: [], rules: [], single: false };
+  const title = document.getElementById('schedule-popup-title');
+  const lead = document.getElementById('schedule-popup-lead');
+  const who = document.getElementById('schedule-popup-who');
+  const rules = document.getElementById('schedule-popup-rules');
+  const error = document.getElementById('schedule-popup-error');
+  if (!who || !rules) return;
+  const name = draft.single ? (draft.selected || [])[0] : '';
+  const copying = !draft.single && draft.copyFrom;
+  if (title) title.textContent = copying ? 'Copy from ' + scheduleRowLabel(draft.copyFrom) : (name ? 'Schedule for ' + scheduleRowLabel(name) : 'Set one schedule on several rows');
+  if (lead) {
+    lead.textContent = copying
+      ? 'Check the rows that should use this schedule. ' + scheduleRowLabel(draft.copyFrom) + ' keeps its own schedule.'
+      : (name
+        ? 'Hours with no range do not sync. If the end is earlier than the start, that covers the morning and the evening of the same day.'
+        : 'Check the rows this should replace. Other rows keep their own schedule. If the end is earlier than the start, that covers the morning and the evening of the same day.');
+  }
+  if (draft.single) {
+    who.innerHTML = copyFromField(name, draft.copyFrom || '') + `<p class="sync-help">Saving replaces the schedule for ${esc(scheduleRowLabel(name))} only.</p><div id="schedule-popup-rows" hidden></div>`;
+  } else {
+    const selected = new Set(draft.selected || []);
+    const boxes = syncVersionRows().filter(row => row.name !== draft.copyFrom).map(row => `<label class="connector-option"><input type="checkbox" data-popup-release="${esc(row.name)}"${selected.has(row.name) ? ' checked' : ''}><span>${esc(row.title || row.name)}</span></label>`).join('');
+    const heading = draft.copyFrom ? 'Copy to' : 'Rows';
+    who.innerHTML = copyFromField('', draft.copyFrom || '') + `<div class="connector-pick-head"><strong>${heading}</strong><button class="btn btn-sm" type="button" onclick="checkSchedulePopupRows(true)">All</button></div><div class="schedule-popup-rows" id="schedule-popup-rows">${boxes}</div>`;
+  }
+  rules.innerHTML = draft.rules.map(scheduleRuleRow).join('') || '<p class="sync-empty">Add at least one part of the day.</p>';
+  if (error) error.textContent = '';
+}
+
+function readRuleEvery(row) {
+  const select = row.querySelector('[data-rule-every]');
+  if (!select || select.value === 'custom') {
+    const custom = row.querySelector('[data-rule-custom]');
+    return Number(custom && custom.value);
+  }
+  return Number(select.value);
+}
+
+function readSchedulePopup() {
+  const rules = [...document.querySelectorAll('#schedule-popup-rules [data-rule]')].map(row => {
+    const allDay = row.querySelector('[data-rule-all]').checked;
+    return {
+      days: [...row.querySelectorAll('[data-popup-day].on')].map(button => Number(button.dataset.popupDay)),
+      start: allDay ? '00:00' : row.querySelector('[data-rule-start]').value,
+      end: allDay ? '00:00' : row.querySelector('[data-rule-end]').value,
+      everyMinutes: readRuleEvery(row),
+    };
+  });
+  const box = document.getElementById('schedule-popup-rows');
+  const selected = box && !box.hidden
+    ? [...box.querySelectorAll('input[data-popup-release]:checked')].map(input => input.dataset.popupRelease)
+    : ((_scheduleDraft && _scheduleDraft.selected) || []);
+  return {
+    rules,
+    selected,
+    single: !!(_scheduleDraft && _scheduleDraft.single),
+    copyFrom: (_scheduleDraft && _scheduleDraft.copyFrom) || '',
+  };
+}
+
+function checkSchedulePopupRows(checked) {
+  document.querySelectorAll('#schedule-popup-rows input[data-popup-release]').forEach(input => { input.checked = !!checked; });
+}
+
+function updateRulePreview(row) {
+  const preview = row && row.querySelector('[data-rule-preview]');
+  if (!preview) return;
+  const allDay = row.querySelector('[data-rule-all]').checked;
+  const days = [...row.querySelectorAll('[data-popup-day].on')].map(button => Number(button.dataset.popupDay));
+  const start = allDay ? '00:00' : row.querySelector('[data-rule-start]').value;
+  const end = allDay ? '00:00' : row.querySelector('[data-rule-end]').value;
+  preview.textContent = scheduleSentence(days, start, end, readRuleEvery(row));
+}
+
+function changeScheduleEvery(select) {
+  const customLabel = select.parentElement.nextElementSibling;
+  const custom = customLabel && customLabel.querySelector('[data-rule-custom]');
+  const customMode = select.value === 'custom';
+  if (customLabel) customLabel.hidden = !customMode;
+  if (custom && !customMode) custom.value = select.value;
+  updateRulePreview(select.closest('[data-rule]'));
+}
+
+function togglePopupDay(button) {
+  button.classList.toggle('on');
+  updateRulePreview(button.closest('[data-rule]'));
+}
+
+function toggleScheduleRuleAllDay(input) {
+  const row = input.closest('[data-rule]');
+  const start = row.querySelector('[data-rule-start]');
+  const end = row.querySelector('[data-rule-end]');
+  if (input.checked) {
+    start.value = '00:00';
+    end.value = '00:00';
+    start.disabled = true;
+    end.disabled = true;
+  } else {
+    start.disabled = false;
+    end.disabled = false;
+    start.value = '06:00';
+    end.value = '18:00';
+  }
+  updateRulePreview(row);
+}
+
+function addSchedulePopupRule() {
+  const current = readSchedulePopup();
+  current.rules.push({ days: [1, 2, 3, 4, 5], start: '18:00', end: '06:00', everyMinutes: 120 });
+  _scheduleDraft = current;
+  renderSchedulePopup();
+}
+
+function removeSchedulePopupRule(index) {
+  const current = readSchedulePopup();
+  current.rules.splice(index, 1);
+  _scheduleDraft = current;
+  renderSchedulePopup();
+}
+
+function fillSchedulePopupExample() {
+  const current = readSchedulePopup();
+  current.rules = [
+    { days: [1, 2, 3, 4, 5], start: '06:00', end: '18:00', everyMinutes: 5 },
+    { days: [1, 2, 3, 4, 5], start: '18:00', end: '06:00', everyMinutes: 120 },
+    { days: [0, 6], start: '00:00', end: '00:00', everyMinutes: 360 },
+  ];
+  _scheduleDraft = current;
+  renderSchedulePopup();
+}
+
+function windowsWithoutReleases(windows, names) {
+  const drop = new Set(names);
+  const covered = syncVersionRows().map(row => row.name);
+  return (windows || []).flatMap(item => {
+    const selectedMode = item.applyTo === 'selected' || (item.applyTo !== 'all' && (item.releases || []).length);
+    if (!selectedMode) {
+      const keep = covered.filter(name => !drop.has(name));
+      if (!keep.length) return [];
+      return [Object.assign({}, item, { applyTo: 'selected', releases: keep })];
+    }
+    const keep = (item.releases || []).filter(name => !drop.has(name));
+    if (!keep.length) return [];
+    return [Object.assign({}, item, { applyTo: 'selected', releases: keep })];
+  });
+}
+
+function applySchedulePopup() {
+  if (!isSuperAdmin()) return;
+  const draft = readSchedulePopup();
+  const error = document.getElementById('schedule-popup-error');
+  if (!draft.selected.length) {
+    if (error) error.textContent = 'Select at least one row.';
+    return;
+  }
+  if (!draft.rules.length) {
+    if (error) error.textContent = 'Add an hour range.';
+    return;
+  }
+  const invalid = draft.rules.find(rule => !rule.days.length || !rule.start || !rule.end || !(rule.everyMinutes >= 1 && rule.everyMinutes <= 10080));
+  if (invalid) {
+    if (error) error.textContent = 'Each range needs a day, a start, an end, and 1 to 10080 minutes.';
+    return;
+  }
+  const state = captureConnectorForm();
+  const kept = windowsWithoutReleases(state.scheduleWindows, draft.selected);
+  draft.rules.forEach(rule => {
+    kept.push({
+      id: newScheduleWindowId(),
+      days: rule.days,
+      start: rule.start,
+      end: rule.end,
+      everyMinutes: rule.everyMinutes,
+      applyTo: 'selected',
+      releases: draft.selected.slice(),
+    });
+  });
+  state.scheduleWindows = kept;
+  draft.selected.forEach(name => {
+    if (!state.scheduleReleases.includes(name)) state.scheduleReleases.push(name);
+  });
+  closeSchedulePopup();
+  renderAutomaticGrid();
+  persistNow();
+}
+
+function captureConnectorForm() {
+  const state = getConnectorState();
+  const grid = document.getElementById('sync-grid');
+  if (grid) {
+    state.scheduleReleases = [...grid.querySelectorAll('input[data-sync-row]:checked')].map(input => input.dataset.syncRow);
+  }
+  return state;
+}
+
+function newScheduleWindowId() {
+  return 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function paintConnectorScheduleSummary() {
+  const status = document.getElementById('connector-schedule-status');
+  if (!status || _serverSyncRunning) return;
+  const state = getConnectorState();
+  if (!state.scheduleEnabled) {
+    status.textContent = 'Automatic sync is off. The rows below are the schedule that runs when you turn it on.';
+    return;
+  }
+  const releases = state.scheduleReleases || [];
+  if (!releases.length) {
+    status.textContent = 'No rows are on. Turn a row on to include it.';
+    return;
+  }
+  if (!window.ConnectorWindows) return;
+  const now = new Date();
+  const active = [];
+  const waiting = [];
+  const projectKeys = new Set();
+  releases.forEach(name => {
+    const minutes = ConnectorWindows.intervalMinutes(state, name, now);
+    if (minutes == null) {
+      waiting.push(scheduleRowLabel(name));
+      return;
+    }
+    active.push(scheduleRowLabel(name) + ' ' + ConnectorWindows.formatEvery(minutes));
+    automaticQueryProjects(name).forEach(project => projectKeys.add(project.key));
+  });
+  const parts = [];
+  if (active.length) {
+    parts.push('<span class="is-live">Syncing now</span> ' + esc(active.join(', ')) + '.');
+    parts.push(projectKeys.size ? 'Projects: ' + esc([...projectKeys].join(', ')) + '.' : 'No chosen project has these releases turned on.');
+  }
+  if (waiting.length) parts.push('Quiet right now: ' + esc(waiting.join(', ')) + '.');
+  status.innerHTML = parts.join(' ');
+}
+
 async function updateConnectorSelections() {
   if (!isSuperAdmin()) return;
-  const state = getConnectorState();
-  state.releases = [...document.querySelectorAll('#connector-manual-releases input[data-release]:checked')].map(input => input.dataset.release);
-  state.projects = [...document.querySelectorAll('#connector-manual-projects input[data-project]:checked')].map(input => input.dataset.project);
-  state.scheduleReleases = [...document.querySelectorAll('#connector-schedule-rows input[data-schedule-release]:checked')].map(input => input.dataset.scheduleRelease);
-  document.querySelectorAll('#connector-schedule-rows select[data-interval-release]').forEach(select => {
-    state.intervals[select.dataset.intervalRelease] = Number(select.value);
-  });
-  renderConnectorSyncPreview();
+  captureConnectorForm();
+  renderAutomaticGrid();
   await persistNow();
 }
 
 function toggleConnectorGroup(group) {
   if (!isSuperAdmin()) return;
-  const selector = group === 'release' ? '#connector-manual-releases input[data-release]' : '#connector-manual-projects input[data-project]';
-  document.querySelectorAll(selector).forEach(input => { input.checked = true; });
+  const selectors = {
+    release: '#connector-manual-releases input[data-release]',
+    project: '#connector-manual-projects input[data-project]',
+    'schedule-release': '#sync-grid input[data-sync-row]',
+    'schedule-project': '#connector-schedule-projects input[data-schedule-project]',
+  };
+  document.querySelectorAll(selectors[group] || selectors.release).forEach(input => { input.checked = true; });
   updateConnectorSelections();
 }
 
 async function updateConnectorScheduleEnabled(enabled) {
   if (!isSuperAdmin()) return;
   getConnectorState().scheduleEnabled = enabled;
+  paintConnectorScheduleSummary();
   await persistNow();
   startConnectorScheduler();
 }
@@ -6298,8 +7187,16 @@ async function syncNowFromPopup() {
     return;
   }
   const state = getConnectorState();
-  const releases = state.scheduleReleases || [];
-  const projects = state.projects || [];
+  const releases = (state.scheduleReleases || []).filter(name => projectsForScheduleRow(name).length);
+  const projects = [];
+  const seen = new Set();
+  releases.forEach(name => {
+    projectsForScheduleRow(name).forEach(project => {
+      if (seen.has(project.key)) return;
+      seen.add(project.key);
+      projects.push(project.key);
+    });
+  });
   if (!S.creds || !S.creds.url || !releases.length || !projects.length) {
     paintSyncPopup();
     return;
@@ -6309,7 +7206,7 @@ async function syncNowFromPopup() {
   state.lastManualAt = now;
   releases.forEach(release => { state.lastRun[release] = now; });
   persist();
-  await runConnectorSyncOnDock(releases, projects, 'manual');
+  await runConnectorSyncOnDock(releases, projects, 'manual', { split: true });
 }
 
 function minimizeSoonPopup() {
@@ -6336,10 +7233,15 @@ function nextConnectorSync() {
   if (!state.scheduleEnabled || !S.creds.url) return null;
   const releases = state.scheduleReleases || [];
   if (!releases.length || !getConnectorProjectCount()) return null;
-  return releases.map(release => ({
-    release,
-    dueAt: (state.lastRun[release] || 0) + (state.intervals[release] || 60) * 60 * 1000,
-  })).sort((a, b) => a.dueAt - b.dueAt)[0];
+  const now = Date.now();
+  const upcoming = releases.map(release => ({
+    release: scheduleRowLabel(release),
+    dueAt: window.ConnectorWindows
+      ? ConnectorWindows.nextDueAt(state, release, now)
+      : (state.lastRun[release] || 0) + (state.intervals[release] || 60) * 60 * 1000,
+  })).filter(item => item.dueAt != null);
+  if (!upcoming.length) return null;
+  return upcoming.sort((a, b) => a.dueAt - b.dueAt)[0];
 }
 
 function updateSyncDockPreview() {
@@ -6363,18 +7265,18 @@ function updateSyncDockPreview() {
   setSyncDock('soon', { remain, title: next.release + ' sync starts in ' + sec + 's' });
 }
 
-async function runConnectorSyncOnDock(releases, projectKeys, mode) {
+async function runConnectorSyncOnDock(releases, projectKeys, mode, extra) {
   if (_connectorSyncing || _serverSyncRunning) return { synced: 0, skipped: 0, failed: 0, issues: 0, busy: true };
   closeSyncPopup();
   clearTimeout(_syncDockHideTimer);
   setSyncDock('run', { done: 0, total: 1, title: 'Syncing 0%' });
-  const result = await runConnectorSyncBatch(releases, projectKeys, mode, {
+  const result = await runConnectorSyncBatch(releases, projectKeys, mode, Object.assign({
     background: true,
     onProgress(info) {
       const pct = info.total > 0 ? Math.round(info.done / info.total * 100) : 0;
       setSyncDock('run', { done: info.done, total: info.total, title: 'Syncing ' + pct + '%' });
     },
-  });
+  }, extra || {}));
   const ran = result && (result.synced || result.skipped || result.failed || result.cancelled);
   if (!ran) {
     _syncDockMode = '';
@@ -6471,7 +7373,8 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
   const onProgress = options && typeof options.onProgress === 'function' ? options.onProgress : null;
   if (_connectorSyncing || _serverSyncRunning) return { synced: 0, skipped: 0, failed: 0, issues: 0, busy: true };
   const projects = getConnectorProjects().filter(project => projectKeys.includes(project.key));
-  const jobs = buildConnectorSyncJobs(releases, projects);
+  const split = mode === 'schedule' || !!(options && options.split);
+  const jobs = buildConnectorSyncJobs(releases, projects, split);
   if (!jobs.length) return { synced: 0, skipped: 0, failed: 0, issues: 0 };
 
   const overlay = document.getElementById('refresh-overlay');
@@ -6485,9 +7388,9 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
   const tally = { total: jobs.length, synced: [], skipped: [], failed: [], jobs: [] };
   jobs.forEach(job => {
     if (!job.skipReason) return;
-    clearReleaseProjectCache(job.release, job.project.key);
+    dropScopedProjectCache(job.cacheRelease || job.release, job.project.key, job.scope);
     tally.skipped.push({
-      label: syncPairLabel(job.release, job.project),
+      label: syncPairLabel(scheduleRowLabel(job.release), job.project),
       detail: refreshSkipDetail(job.skipReason),
     });
   });
@@ -6509,11 +7412,10 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
   let lastRelease = null;
   if (rowsEl) {
     rowsEl.innerHTML = fetchJobs.length ? fetchJobs.map((job, index) => {
-      const head = job.release !== lastRelease ? `<div class="refresh-release-head">${esc(job.release)}</div>` : '';
+      const head = job.release !== lastRelease ? `<div class="refresh-release-head">${esc(scheduleRowLabel(job.release))}</div>` : '';
       lastRelease = job.release;
-      const modeLabel = projectIgnoresReleaseFilter(job.project) ? '' : formatReleaseModeLabel(getProjectReleaseMode(job.project.key, job.project));
-      const versions = formatConnectorFixVersionClause(getConnectorJobVersionNames(job.project, job.release), job.release);
-      const detail = [modeLabel, versions].filter(Boolean).join(' · ');
+      const versions = formatConnectorFixVersionClause(getConnectorJobVersionNames(job.project, job.cacheRelease || job.release, job.scope), job.cacheRelease || job.release);
+      const detail = versions;
       return `${head}<div class="refresh-proj-row" id="connector-row-${index}"><span style="width:8px;height:8px;border-radius:50%;background:${job.project.color};flex-shrink:0;margin-top:4px"></span><span class="refresh-proj-name"><span class="refresh-proj-title">${esc(job.project.name)}</span>${detail ? `<span class="refresh-proj-detail">${esc(detail)}</span>` : ''}</span><span class="refresh-status pending" id="connector-status-${index}">Waiting…</span></div>`;
     }).join('') : '<div class="refresh-empty">Nothing to fetch. Hover Skipped to see why each pair was left out.</div>';
   }
@@ -6536,19 +7438,21 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
       if (window._refreshCancelled) break;
       const job = fetchJobs[index];
       const statusEl = document.getElementById('connector-status-' + index);
-      const label = syncPairLabel(job.release, job.project);
+      const label = syncPairLabel(scheduleRowLabel(job.release), job.project);
       if (statusEl) {
         statusEl.className = 'refresh-status loading';
         statusEl.textContent = 'Loading…';
       }
       const rowEl = document.getElementById('connector-row-' + index);
       if (rowEl && rowEl.scrollIntoView && overlay && !overlay.classList.contains('hidden')) rowEl.scrollIntoView({ block: 'nearest' });
-      const data = await fetchIssues(job.project, true, job.release);
+      const cacheName = job.cacheRelease || job.release;
+      const data = await fetchIssues(job.project, true, cacheName, job.scope);
       if (data && !data.err) {
-        const added = newSyncedTickets(job.release, job.project.key, data.issues);
-        writeReleaseProjectCache(job.release, job.project.key, data);
+        const added = newSyncedTickets(cacheName, job.project.key, data.issues);
+        const previous = S.releaseCache && S.releaseCache[cacheName] && S.releaseCache[cacheName][job.project.key];
+        writeReleaseProjectCache(cacheName, job.project.key, mergeScopedCacheData(previous, data, cacheName, job.scope));
         if (!S.lastSyncAt) S.lastSyncAt = {};
-        S.lastSyncAt[job.release] = Date.now();
+        S.lastSyncAt[cacheName] = Date.now();
         synced++;
         const issueCount = (data.issues || []).length;
         tally.synced.push({ label, detail: `${issueCount} issue${issueCount === 1 ? '' : 's'}`, issues: issueCount });
@@ -6735,20 +7639,21 @@ async function syncProjectPage(projectKey) {
 }
 
 async function runConnectorManualSync() {
-  const state = getConnectorState();
   const status = document.getElementById('connector-manual-status');
-  if (!S.creds.url) { status.textContent = 'Configure Jira credentials first.'; return; }
-  if (!state.releases.length || !state.projects.length) { status.textContent = 'Select at least one release and project.'; return; }
-  status.textContent = 'Syncing…';
-  const result = await runConnectorSyncOnDock(state.releases, state.projects, 'manual');
-  if (result && result.busy) { status.textContent = 'A sync is already running on the server.'; return; }
+  const setStatus = (text) => { if (status) status.textContent = text; };
+  if (!S.creds.url) { setStatus('Configure Jira credentials first.'); return; }
+  const pick = manualSyncSelection();
+  if (!pick.releases.length || !pick.projects.length) { setStatus('Turn on at least one fixVersion in the grid.'); return; }
+  setStatus('Syncing…');
+  const result = await runConnectorSyncOnDock(pick.releases, pick.projects, 'manual');
+  if (result && result.busy) { setStatus('A sync is already running on the server.'); return; }
   const synced = result.synced || 0;
   const skipped = result.skipped || 0;
   const failed = result.failed || 0;
   const bits = [`Synced ${synced} enabled pair${synced === 1 ? '' : 's'}`];
   if (skipped) bits.push(`skipped ${skipped}`);
   if (failed) bits.push(`failed ${failed}`);
-  status.textContent = bits.join('; ') + '.';
+  setStatus(bits.join('; ') + '.');
   const current = getAllProjects().find(project => project.id === S.page);
   if (current) renderProject(current);
   else if (isWorkspacePageId(S.page)) renderWorkspacePage();
@@ -6826,6 +7731,8 @@ async function pullConnectorSchedule() {
       scheduleStatus.textContent = progress.total
         ? 'Scheduled sync is running on the server (' + (progress.done || 0) + ' of ' + progress.total + ').'
         : 'Scheduled sync is running on the server.';
+    } else {
+      paintConnectorScheduleSummary();
     }
   }
   if (_syncPopupOpen) paintSyncPopup();
@@ -6848,8 +7755,11 @@ function formatSyncCountdown(milliseconds) {
 
 function getConnectorProjectCount() {
   const state = getConnectorState();
-  const enabledKeys = new Set(getConnectorProjects().map(project => project.key));
-  return (state.projects || getConnectorProjects().map(project => project.key)).filter(key => enabledKeys.has(key)).length;
+  const keys = new Set();
+  (state.scheduleReleases || []).forEach(name => {
+    projectsForScheduleRow(name).forEach(project => keys.add(project.key));
+  });
+  return keys.size;
 }
 
 function updateSyncStatus() {
@@ -8380,11 +9290,11 @@ function autoMapFieldsFromNames(names) {
   if (changed) persist();
 }
 
-async function fetchIssues(proj, autoFetchAll = false, releaseName) {
+async function fetchIssues(proj, autoFetchAll = false, releaseName, scope) {
   const url = S.creds.url || _jiraBaseUrl;
   if (!url) return { err: 'not_configured' };
 
-  const jql = getEffectiveProjectJql(proj, releaseName);
+  const jql = getEffectiveProjectJql(proj, releaseName, scope);
   let allIssues = [];
   let startAt = 0;
   const maxResults = 100;
@@ -8926,12 +9836,12 @@ function renderProject(proj) {
   }
   if (skipReason === 'not-enabled') {
     if (renderPinnedProject(proj, issuesEl)) return;
-    issuesEl.innerHTML = `<div class="info-box">This project is not enabled for <strong>${esc(releaseLabel)}</strong>. Open <button class="btn btn-sm" onclick="nav('projects-config')">Projects</button> to add that market release, or pick a different release in the top bar.</div>`;
+    issuesEl.innerHTML = `<div class="info-box">This project is not turned on for <strong>${esc(releaseLabel)}</strong>. Set a Yes cell on <button class="btn btn-sm" onclick="nav('connector')">Jira Connector</button>, or pick a different release in the top bar.</div>`;
     return;
   }
   if (skipReason === 'no-versions') {
     if (renderPinnedProject(proj, issuesEl)) return;
-    issuesEl.innerHTML = `<div class="info-box">This project is set to patch releases only, and <strong>${esc(releaseLabel)}</strong> has no patch names. Add patches in <button class="btn btn-sm" onclick="nav('releases-config')">Releases</button>, or change the include mode in Projects.</div>`;
+    issuesEl.innerHTML = `<div class="info-box">No fixVersion is turned on for <strong>${esc(releaseLabel)}</strong> on this project. Set Yes on <button class="btn btn-sm" onclick="nav('connector')">Jira Connector</button>.</div>`;
     return;
   }
   if (!data) {
@@ -28478,13 +29388,29 @@ function normalizeAllProjectReleases() {
   PROJECTS.forEach(normalizeProjectReleasesObj);
 }
 
-function getProjectReleases(key, proj) {
+function storedProjectReleases(key, proj) {
   const custom = (S.customProjects || []).find(p => p.key === key);
   if (custom?.releases?.length) return [...custom.releases];
   const st = getProjectSettings(key);
   if (st.releases?.length) return [...st.releases];
   if (proj?.releases?.length) return [...proj.releases];
   return [];
+}
+
+function getProjectReleases(key, proj) {
+  const map = explicitVersionSync();
+  if (!map) return storedProjectReleases(key, proj);
+  const names = [];
+  getSelectableReleases().forEach(release => {
+    if (!release || !release.name) return;
+    if (versionCellOn(release.name, key) || versionCellOn(patchSyncKey(release.name), key)) {
+      names.push(release.name);
+      return;
+    }
+    if (isMilestoneFreeRelease(release)) return;
+    if (getReleasePatchNames(release).some(patch => versionCellOn(patch, key))) names.push(release.name);
+  });
+  return names;
 }
 
 
@@ -28533,148 +29459,6 @@ function stripFixVersionFromJql(jql) {
     /^\s*fixVersion\s*=\s*(?:"[^"]*"|[^\s]+)\s*(?:AND\s+)?/gi,
   ].forEach(re => { out = out.replace(re, ' '); });
   return out.replace(/\s+/g, ' ').trim();
-}
-
-function formatProjectReleasesLabel(releases) {
-  if (!releases || releases.length === 0) return '';
-  return releases.join(', ');
-}
-
-function populateProjectReleaseMs(selectedReleases) {
-  const optionsEl = document.getElementById('pmod-release-options');
-  if (!optionsEl) return;
-  const selected = new Set(selectedReleases || []);
-  const selectable = getSelectableReleases();
-  optionsEl.innerHTML = selectable.map(release => {
-    const hint = release.kind === 'blank'
-      ? 'fixVersion is EMPTY'
-      : release.kind === 'unplanned'
-        ? 'Included in fixVersion in (UnPlanned, …)'
-        : '';
-    return `
-    <label class="ms-option">
-      <input type="checkbox" value="${esc(release.name)}" onchange="updateProjectReleaseMsBtn()" ${selected.has(release.name) ? 'checked' : ''}>
-      <span class="ms-option-label" title="${esc(hint || release.name)}">${esc(release.name)}${hint ? `<span style="display:block;font-size:10px;color:var(--text3);font-weight:400">${esc(hint)}</span>` : ''}</span>
-    </label>`;
-  }).join('');
-  updateProjectReleaseMsBtn();
-}
-
-function getSelectedProjectReleases() {
-  const optionsEl = document.getElementById('pmod-release-options');
-  if (!optionsEl) return [];
-  const selected = [];
-  optionsEl.querySelectorAll('input[type="checkbox"]:checked').forEach(cb => {
-    selected.push(cb.value);
-  });
-  return selected;
-}
-
-function populateProjectReleaseMode(mode) {
-  const resolved = normalizeReleaseMode(mode);
-  document.querySelectorAll('input[name="pmod-release-mode"]').forEach(input => {
-    input.checked = input.value === resolved;
-  });
-  updateProjectReleasePreview();
-}
-
-function getSelectedProjectReleaseMode() {
-  const checked = document.querySelector('input[name="pmod-release-mode"]:checked');
-  return normalizeReleaseMode(checked && checked.value);
-}
-
-function updateProjectReleasePreview() {
-  const el = document.getElementById('pmod-release-preview');
-  if (!el) return;
-  const selected = getSelectedProjectReleases();
-  const mode = getSelectedProjectReleaseMode();
-  if (!selected.length) {
-    el.textContent = 'Select at least one market release to see which Jira fixVersion values will be queried.';
-    return;
-  }
-  const lines = selected.map(name => {
-    const free = findMilestoneFreeRelease(name);
-    if (free) {
-      return `<div><strong>${esc(name)}</strong> — ${esc(milestoneFreeQuery(free).clause)}</div>`;
-    }
-    const versions = expandFixVersionsForMode(name, mode, getReleasePatchNames(findReleaseByName(name)));
-    if (!versions.length) {
-      return `<div><strong>${esc(name)}</strong> — nothing to query (no patch names on this market release, and the include mode is patches only).</div>`;
-    }
-    const note = mode === 'market+patch' && versions.length === 1
-      ? ' <span style="color:var(--text3)">(no patch names defined on this market release)</span>'
-      : '';
-    return `<div><strong>${esc(name)}</strong> — ${esc(versions.join(', '))}${note}</div>`;
-  });
-  el.innerHTML = `<div style="font-weight:600;color:var(--text);margin-bottom:4px">fixVersion values when that market release is selected in the top bar</div>${lines.join('')}`;
-}
-
-function updateProjectReleaseMsBtn() {
-  const selected = getSelectedProjectReleases();
-  const btn = document.getElementById('pmod-release-btn');
-  const label = document.getElementById('pmod-release-label');
-  const badge = document.getElementById('pmod-release-count');
-  if (!btn || !label) return;
-
-  if (selected.length === 0) {
-    label.textContent = 'Select market releases...';
-    if (badge) badge.style.display = 'none';
-    btn.classList.remove('has-selection');
-  } else if (selected.length === 1) {
-    label.textContent = selected[0];
-    if (badge) badge.style.display = 'none';
-    btn.classList.add('has-selection');
-  } else {
-    label.textContent = 'Releases';
-    if (badge) {
-      badge.textContent = selected.length;
-      badge.style.display = '';
-    }
-    btn.classList.add('has-selection');
-  }
-  updateProjectReleasePreview();
-}
-
-function toggleProjectReleaseMs() {
-  const dropdown = document.getElementById('pmod-release-dropdown');
-  if (!dropdown) return;
-  dropdown.classList.toggle('open');
-
-  if (dropdown.classList.contains('open')) {
-    setTimeout(() => {
-      document.addEventListener('click', closeProjectReleaseMsOnOutside);
-    }, 0);
-  }
-}
-
-function closeProjectReleaseMsOnOutside(e) {
-  const dropdown = document.getElementById('pmod-release-dropdown');
-  const btn = document.getElementById('pmod-release-btn');
-  if (!dropdown || !btn) return;
-  if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
-    dropdown.classList.remove('open');
-    document.removeEventListener('click', closeProjectReleaseMsOnOutside);
-  }
-}
-
-function clearProjectReleaseMs() {
-  const optionsEl = document.getElementById('pmod-release-options');
-  if (!optionsEl) return;
-  optionsEl.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
-  updateProjectReleaseMsBtn();
-}
-
-function selectAllProjectReleases() {
-  const optionsEl = document.getElementById('pmod-release-options');
-  if (!optionsEl) return;
-  optionsEl.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = true; });
-  updateProjectReleaseMsBtn();
-}
-
-function closeProjectReleaseMs() {
-  const dropdown = document.getElementById('pmod-release-dropdown');
-  if (dropdown) dropdown.classList.remove('open');
-  document.removeEventListener('click', closeProjectReleaseMsOnOutside);
 }
 
 const DEFAULT_PROJECTS = (window.DefaultProjects || []).map(proj => Object.assign({}, proj));
@@ -28749,134 +29533,6 @@ async function saveProjectsConfig() {
   if (!isSuperAdmin()) return false;
   normalizeAllProjectReleases();
   return persistNow();
-}
-
-// Helper to show save status message for projects
-function configurableProjects() {
-  return [...PROJECTS, ...(S.customProjects || [])].filter(proj => proj && !getProjectSettings(proj.key).removed);
-}
-
-function renderProjectReleaseMatrix() {
-  const host = document.getElementById('pc-matrix');
-  if (!host) return;
-  const left = host.scrollLeft;
-  const top = host.scrollTop;
-  const releases = getSelectableReleases();
-  const projects = configurableProjects();
-  if (!releases.length || !projects.length) {
-    host.innerHTML = '<p class="pc-matrix-empty">Add a market release, then enable it on each project here.</p>';
-    return;
-  }
-  const head = releases.map(release => `
-    <th class="pc-matrix-rel">
-      <span>${esc(release.name)}</span>
-      <input type="checkbox" class="pc-matrix-col" data-release="${esc(release.name)}" aria-label="All projects for ${esc(release.name)}">
-    </th>`).join('');
-  const body = projects.map(proj => {
-    const enabled = new Set(getProjectReleases(proj.key, proj));
-    const cells = releases.map(release => `
-      <td><input type="checkbox" class="pc-matrix-cell" data-project="${esc(proj.key)}" data-release="${esc(release.name)}" ${enabled.has(release.name) ? 'checked' : ''} aria-label="${esc(release.name)} on ${esc(proj.name)}"></td>`).join('');
-    return `<tr><th class="pc-matrix-proj"><span class="pc-matrix-dot" style="background:${esc(proj.color || '#888')}"></span>${esc(proj.name)}</th>${cells}</tr>`;
-  }).join('');
-  host.innerHTML = `<table class="pc-matrix"><thead><tr><th class="pc-matrix-proj">Project</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
-  host.querySelectorAll('.pc-matrix-col').forEach(box => {
-    const name = box.getAttribute('data-release');
-    const cells = [...host.querySelectorAll('.pc-matrix-cell')].filter(cell => cell.getAttribute('data-release') === name);
-    const on = cells.filter(cell => cell.checked).length;
-    box.checked = cells.length > 0 && on === cells.length;
-    box.indeterminate = on > 0 && on < cells.length;
-  });
-  if (!host._pcMatrixBound) {
-    host._pcMatrixBound = true;
-    host.addEventListener('change', onProjectReleaseMatrixChange);
-  }
-  host.scrollLeft = left;
-  host.scrollTop = top;
-}
-
-function onProjectReleaseMatrixChange(event) {
-  if (!isSuperAdmin()) return;
-  const box = event.target;
-  if (!box || !box.classList) return;
-  if (box.classList.contains('pc-matrix-cell')) {
-    setProjectReleaseCell(box.getAttribute('data-project'), box.getAttribute('data-release'), box.checked);
-  } else if (box.classList.contains('pc-matrix-col')) {
-    setReleaseForProjects(box.getAttribute('data-release'), box.checked);
-  }
-}
-
-async function setProjectReleaseCell(key, releaseName, enabled) {
-  const proj = configurableProjects().find(item => item.key === key);
-  if (!proj || !releaseName) return;
-  const current = getProjectReleases(key, proj);
-  const next = enabled ? current.concat(releaseName) : current.filter(name => name !== releaseName);
-  if (!next.length) {
-    setProjectsConfigNote(proj.name + ' needs at least one market release.', true);
-    renderProjectReleaseMatrix();
-    return;
-  }
-  setProjectReleaseList(key, proj, next);
-  if (S.cache) delete S.cache[key];
-  const saved = await saveProjectsConfig();
-  if (!saved) {
-    showProjectsSaveMessage(false);
-    await renderProjectsConfig();
-    return;
-  }
-  rebuildDynamicUI();
-  await renderProjectsConfig();
-  setProjectsConfigNote((enabled ? 'Enabled ' : 'Removed ') + releaseName + ' on ' + proj.name + '.');
-}
-
-async function setReleaseForProjects(releaseName, enabled) {
-  if (!releaseName) return;
-  let changed = 0;
-  let kept = 0;
-  configurableProjects().forEach(proj => {
-    const current = getProjectReleases(proj.key, proj);
-    const has = current.includes(releaseName);
-    if (has === !!enabled) return;
-    const next = enabled ? current.concat(releaseName) : current.filter(name => name !== releaseName);
-    if (!next.length) {
-      kept += 1;
-      return;
-    }
-    setProjectReleaseList(proj.key, proj, next);
-    if (S.cache) delete S.cache[proj.key];
-    changed += 1;
-  });
-  if (!changed) {
-    setProjectsConfigNote(kept ? 'Each project needs at least one market release.' : releaseName + ' is already ' + (enabled ? 'enabled' : 'off') + ' for these projects.', true);
-    renderProjectReleaseMatrix();
-    return;
-  }
-  const saved = await saveProjectsConfig();
-  if (!saved) {
-    showProjectsSaveMessage(false);
-    await renderProjectsConfig();
-    return;
-  }
-  rebuildDynamicUI();
-  await renderProjectsConfig();
-  const note = (enabled ? 'Enabled ' : 'Removed ') + releaseName + ' on ' + changed + ' project' + (changed === 1 ? '' : 's') + '.';
-  setProjectsConfigNote(kept ? note + ' ' + kept + ' kept its last release.' : note);
-}
-
-function setProjectReleaseList(key, proj, releases) {
-  const list = uniqueReleaseNames(releases);
-  const base = stripFixVersionFromJql(getProjectJql(proj));
-  const finalJql = injectFixVersionIntoJql(base, list);
-  const custom = (S.customProjects || []).find(item => item.key === key);
-  if (custom) {
-    custom.releases = [...list];
-    custom.jql = finalJql;
-    delete custom.release;
-  }
-  const st = getProjectSettings(key, true);
-  st.releases = [...list];
-  delete st.release;
-  if (custom) delete st.jql;
-  else st.jql = finalJql;
 }
 
 function setProjectsConfigNote(message, isError) {
@@ -28958,10 +29614,6 @@ function openProjectJqlModal(key) {
   _editingProjIdx = null;
   _editingProjKey = key;
 
-  const storedReleases = getProjectReleases(key, proj);
-  populateProjectReleaseMs(storedReleases);
-  populateProjectReleaseMode(getProjectReleaseMode(key, proj));
-
   document.getElementById('proj-modal-title').textContent = 'Edit JQL — ' + proj.name;
   document.getElementById('pmod-name').value  = proj.name;
   document.getElementById('pmod-key').value   = proj.key;
@@ -28998,16 +29650,12 @@ async function renderProjectsConfig() {
     const effectiveJql = getProjectJql(p);
     const hasOverride = effectiveJql !== p.jql;
     const category = p.category || 'Uncategorized';
-    const releaseLabel = formatProjectReleasesLabel(getProjectReleases(p.key, p));
-    const modeLabel = formatReleaseModeLabel(getProjectReleaseMode(p.key, p));
     return `
     <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);font-size:13px;${removed ? 'opacity:.65' : ''}">
       <input type="checkbox" class="pc-delete-check" data-key="${esc(p.key)}" aria-label="Select ${esc(p.name)}" ${removed ? 'disabled' : ''}>
       <span style="width:10px;height:10px;border-radius:50%;background:${p.color};flex-shrink:0"></span>
       <span style="font-weight:500;flex:0 0 180px">${esc(p.name)}</span>
       <span style="font-size:11px;color:var(--text3);flex:0 0 100px">${esc(category)}</span>
-      ${releaseLabel ? `<span style="font-size:10px;color:var(--purple);background:var(--bg3);padding:2px 8px;border-radius:999px;flex-shrink:0" title="Market releases: ${esc(releaseLabel)}">📅 ${esc(releaseLabel)}</span>` : ''}
-      <span style="font-size:10px;color:var(--text2);background:var(--bg3);padding:2px 8px;border-radius:999px;flex-shrink:0" title="Include mode for Jira fixVersion queries">${esc(modeLabel)}</span>
       <span style="font-size:11px;color:var(--text3);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1" title="${esc(effectiveJql)}">${esc(effectiveJql)}</span>
       ${hasOverride ? '<span style="font-size:10px;color:var(--blue);background:var(--blue-bg);padding:2px 8px;border-radius:999px;flex-shrink:0">JQL edited</span>' : ''}
       ${projectEnabledControl(p.key, enabled, removed)}
@@ -29018,8 +29666,6 @@ async function renderProjectsConfig() {
       <span style="font-size:11px;color:var(--text3);flex-shrink:0">built-in</span>
     </div>`;
   }).join('');
-  renderProjectReleaseMatrix();
-
   // Custom list
   const customEl  = document.getElementById('pc-custom');
   const emptyEl   = document.getElementById('pc-empty');
@@ -29037,8 +29683,6 @@ async function renderProjectsConfig() {
     const effectiveJql = getProjectJql(p);
     const hasOverride = effectiveJql !== p.jql;
     const category = p.category || 'Uncategorized';
-    const releaseLabel = formatProjectReleasesLabel(p.releases || []);
-    const modeLabel = formatReleaseModeLabel(getProjectReleaseMode(p.key, p));
     const row = document.createElement('div');
     row.className = 'custom-proj-row';
     row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);font-size:13px';
@@ -29047,8 +29691,6 @@ async function renderProjectsConfig() {
       <span style="width:10px;height:10px;border-radius:50%;background:${esc(p.color)};flex-shrink:0"></span>
       <span style="font-weight:500;flex:0 0 180px">${esc(p.name)}</span>
       <span style="font-size:11px;color:var(--text3);flex:0 0 100px">${esc(category)}</span>
-      ${releaseLabel ? `<span style="font-size:10px;color:var(--purple);background:var(--bg3);padding:2px 8px;border-radius:999px;flex-shrink:0" title="Market releases: ${esc(releaseLabel)}">📅 ${esc(releaseLabel)}</span>` : ''}
-      <span style="font-size:10px;color:var(--text2);background:var(--bg3);padding:2px 8px;border-radius:999px;flex-shrink:0" title="Include mode for Jira fixVersion queries">${esc(modeLabel)}</span>
       <span style="font-size:11px;color:var(--text3);font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1" title="${esc(effectiveJql)}">${esc(effectiveJql)}</span>
       ${hasOverride ? '<span style="font-size:10px;color:var(--blue);background:var(--blue-bg);padding:2px 8px;border-radius:999px;flex-shrink:0">JQL edited</span>' : ''}
       ${projectEnabledControl(p.key, enabled, false)}
@@ -29071,9 +29713,6 @@ function openProjectModal(editIdx) {
   _editingProjIdx = editIdx != null ? editIdx : null;
   const isEdit = _editingProjIdx != null;
   const proj   = isEdit ? S.customProjects[_editingProjIdx] : null;
-
-  populateProjectReleaseMs(isEdit ? (proj.releases || []) : []);
-  populateProjectReleaseMode(isEdit ? getProjectReleaseMode(proj.key, proj) : DEFAULT_RELEASE_MODE);
 
   document.getElementById('proj-modal-title').textContent = isEdit ? 'Edit project' : 'Add project';
   document.getElementById('pmod-name').value  = proj ? proj.name  : '';
@@ -29098,7 +29737,6 @@ function closeProjectModal() {
   _editingProjIdx = null;
   _editingProjKey = '';
   _projectModalMode = 'full';
-  closeProjectReleaseMs();
   document.getElementById('proj-modal-overlay').style.display = 'none';
   S._routeModalOpen = null;
   S._routeModalKey = null;
@@ -29112,27 +29750,16 @@ async function saveProjectModal() {
   const key   = document.getElementById('pmod-key').value.trim().toUpperCase();
   const color = document.getElementById('pmod-color').value;
   const category = document.getElementById('pmod-category').value.trim();
-  const releases = getSelectedProjectReleases();
-  const releaseMode = getSelectedProjectReleaseMode();
   const jql   = document.getElementById('pmod-jql').value.trim();
   const msgEl = document.getElementById('pmod-msg');
 
   if (!jql)  { msgEl.textContent = 'JQL query is required.'; return; }
-  if (releases.length === 0) { msgEl.textContent = 'Select at least one market release, Blank, or UnPlanned.'; return; }
 
   if (_projectModalMode === 'jql-only') {
     if (!_editingProjKey) { msgEl.textContent = 'Unknown project key.'; return; }
-    const finalJql = injectFixVersionIntoJql(jql, releases);
     const st = getProjectSettings(_editingProjKey, true);
-    st.jql = finalJql;
-    st.releases = releases;
-    st.releaseMode = releaseMode;
+    st.jql = stripFixVersionFromJql(jql);
     delete st.release;
-    const custom = (S.customProjects || []).find(p => p.key === _editingProjKey);
-    if (custom) {
-      custom.releases = releases;
-      custom.releaseMode = releaseMode;
-    }
     delete S.cache[_editingProjKey];
     const saved = await saveProjectsConfig();
     rebuildDynamicUI();
@@ -29156,10 +29783,10 @@ async function saveProjectModal() {
     if (allKeys.includes(key)) { msgEl.textContent = `Key "${key}" is already in use.`; return; }
   }
 
-  const finalJql = injectFixVersionIntoJql(jql, releases);
-
+  const existing = isEdit ? S.customProjects[_editingProjIdx] : null;
+  const releases = existing && Array.isArray(existing.releases) ? existing.releases.slice() : [];
   const id = 'cp_' + key.toLowerCase();
-  const proj = { id, name, key, color, category: category || 'Uncategorized', jql: finalJql, releases, releaseMode };
+  const proj = { id, name, key, color, category: category || 'Uncategorized', jql: stripFixVersionFromJql(jql), releases };
 
   if (isEdit) {
     S.customProjects[_editingProjIdx] = proj;
@@ -29168,8 +29795,6 @@ async function saveProjectModal() {
   }
   // Full project edit owns base JQL for custom projects; remove any stale override.
   if (S.projectSettings && S.projectSettings[key]) delete S.projectSettings[key].jql;
-  getProjectSettings(key, true).releaseMode = releaseMode;
-  getProjectSettings(key, true).releases = releases;
   delete S.cache[key];
   const saved = await saveProjectsConfig();
   rebuildDynamicUI();
@@ -30721,6 +31346,7 @@ async function deleteRelease(index) {
   if (!S.releases || !S.releases[index] || isBuiltInRelease(S.releases[index])) return;
   
   const releaseName = S.releases[index].name || 'this release';
+  const droppedVersions = [releaseName, patchSyncKey(releaseName)].concat(getReleasePatchNames(S.releases[index]));
   if (!confirm(`Delete ${releaseName}? This cannot be undone.`)) return;
 
   dropReleaseEditor(index);
@@ -30736,10 +31362,10 @@ async function deleteRelease(index) {
   bindCacheToActiveRelease();
   delete S.lastSyncAt?.[releaseName];
   if (S.connector) {
+    droppedVersions.forEach(dropVersionSyncKey);
     S.connector.releases = (S.connector.releases || []).filter(name => name !== releaseName);
-    S.connector.scheduleReleases = (S.connector.scheduleReleases || []).filter(name => name !== releaseName);
-    if (S.connector.intervals) delete S.connector.intervals[releaseName];
-    if (S.connector.lastRun) delete S.connector.lastRun[releaseName];
+    dropScheduleKey(releaseName);
+    dropScheduleKey(patchSyncKey(releaseName));
   }
   const saved = await saveReleasesConfig();
   showSaveMessage(saved);
@@ -30758,7 +31384,12 @@ async function updateReleaseSent(index, value) {
 
 async function updateReleaseName(index, value) {
   if (!S.releases || !S.releases[index] || isBuiltInRelease(S.releases[index])) return;
+  const previous = S.releases[index].name;
   S.releases[index].name = value;
+  renameVersionSyncKey(previous, value);
+  renameVersionSyncKey(patchSyncKey(previous), patchSyncKey(value));
+  renameScheduleKey(patchSyncKey(previous), patchSyncKey(value));
+  renameScheduleKey(previous, value);
   const title = document.getElementById('release-editor-title');
   if (title && _releaseEditorIndex === index) {
     title.textContent = String(value || '').trim() || 'Release';
@@ -30784,7 +31415,9 @@ async function updatePatchReleaseName(releaseIndex, patchIndex, value) {
   if (!S.releases || !S.releases[releaseIndex]) return;
   normalizeReleasePatches(S.releases[releaseIndex]);
   if (patchIndex < 0 || patchIndex >= S.releases[releaseIndex].patches.length) return;
+  const previous = S.releases[releaseIndex].patches[patchIndex];
   S.releases[releaseIndex].patches[patchIndex] = value;
+  renameVersionSyncKey(previous, value);
   const saved = await saveReleasesConfig();
   showSaveMessage(saved);
 }
@@ -30794,6 +31427,7 @@ async function deletePatchRelease(releaseIndex, patchIndex) {
   normalizeReleasePatches(S.releases[releaseIndex]);
   const name = S.releases[releaseIndex].patches[patchIndex] || 'this patch';
   if (!confirm(`Remove patch ${name}?`)) return;
+  dropVersionSyncKey(name);
   S.releases[releaseIndex].patches.splice(patchIndex, 1);
   const saved = await saveReleasesConfig();
   showSaveMessage(saved);
