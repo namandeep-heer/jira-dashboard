@@ -10,6 +10,8 @@ cd "$ROOT"
 
 IMAGE="jira-dashboard:latest"
 CONTAINER="jira-dashboard"
+export HOST_UID="$(id -u)"
+export HOST_GID="$(id -g)"
 IGNORE_BAK="${TMPDIR:-/tmp}/jira-dashboard-dockerignore.bak"
 HAD_IGNORE=0
 swapped=0
@@ -70,6 +72,22 @@ else
 fi
 
 docker compose -f docker/docker-compose.yml -p jira-dashboard down --remove-orphans >/dev/null 2>&1 || true
+
+ensure_writable() {
+  local dir="$1"
+  mkdir -p "$dir"
+  if [[ -w "$dir" ]]; then
+    return 0
+  fi
+  echo "Making $dir writable for this user"
+  docker run --rm --user root --entrypoint chown \
+    -v "$dir:/mnt" \
+    "$IMAGE" \
+    -R "$HOST_UID:$HOST_GID" /mnt
+}
+
+ensure_writable "$ROOT/config"
+ensure_writable "$ROOT/data"
 
 echo
 echo "Starting $CONTAINER"
