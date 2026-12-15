@@ -12980,8 +12980,8 @@ function syncIssueSplit(root) {
   if (tables.length < 2) return;
   const rowSets = tables.map(table => [...table.rows]);
   const count = Math.min.apply(null, rowSets.map(rows => rows.length));
-  const observer = root._splitObserver;
-  if (observer) observer.disconnect();
+  // Keep the resize observer connected. observe() on a target always reports
+  // once, so re-arming it here would schedule another sync every frame.
   root._splitSyncing = true;
   try {
     const cellsOf = row => [...row.cells];
@@ -13023,10 +13023,6 @@ function syncIssueSplit(root) {
       const padCss = pad ? pad + 'px' : '';
       if (frozen.style.paddingBottom !== padCss) frozen.style.paddingBottom = padCss;
       if (frozen.scrollTop !== scroll.scrollTop) frozen.scrollTop = scroll.scrollTop;
-    }
-    if (observer) {
-      if (frozen) observer.observe(frozen);
-      if (scroll) observer.observe(scroll);
     }
   }
 }
@@ -13077,19 +13073,31 @@ function bindIssueSplit(root) {
   split.addEventListener('focusout', () => syncIssueSplit(root));
   syncIssueSplit(root);
   requestAnimationFrame(() => syncIssueSplit(root));
+  let frame = 0;
+  const scheduleSync = () => {
+    if (root._splitSyncing || frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      syncIssueSplit(root);
+    });
+  };
+  const tables = split.querySelectorAll('table.issues');
   if (window.ResizeObserver) {
     if (root._splitObserver) root._splitObserver.disconnect();
-    let frame = 0;
-    const observer = new ResizeObserver(() => {
-      if (root._splitSyncing || frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        syncIssueSplit(root);
-      });
-    });
+    const observer = new ResizeObserver(scheduleSync);
     observer.observe(frozen);
     observer.observe(scroll);
+    // A row that grows resizes its table but not the fixed-height panes.
+    tables.forEach(table => observer.observe(table));
     root._splitObserver = observer;
+  }
+  if (window.MutationObserver) {
+    // A row whose content shrinks keeps its synced height, so nothing resizes.
+    // Watch content only: the sync writes inline styles and must not wake this.
+    if (root._splitMutations) root._splitMutations.disconnect();
+    const mutations = new MutationObserver(scheduleSync);
+    tables.forEach(table => mutations.observe(table, { childList: true, characterData: true, subtree: true }));
+    root._splitMutations = mutations;
   }
 }
 
