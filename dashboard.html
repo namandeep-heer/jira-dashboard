@@ -6227,6 +6227,9 @@ function manualSyncSelection() {
 }
 
 function renderConnectorPage() {
+  // Runs at every app start. A save uploads the whole dashboard state, Jira
+  // cache included, so save only when the connector defaults below changed it.
+  const before = JSON.stringify(S.connector);
   const state = getConnectorState();
   const marketReleases = (S.releases || []).filter(release => release && release.name && !isBuiltInRelease(release));
   if (!state.scheduleReleases.length) state.scheduleReleases = marketReleases.map(release => release.name);
@@ -6240,7 +6243,7 @@ function renderConnectorPage() {
   if (!isSuperAdmin()) {
     document.querySelectorAll('#page-connector [data-config-lock]').forEach(lockConfigControls);
   }
-  persist();
+  if (JSON.stringify(S.connector) !== before) persist();
 }
 
 function renderConnectorSyncPreview() {
