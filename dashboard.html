@@ -7788,6 +7788,22 @@ function startSyncStatusTimer() {
   _syncStatusTimer = setInterval(updateSyncStatus, 1000);
 }
 
+function bindDashboardIdlePause() {
+  if (bindDashboardIdlePause.bound) return;
+  bindDashboardIdlePause.bound = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearInterval(_connectorScheduleTimer);
+      _connectorScheduleTimer = null;
+      clearInterval(_syncStatusTimer);
+      _syncStatusTimer = null;
+      return;
+    }
+    startConnectorScheduler();
+    startSyncStatusTimer();
+  });
+}
+
 function getDefaultProjectPage() {
   const visible = getViewProjects()[0];
   if (visible) return visible.id;
@@ -12975,16 +12991,65 @@ function bindFreezeColumns(projKey) {
   });
 }
 
+function splitPaneVisible(el) {
+  return !!(el && el.getClientRects().length);
+}
+
+function splitPaneStamp(frozen, scroll) {
+  return [
+    frozen.clientWidth, frozen.clientHeight, frozen.scrollWidth, frozen.scrollHeight, frozen.offsetHeight,
+    scroll.clientWidth, scroll.clientHeight, scroll.scrollWidth, scroll.scrollHeight, scroll.offsetHeight,
+    frozen.style.marginBottom, frozen.style.paddingBottom,
+  ].join(',');
+}
+
+function applySplitChrome(frozen, scroll) {
+  const bar = Math.max(0, (scroll.offsetHeight - scroll.clientHeight) - (frozen.offsetHeight - frozen.clientHeight));
+  const inset = bar ? bar + 'px' : '';
+  if (frozen.style.marginBottom !== inset) frozen.style.marginBottom = inset;
+  const currentPad = parseFloat(frozen.style.paddingBottom) || 0;
+  const gap = (scroll.scrollHeight - scroll.clientHeight) - (frozen.scrollHeight - frozen.clientHeight);
+  const pad = Math.max(0, Math.round(currentPad + gap));
+  const padCss = pad ? pad + 'px' : '';
+  if (frozen.style.paddingBottom !== padCss) frozen.style.paddingBottom = padCss;
+  if (frozen.scrollTop !== scroll.scrollTop) frozen.scrollTop = scroll.scrollTop;
+}
+
+function splitRowsAligned(rowSets, count) {
+  for (let i = 0; i < count; i += 1) {
+    let height = '';
+    for (let t = 0; t < rowSets.length; t += 1) {
+      const cells = rowSets[t][i].cells;
+      for (let c = 0; c < cells.length; c += 1) {
+        const cell = cells[c];
+        if (!cell.style.height) return false;
+        if (cell.scrollHeight > cell.clientHeight + 1) return false;
+        if (!height) height = cell.style.height;
+        else if (cell.style.height !== height) return false;
+      }
+    }
+  }
+  return true;
+}
+
 function syncIssueSplit(root) {
   if (!root || !root.querySelector || root._splitSyncing) return;
   const split = root.querySelector('.proj-issue-split');
   if (!split) return;
   const tables = [...split.querySelectorAll('table.issues')];
   if (tables.length < 2) return;
+  const frozen = split.querySelector('.proj-frozen-pane');
+  const scroll = split.querySelector('.proj-scroll-pane');
+  if (!frozen || !scroll || !splitPaneVisible(frozen)) return;
   const rowSets = tables.map(table => [...table.rows]);
   const count = Math.min.apply(null, rowSets.map(rows => rows.length));
-  // Keep the resize observer connected. observe() on a target always reports
-  // once, so re-arming it here would schedule another sync every frame.
+  if (splitRowsAligned(rowSets, count)) {
+    applySplitChrome(frozen, scroll);
+    root._splitBox = splitPaneStamp(frozen, scroll);
+    return;
+  }
+  // Keep the observer attached. observe() always schedules a notification, so
+  // disconnecting and watching again measures every row on every frame.
   root._splitSyncing = true;
   try {
     const cellsOf = row => [...row.cells];
@@ -13014,19 +13079,8 @@ function syncIssueSplit(root) {
     }
   } finally {
     root._splitSyncing = false;
-    const frozen = split.querySelector('.proj-frozen-pane');
-    const scroll = split.querySelector('.proj-scroll-pane');
-    if (frozen && scroll) {
-      const bar = Math.max(0, (scroll.offsetHeight - scroll.clientHeight) - (frozen.offsetHeight - frozen.clientHeight));
-      const inset = bar ? bar + 'px' : '';
-      if (frozen.style.marginBottom !== inset) frozen.style.marginBottom = inset;
-      const currentPad = parseFloat(frozen.style.paddingBottom) || 0;
-      const gap = (scroll.scrollHeight - scroll.clientHeight) - (frozen.scrollHeight - frozen.clientHeight);
-      const pad = Math.max(0, Math.round(currentPad + gap));
-      const padCss = pad ? pad + 'px' : '';
-      if (frozen.style.paddingBottom !== padCss) frozen.style.paddingBottom = padCss;
-      if (frozen.scrollTop !== scroll.scrollTop) frozen.scrollTop = scroll.scrollTop;
-    }
+    applySplitChrome(frozen, scroll);
+    root._splitBox = splitPaneStamp(frozen, scroll);
   }
 }
 
@@ -13076,31 +13130,24 @@ function bindIssueSplit(root) {
   split.addEventListener('focusout', () => syncIssueSplit(root));
   syncIssueSplit(root);
   requestAnimationFrame(() => syncIssueSplit(root));
-  let frame = 0;
-  const scheduleSync = () => {
-    if (root._splitSyncing || frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      syncIssueSplit(root);
-    });
-  };
-  const tables = split.querySelectorAll('table.issues');
   if (window.ResizeObserver) {
     if (root._splitObserver) root._splitObserver.disconnect();
-    const observer = new ResizeObserver(scheduleSync);
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!root.isConnected) return;
+        const frozenPane = root.querySelector('.proj-frozen-pane');
+        const scrollPane = root.querySelector('.proj-scroll-pane');
+        if (!frozenPane || !scrollPane || !splitPaneVisible(frozenPane)) return;
+        if (splitPaneStamp(frozenPane, scrollPane) === root._splitBox) return;
+        syncIssueSplit(root);
+      });
+    });
     observer.observe(frozen);
     observer.observe(scroll);
-    // A row that grows resizes its table but not the fixed-height panes.
-    tables.forEach(table => observer.observe(table));
     root._splitObserver = observer;
-  }
-  if (window.MutationObserver) {
-    // A row whose content shrinks keeps its synced height, so nothing resizes.
-    // Watch content only: the sync writes inline styles and must not wake this.
-    if (root._splitMutations) root._splitMutations.disconnect();
-    const mutations = new MutationObserver(scheduleSync);
-    tables.forEach(table => mutations.observe(table, { childList: true, characterData: true, subtree: true }));
-    root._splitMutations = mutations;
   }
 }
 
@@ -34206,6 +34253,7 @@ async function initApp() {
 
   startConnectorScheduler();
   startSyncStatusTimer();
+  bindDashboardIdlePause();
 }
 
 initApp().catch(err => {
