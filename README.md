@@ -54,7 +54,7 @@ DOCKER
   container when one is already running, then starts the new container.
   The dashboard is at http://localhost:3131.
   `config/` and `data/` stay on the machine, including `config/.env`.
-  The container runs as the user who starts it, so it can write those folders.
+  The container runs as the user who starts it, and the script gives that user write access to every file in those folders. The schedule clock is the host time zone.
   Stop it with:  docker stop jira-dashboard
 
 BUILD STANDALONE DOWNLOADS

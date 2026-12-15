@@ -12,6 +12,15 @@ IMAGE="jira-dashboard:latest"
 CONTAINER="jira-dashboard"
 export HOST_UID="$(id -u)"
 export HOST_GID="$(id -g)"
+if [[ -z "${TZ:-}" ]]; then
+  if [[ -r /etc/timezone ]]; then
+    TZ="$(tr -d '[:space:]' < /etc/timezone)"
+  elif [[ -L /etc/localtime ]]; then
+    TZ="$(readlink -f /etc/localtime 2>/dev/null || readlink /etc/localtime)"
+    TZ="${TZ#*zoneinfo/}"
+  fi
+fi
+export TZ="${TZ:-UTC}"
 IGNORE_BAK="${TMPDIR:-/tmp}/jira-dashboard-dockerignore.bak"
 HAD_IGNORE=0
 swapped=0
@@ -75,9 +84,13 @@ docker compose -f docker/docker-compose.yml -p jira-dashboard down --remove-orph
 
 ensure_writable() {
   local dir="$1"
+  local blocked=""
   mkdir -p "$dir"
   if [[ -w "$dir" ]]; then
-    return 0
+    blocked="$(find "$dir" ! -writable -print -quit 2>/dev/null || true)"
+    if [[ -z "$blocked" ]]; then
+      return 0
+    fi
   fi
   echo "Making $dir writable for this user"
   docker run --rm --user root --entrypoint chown \

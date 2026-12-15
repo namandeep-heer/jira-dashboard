@@ -488,8 +488,15 @@ app.post('/api/dashboard/state', (req, res) => {
     return;
   }
   try {
-    if (user.role !== 'superadmin') stripProjectEnabledFlags(retainAdminConfig(loadDashboardState(), req.body.state, user));
-    persistDashboardState(req.body.state);
+    const state = req.body.state;
+    if (!req.body.includeCache) {
+      const current = store.getSharedState();
+      if (current && current.releaseCache && typeof current.releaseCache === 'object') {
+        state.releaseCache = current.releaseCache;
+      }
+    }
+    if (user.role !== 'superadmin') stripProjectEnabledFlags(retainAdminConfig(loadDashboardState(), state, user));
+    persistDashboardState(state);
     res.json({ ok: true });
   } catch (err) {
     sendStoreError(res, err);
@@ -1421,22 +1428,32 @@ app.post('/api/sync-log', async (req, res) => {
   } catch (err) {
     scopeError = err.message || 'Scope check failed.';
   }
-  const run = recordSyncRun({
-    at: body.at,
-    mode: 'manual',
-    actor: user.email || 'Someone',
-    releases: body.releases,
-    projects: body.projects,
-    synced: body.synced,
-    skipped: body.skipped,
-    failed: body.failed,
-    issues: body.issues,
-    cancelled: body.cancelled,
-    scopeMode: scope.mode,
-    scopeError,
-    items: scope.items || [],
-    jobs: body.jobs,
-  });
+  let run = null;
+  try {
+    run = recordSyncRun({
+      at: body.at,
+      mode: 'manual',
+      actor: user.email || 'Someone',
+      releases: body.releases,
+      projects: body.projects,
+      synced: body.synced,
+      skipped: body.skipped,
+      failed: body.failed,
+      issues: body.issues,
+      cancelled: body.cancelled,
+      scopeMode: scope.mode,
+      scopeError,
+      items: scope.items || [],
+      jobs: body.jobs,
+    });
+  } catch (err) {
+    console.warn('[sync-log] Could not record manual sync:', err.message || err);
+    sendStoreError(res, err);
+    return;
+  }
+  console.log('[sync-log] Manual sync recorded for ' + (user.email || 'someone')
+    + ': ' + (Number(body.synced) || 0) + ' synced, ' + (Number(body.failed) || 0) + ' failed, '
+    + (Number(body.issues) || 0) + ' issues');
   res.json({ run, scopeError });
 });
 

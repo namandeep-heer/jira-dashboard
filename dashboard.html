@@ -7524,7 +7524,7 @@ async function runConnectorSyncBatch(releases, projectKeys, mode = 'manual', opt
         issues: tally.synced.reduce((sum, row) => sum + (row.issues || 0), 0),
         cancelled: !!window._refreshCancelled,
       };
-      await persistNow();
+      await saveStoredState({ includeCache: true });
       await recordManualSync(state.lastSync, tally.jobs);
     }
     persist();
@@ -7689,6 +7689,7 @@ async function applyScheduleCache() {
   if (!response.ok) return;
   const data = await response.json().catch(() => ({}));
   const buckets = data.releaseCache || {};
+  if (!Object.keys(buckets).length) return;
   Object.keys(buckets).forEach(release => {
     const bucket = ensureReleaseCacheBucket(release);
     Object.keys(buckets[release] || {}).forEach(key => {
@@ -7711,6 +7712,8 @@ async function pullConnectorSchedule() {
   if (status.summary) state.lastSync = status.summary;
   const wasRunning = _serverSyncRunning;
   _serverSyncRunning = !!status.running;
+  const generation = status.generation || 0;
+  const generationChanged = _scheduleWatchReady && generation !== _scheduleGenerationApplied;
   if (status.running && !_connectorSyncing) {
     const progress = status.progress || {};
     setSyncDock('run', {
@@ -7726,12 +7729,16 @@ async function pullConnectorSchedule() {
       cancelled,
       title: cancelled ? 'Sync cancelled' : (failed ? 'Sync finished with errors' : 'Sync complete'),
     });
-    if (status.generation > _scheduleGenerationApplied) {
-      _scheduleGenerationApplied = status.generation;
+    if (generation !== _scheduleGenerationApplied) {
+      _scheduleGenerationApplied = generation;
       await applyScheduleCache();
     }
+  } else if (generationChanged && !status.running) {
+    _scheduleGenerationApplied = generation;
+    await applyScheduleCache();
   } else if (!_scheduleWatchReady) {
-    _scheduleGenerationApplied = status.generation || 0;
+    _scheduleGenerationApplied = generation;
+    if (!status.running && !_connectorSyncing) await applyScheduleCache();
   }
   _scheduleWatchReady = true;
   if (!_serverSyncRunning && !_connectorSyncing && _syncDockMode !== 'done' && _syncDockMode !== 'fail') {
@@ -7905,7 +7912,7 @@ function getStoredState() {
   return state;
 }
 
-async function saveStoredState() {
+async function saveStoredState(options) {
   if (!_dashboardUser || !getSessionToken()) {
     _storeError = _storeError || 'Sign in again to save dashboard data.';
     return false;
@@ -7917,7 +7924,10 @@ async function saveStoredState() {
   }
   const response = await authFetch('/api/dashboard/state', {
     method: 'POST',
-    body: JSON.stringify({ state: getStoredState() })
+    body: JSON.stringify({
+      state: getStoredState(),
+      includeCache: !!(options && options.includeCache),
+    })
   });
   if (!response.ok) {
     const result = await response.json().catch(() => ({}));
@@ -9107,7 +9117,7 @@ async function refreshAll() {
     S.lastSyncAt[S.activeRelease || ''] = Date.now();
   }
 
-  persist();
+  saveStoredState({ includeCache: true });
   updateSyncStatus();
 
   finishSyncDock({
@@ -10096,7 +10106,7 @@ async function loadAllIssues(projKey) {
   const data = await fetchIssues(proj, true);
   if (data && !data.err) {
     writeReleaseProjectCache(S.activeRelease, projKey, data);
-    persist();
+    saveStoredState({ includeCache: true });
   }
   
   // Re-render the project page
