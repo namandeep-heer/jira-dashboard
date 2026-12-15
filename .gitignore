@@ -11,3 +11,4 @@ data/store.json
 data/connector-last-run.json
 data/scope-lock-mail.json
 data/sync-log.json
+data/sync-log/

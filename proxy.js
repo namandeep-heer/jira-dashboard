@@ -14,7 +14,7 @@ const http    = require('http');
 const fs      = require('fs');
 
 const app  = express();
-const PORT = 3131;
+const PORT = Number(process.env.PORT) || 3131;
 
 // When packaged with pkg, static files live next to the executable.
 const ROOT = typeof process.pkg !== 'undefined'
@@ -41,7 +41,7 @@ const { masterSyncTarget } = require('./lib/jira-sync');
 const { createConnectorSchedule } = require('./lib/connector-schedule');
 const { createScopeLockStore } = require('./lib/scope-lock-store');
 const { createSyncLogStore } = require('./lib/sync-log-store');
-const { appendRun, updateItem, fixVersionAddedAt } = require('./lib/sync-log');
+const { fixVersionAddedAt } = require('./lib/sync-log');
 const defaultProjects = require('./lib/default-projects');
 const {
   describe: describeScopeLock,
@@ -852,7 +852,7 @@ const syncLogStore = createSyncLogStore({
 });
 
 function recordSyncRun(run) {
-  return syncLogStore.save(appendRun(syncLogStore.load(), run));
+  return syncLogStore.append(run);
 }
 
 function jobsFromSyncPairs(pairs) {
@@ -887,19 +887,21 @@ function backfillSyncLog() {
   }
   const summary = stored && stored.summary;
   if (!summary || !(Number(summary.at) > 0)) return;
-  const current = syncLogStore.load();
+  const current = syncLogStore.list();
   const jobs = jobsFromSyncPairs(summary.pairs);
   const existing = current.runs[0];
   if (existing && Number(existing.at) === Number(summary.at)) {
-    if (existing.jobs && existing.jobs.length) return;
-    existing.jobs = jobs;
-    syncLogStore.save(current);
+    if (existing.jobCount) return;
+    const full = syncLogStore.read(existing.id);
+    if (!full) return;
+    full.jobs = jobs;
+    syncLogStore.saveRun(full);
     return;
   }
   if (current.runs.length) return;
   const config = scopeLockStore.load();
   const mode = summary.mode === 'schedule' ? 'schedule' : 'manual';
-  syncLogStore.save(appendRun({ runs: [] }, {
+  syncLogStore.append({
     at: summary.at,
     mode,
     actor: mode === 'schedule' ? 'System' : 'Someone',
@@ -913,13 +915,11 @@ function backfillSyncLog() {
     scopeMode: config.mode,
     items: (config.pending || []).map(item => Object.assign({ status: 'pending' }, item)),
     jobs,
-  }));
+  });
 }
 
 function fillSyncLogAddedAt() {
-  const data = syncLogStore.load();
-  const missing = data.runs.some(run => (run.items || []).some(item => !item.addedAt) || (run.jobs || []).some(job => (job.added || []).some(ticket => !ticket.addedAt)));
-  if (!missing) return;
+  if (!syncLogStore.hasPendingAddedAt()) return;
   const state = loadDashboardState();
   const cache = state && state.releaseCache;
   if (!cache || typeof cache !== 'object') return;
@@ -934,8 +934,8 @@ function fillSyncLogAddedAt() {
       });
     });
   });
-  let changed = false;
-  data.runs.forEach(run => {
+  syncLogStore.withPendingAddedAt(run => {
+    let changed = false;
     (run.items || []).forEach(item => {
       if (item.addedAt) return;
       const at = fixVersionAddedAt(byKey.get(item.release + '\n' + item.key), item.release);
@@ -952,8 +952,8 @@ function fillSyncLogAddedAt() {
         changed = true;
       });
     });
+    return changed;
   });
-  if (changed) syncLogStore.save(data);
 }
 
 try {
@@ -1358,7 +1358,7 @@ app.post('/api/scope-lock/dismiss', (req, res) => {
   try {
     const id = req.body && req.body.id;
     scopeLockStore.save(dismissPending(scopeLockStore.load(), id));
-    syncLogStore.save(updateItem(syncLogStore.load(), id, { status: 'kept', detail: 'Left on the release.' }));
+    syncLogStore.updateItem(id, { status: 'kept', detail: 'Left on the release.' });
     res.json(scopeLockResponse());
   } catch (err) {
     sendStoreError(res, err);
@@ -1373,13 +1373,13 @@ app.post('/api/scope-lock/approve', async (req, res) => {
     try {
       const detail = await removeLockedIssue(scopeLockOptions(), taken.item);
       scopeLockStore.save(pushScopeLog(scopeLockStore.load(), taken.item, 'removed', detail));
-      syncLogStore.save(updateItem(syncLogStore.load(), taken.item.id, { status: 'removed', detail }));
+      syncLogStore.updateItem(taken.item.id, { status: 'removed', detail });
     } catch (err) {
       const restored = scopeLockStore.load();
       restored.pending = restored.pending.concat(taken.item);
       const detail = err.message || 'Jira update failed.';
       scopeLockStore.save(pushScopeLog(restored, taken.item, 'failed', detail));
-      syncLogStore.save(updateItem(syncLogStore.load(), taken.item.id, { status: 'failed', detail }));
+      syncLogStore.updateItem(taken.item.id, { status: 'failed', detail });
       throw err;
     }
     res.json(scopeLockResponse());
@@ -1390,7 +1390,24 @@ app.post('/api/scope-lock/approve', async (req, res) => {
 
 app.get('/api/sync-log', (req, res) => {
   if (!requireAdmin(req, res)) return;
-  res.json(syncLogStore.load());
+  const data = syncLogStore.list();
+  res.json({
+    runs: data.runs.map(run => {
+      const next = Object.assign({}, run);
+      delete next.needsAddedAt;
+      return next;
+    }),
+  });
+});
+
+app.get('/api/sync-log/:id', (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const run = syncLogStore.read(req.params.id);
+  if (!run) {
+    res.status(404).json({ error: 'That sync was not found.' });
+    return;
+  }
+  res.json({ run });
 });
 
 app.post('/api/sync-log', async (req, res) => {
@@ -1404,7 +1421,7 @@ app.post('/api/sync-log', async (req, res) => {
   } catch (err) {
     scopeError = err.message || 'Scope check failed.';
   }
-  const saved = recordSyncRun({
+  const run = recordSyncRun({
     at: body.at,
     mode: 'manual',
     actor: user.email || 'Someone',
@@ -1420,7 +1437,7 @@ app.post('/api/sync-log', async (req, res) => {
     items: scope.items || [],
     jobs: body.jobs,
   });
-  res.json({ run: saved.runs[0] || null, scopeError });
+  res.json({ run, scopeError });
 });
 
 app.post('/api/jira/sync', async (req, res) => {
@@ -1742,7 +1759,7 @@ app.use((err, req, res, next) => {
 
 // ── Start ────────────────────────────────────────────────────────────────────
 const server = http.createServer(app);
-server.listen(PORT, () => {
+function onListen() {
   if (connectorSchedule) connectorSchedule.start();
   console.log('');
   console.log('  ✓  Jira Dashboard proxy running');
@@ -1753,12 +1770,14 @@ server.listen(PORT, () => {
   console.log('  Press Ctrl+C to stop.');
   console.log('');
 
-  // Try to auto-open the browser
+  if (process.env.JIRA_DASHBOARD_NO_OPEN === '1') return;
   try {
     const open = require('open');
-    open('http://localhost:' + PORT);
-  } catch(e) {}
-});
+    Promise.resolve(open('http://localhost:' + PORT)).catch(() => {});
+  } catch (e) {}
+}
+if (process.env.HOST) server.listen(PORT, process.env.HOST, onListen);
+else server.listen(PORT, onListen);
 
 server.on('error', err => {
   if (err.code === 'EADDRINUSE') {

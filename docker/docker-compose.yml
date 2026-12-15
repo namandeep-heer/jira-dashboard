@@ -1,0 +1,19 @@
+name: jira-dashboard
+
+services:
+  dashboard:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: jira-dashboard:latest
+    container_name: jira-dashboard
+    ports:
+      - "3131:3131"
+    environment:
+      PORT: "3131"
+      HOST: "0.0.0.0"
+      JIRA_DASHBOARD_NO_OPEN: "1"
+    volumes:
+      - ../config:/app/config
+      - ../data:/app/data
+    restart: unless-stopped

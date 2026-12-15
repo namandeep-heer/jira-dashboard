@@ -44,6 +44,18 @@ START
   This opens http://localhost:3131 in your browser automatically.
   Keep the terminal open while using the app.
 
+DOCKER
+  Requires Docker Desktop. From this folder:
+
+    bash docker/deploy.sh
+
+  On Windows, run that in Git Bash or WSL. On Linux, run it in bash.
+  The script builds the image, stops and removes the `jira-dashboard`
+  container when one is already running, then starts the new container.
+  The dashboard is at http://localhost:3131.
+  `config/` and `data/` stay on the machine, including `config/.env`.
+  Stop it with:  docker stop jira-dashboard
+
 BUILD STANDALONE DOWNLOADS
   npm run build:win     Windows zip in dist/
   npm run build:mac     macOS zips in dist/

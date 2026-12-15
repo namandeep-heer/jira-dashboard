@@ -30263,6 +30263,15 @@ async function renderSyncLogPage() {
     return;
   }
   _syncLogRuns = Array.isArray(payload.runs) ? payload.runs : [];
+  if (_syncLogDialog) {
+    try {
+      await loadSyncLogRun(_syncLogDialog);
+    } catch (err) {
+      _syncLogDialog = '';
+      container.innerHTML = `<div class="setup-wrap release-setup"><div class="card"><h2>Jira Sync log</h2><p class="desc">${esc(err.message || 'Could not load that sync.')}</p></div></div>`;
+      return;
+    }
+  }
   paintSyncLog();
 }
 
@@ -30276,7 +30285,10 @@ function syncLogRunSummary(run) {
   const releases = (run.releases || []).filter(Boolean).join(', ');
   const bits = [];
   if (releases) bits.push(releases);
-  bits.push(syncLogJobs(run).length + ' jobs');
+  const jobCount = Array.isArray(run.jobs)
+    ? syncLogJobs(run).length
+    : (run.jobCount || ((run.releases || []).filter(Boolean).length ? 1 : 0));
+  bits.push(jobCount + ' jobs');
   bits.push((run.issues || 0) + ' issues');
   if (run.failed) bits.push(run.failed + ' failed');
   if (run.cancelled) bits.push('Cancelled');
@@ -30338,7 +30350,14 @@ function syncLogTicketResult(item) {
 }
 
 function syncLogLateItems(run) {
-  return Array.isArray(run && run.items) ? run.items : [];
+  if (Array.isArray(run && run.items)) return run.items;
+  const scope = run && run.scope || {};
+  const items = [];
+  ['pending', 'removed', 'kept', 'failed'].forEach(status => {
+    const count = Math.max(0, Number(scope[status]) || 0);
+    for (let i = 0; i < count; i += 1) items.push({ status });
+  });
+  return items;
 }
 
 function syncLogTicketRow(item, jobName) {
@@ -30422,12 +30441,35 @@ function syncLogDialogVisible(rows) {
   return visible;
 }
 
-function openSyncLogDialog(id) {
+async function loadSyncLogRun(id) {
+  const response = await authFetch('/api/sync-log/' + encodeURIComponent(id));
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.error || 'Could not load that sync.');
+  const run = payload.run;
+  if (!run || !run.id) throw new Error('Could not load that sync.');
+  const index = _syncLogRuns.findIndex(item => item.id === run.id);
+  if (index >= 0) _syncLogRuns[index] = Object.assign({}, _syncLogRuns[index], run);
+  else _syncLogRuns.push(run);
+  return run;
+}
+
+async function openSyncLogDialog(id) {
   _syncLogDialog = id;
   _syncDialogQuery = '';
   _syncDialogFilters = {};
   _syncDialogSort = { key: 'added', dir: 'desc' };
   _syncDialogPicked = new Set();
+  const root = document.getElementById('page-sync-log');
+  if (root) root.innerHTML = `<div class="state-box"><div class="spinner"></div><div>Loading sync…</div></div>`;
+  try {
+    await loadSyncLogRun(id);
+  } catch (err) {
+    if (_syncLogDialog !== id) return;
+    _syncLogDialog = '';
+    if (root) root.innerHTML = `<div class="setup-wrap release-setup"><div class="card"><h2>Jira Sync log</h2><p class="desc">${esc(err.message || 'Could not load that sync.')}</p><button class="btn btn-sm" type="button" data-keep-enabled="true" onclick="renderSyncLogPage()">Back</button></div></div>`;
+    return;
+  }
+  if (_syncLogDialog !== id) return;
   paintSyncLogDialog();
 }
 

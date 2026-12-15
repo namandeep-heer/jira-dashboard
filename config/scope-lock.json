@@ -225,14 +225,16 @@
         "P2P-2168",
         "INC-570",
         "INC-555"
-      ]
+      ],
+      "projects": {}
     },
     "N2026.R2": {
       "unlocked": false,
       "snapshot": false,
       "seeded": true,
       "baseline": [],
-      "allow": []
+      "allow": [],
+      "projects": {}
     }
   },
   "pending": [],

@@ -167,15 +167,58 @@ const storeSrc = fs.readFileSync(path.join(__dirname, '..', 'lib', 'sync-log-sto
 assert.match(storeSrc, /const path = require\('path'\)/);
 const { createSyncLogStore } = require('../lib/sync-log-store');
 const { appendRun } = require('../lib/sync-log');
-const logFile = path.join(require('os').tmpdir(), 'sync-log-test.json');
+const logRoot = fs.mkdtempSync(path.join(require('os').tmpdir(), 'sync-log-'));
+const logFile = path.join(logRoot, 'sync-log.json');
+fs.writeFileSync(logFile, JSON.stringify({
+  runs: [{
+    id: 'legacy-1',
+    at: 1700000000000,
+    mode: 'schedule',
+    actor: 'System',
+    releases: ['N2027.R1'],
+    issues: 5,
+    items: [{ key: 'NFS-2', release: 'N2027.R1', status: 'pending' }],
+    jobs: [{
+      release: 'N2027.R1',
+      project: 'NFS',
+      projectName: 'Lease',
+      status: 'ok',
+      issues: 5,
+      addedKnown: true,
+      added: [{ key: 'NFS-9', summary: 'New' }],
+    }],
+  }],
+}));
 const logStore = createSyncLogStore({ file: logFile });
+const listed = logStore.list();
+assert.strictEqual(listed.runs[0].issues, 5);
+assert.strictEqual(listed.runs[0].jobCount, 1);
+assert.strictEqual(listed.runs[0].scope.pending, 1);
+assert.ok(!listed.runs[0].items);
+assert.ok(!fs.existsSync(logFile));
+assert.ok(fs.existsSync(path.join(logRoot, 'sync-log', 'index.json')));
+const indexText = fs.readFileSync(path.join(logRoot, 'sync-log', 'index.json'), 'utf8');
+assert.ok(!indexText.includes('NFS-9'));
+assert.strictEqual(logStore.read('legacy-1').jobs[0].added[0].key, 'NFS-9');
+logStore.append({
+  at: 1700000000001,
+  mode: 'manual',
+  actor: 'ada@example.com',
+  issues: 1,
+  releases: ['N2027.R1'],
+});
+assert.strictEqual(logStore.list().runs[0].actor, 'ada@example.com');
+assert.strictEqual(logStore.updateItem('N2027.R1\nNFS-2', { status: 'kept', detail: 'Left on the release.' }), true);
+assert.strictEqual(logStore.read('legacy-1').items[0].status, 'kept');
+assert.strictEqual(logStore.list().runs.find(run => run.id === 'legacy-1').scope.kept, 1);
 logStore.save(appendRun({ runs: [] }, {
-  at: 1700000000000,
+  at: 1700000000002,
   mode: 'schedule',
   actor: 'System',
   releases: ['N2027.R1'],
   synced: 2,
-  issues: 5,
+  issues: 4,
 }));
-assert.strictEqual(logStore.load().runs[0].issues, 5);
-fs.unlinkSync(logFile);
+assert.strictEqual(logStore.load().runs[0].issues, 4);
+assert.strictEqual(fs.readdirSync(path.join(logRoot, 'sync-log', 'runs')).length, 1);
+fs.rmSync(logRoot, { recursive: true, force: true });

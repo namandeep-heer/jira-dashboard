@@ -266,6 +266,7 @@ assert.match(dashboard, /Each row is one sync/);
 assert.match(dashboard, /onclick="closeSyncLogDialog\(\)">Back/);
 assert.doesNotMatch(dashboard, /sync-log-dialog-backdrop/);
 assert.match(dashboard, /function openSyncLogDialog\(id\)/);
+assert.match(dashboard, /\/api\/sync-log\/' \+ encodeURIComponent\(id\)/);
 assert.match(dashboard, /function scopeLockBulkAction\(action\)/);
 assert.match(dashboard, /id="sync-log-bulk-bar"/);
 assert.match(dashboard, /paintSyncBulkProgress/);
